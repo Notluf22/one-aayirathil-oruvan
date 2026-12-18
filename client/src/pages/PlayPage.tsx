@@ -5,6 +5,16 @@ import { socket, useConnected, usePublicState } from '../lib/socket';
 import { LifelineBadge, Logo, OptionsGrid, QuestionText, TimerRing } from '../components/Common';
 
 const DEVICE_KEY = 'one-device-id';
+const LOGIN_KEY = 'one-team-login';
+
+function loadLogin(): { teamId: number; playerName: string; pin: string } | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(LOGIN_KEY) ?? 'null');
+    return v && typeof v.teamId === 'number' && typeof v.pin === 'string' ? v : null;
+  } catch {
+    return null;
+  }
+}
 
 function getDeviceId() {
   let id = localStorage.getItem(DEVICE_KEY);
@@ -25,12 +35,30 @@ export default function PlayPage() {
   useEffect(() => {
     const resume = () =>
       socket.emit('play:resume', { deviceId: getDeviceId() }, (r: { ok: boolean; teamId?: number }) => {
-        setTeamId(r.ok ? r.teamId! : null);
-        setChecking(false);
+        if (r.ok) {
+          setTeamId(r.teamId!);
+          setChecking(false);
+          return;
+        }
+        // server restarted (devices are not kept): log back in silently with the saved team + PIN
+        const saved = loadLogin();
+        if (!saved) {
+          setTeamId(null);
+          setChecking(false);
+          return;
+        }
+        socket.emit('play:join', { deviceId: getDeviceId(), ...saved }, (j: { ok: boolean }) => {
+          if (!j.ok) localStorage.removeItem(LOGIN_KEY);
+          setTeamId(j.ok ? saved.teamId : null);
+          setChecking(false);
+        });
       });
     if (socket.connected) resume();
     socket.on('connect', resume);
-    const kicked = () => setTeamId(null);
+    const kicked = () => {
+      localStorage.removeItem(LOGIN_KEY);
+      setTeamId(null);
+    };
     socket.on('play:kicked', kicked);
     return () => {
       socket.off('connect', resume);
@@ -90,6 +118,7 @@ function Join({ s, onJoined }: { s: PublicState; onJoined: (id: number) => void 
     socket.emit('play:join', { deviceId: getDeviceId(), teamId: team, playerName: name, pin }, (r: { ok: boolean; error?: string; deviceId: string }) => {
       if (r.ok) {
         localStorage.setItem(DEVICE_KEY, r.deviceId);
+        localStorage.setItem(LOGIN_KEY, JSON.stringify({ teamId: team, playerName: name, pin }));
         onJoined(team);
       } else setErr(r.error ?? 'Could not join');
     });
@@ -100,7 +129,7 @@ function Join({ s, onJoined }: { s: PublicState; onJoined: (id: number) => void 
       <div className="mb-3 text-center text-sm uppercase tracking-[0.3em] text-gold">Contestant join</div>
       <div className="grid grid-cols-2 gap-3">
         {s.teams.map((t) => {
-          const n = s.devices.filter((d) => d.teamId === t.id).length;
+          const n = s.devices.filter((d) => d.teamId === t.id && d.connected).length;
           return (
             <button
               key={t.id}
