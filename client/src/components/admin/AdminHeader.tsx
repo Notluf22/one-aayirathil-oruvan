@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  ClipboardList,
   ExternalLink,
   Keyboard,
   LogOut,
@@ -147,6 +148,18 @@ export function AdminHeader({
           >
             <Smartphone className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">/play</span>
+            <ExternalLink className="w-3 h-3 opacity-70" />
+          </a>
+
+          <a
+            href="/cues"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-purple-400/35 bg-purple-500/10 hover:bg-purple-500/20 text-purple-200 text-xs font-semibold transition"
+            title="Open Master Cue Sheet & Audio Requirements in new tab"
+          >
+            <ClipboardList className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">Cue Sheet</span>
             <ExternalLink className="w-3 h-3 opacity-70" />
           </a>
 

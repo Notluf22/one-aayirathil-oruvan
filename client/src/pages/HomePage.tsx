@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  ClipboardList,
   Monitor,
   ShieldCheck,
   Smartphone,
@@ -69,6 +70,17 @@ export default function HomePage() {
       badge: 'CONTESTANT PHONES',
       badgeColor: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
     },
+    {
+      to: '/cues',
+      title: 'Master Cue Sheet & Audio',
+      subtitle: 'Stage SFX Audition, AV Checklist & Print Script',
+      description:
+        'Password-protected master question bank, audio/media cue requirements, 7-cue SFX tester, and spoiler-free AV PDF printout.',
+      icon: ClipboardList,
+      accent: 'from-purple-500/20 to-amber-500/5 border-purple-400/35 hover:border-purple-400',
+      badge: 'AV / SOUND / SCRIPT',
+      badgeColor: 'text-purple-200 bg-purple-500/15 border-purple-400/35',
+    },
   ];
 
   return (
@@ -84,12 +96,12 @@ export default function HomePage() {
             ONE | Aayirathil Oruvan
           </h1>
           <p className="font-malayalam text-lg md:text-xl text-slate-300">
-            ആയിരത്തിൽ ഒരുവൻ — Local-First Live Quiz Broadcast Suite
+            ആയിരത്തിൽ ഒരുവൻ — Live Quiz Broadcast Suite (Cloud &amp; Stage Wi-Fi)
           </p>
         </header>
 
-        {/* Main 3 Launcher Cards */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Main 4 Launcher Cards (2x2 Grid) */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {cards.map((card) => {
             const Icon = card.icon;
             return (
@@ -151,14 +163,15 @@ export default function HomePage() {
             <div className="flex-1 space-y-4 text-center md:text-left">
               <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-broadcast-electric-light">
                 <Wifi className="w-4 h-4" />
-                Stage Wi-Fi Player Onboarding
+                Live Player Onboarding (Cloud &amp; Stage Wi-Fi)
               </div>
               <h3 className="text-2xl font-bold text-white">
                 Contestant Phones Scan to Join
               </h3>
               <p className="text-sm text-slate-300 max-w-xl">
-                Connect all 6 finalist teams (up to 2 phones per team) to the same local
-                stage router. Scan the QR code or open the LAN URL below to enter{' '}
+                Connect all 6 finalist teams (up to 2 phones per team) via the live
+                show link or local stage router. Scan the QR code or open the Play URL
+                below to enter{' '}
                 <span className="font-mono text-broadcast-gold-light">/play</span>.
               </p>
 
@@ -185,7 +198,7 @@ export default function HomePage() {
       </div>
 
       <footer className="max-w-6xl w-full mx-auto pt-8 text-center text-xs text-slate-500">
-        ONE | Aayirathil Oruvan • Local-First Live Show Engine • 6 Finalist Teams • Zero Internet Required
+        ONE | Aayirathil Oruvan • Live Quiz Broadcast Engine • 6 Finalist Teams • Cloud &amp; Local Stage Wi-Fi Ready
       </footer>
     </div>
   );
