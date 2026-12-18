@@ -3,7 +3,7 @@ import type { AdminCommand, ShowState } from '../../../shared/types';
 import { OPTION_KEYS, PHASE_LABELS } from '../../../shared/types';
 import { cmd, useFullState } from '../lib/socket';
 import { LifelineBadge, Logo, TimerRing } from '../components/Common';
-import { BuzzerPanel, LifelinePanel, LoginGate, TimerPanel, useStaffLogin } from './AdminPage';
+import { BuzzerPanel, LifelinePanel, LockRow, LoginGate, ScoresButton, TimerPanel, useStaffLogin } from './AdminPage';
 
 /** Host teleprompter: everything the presenter needs, nothing to click by mistake. */
 export default function HostPage() {
@@ -36,6 +36,7 @@ function Host({ s }: { s: ShowState }) {
 
   return (
     <div className="stage-bg min-h-screen p-4 text-slate-100">
+      <HostMessages s={s} run={run} />
       {err && <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-danger px-4 py-2 text-sm font-semibold">{err}</div>}
       <div className="mb-4 flex items-center gap-4">
         <Logo className="h-12" />
@@ -156,6 +157,7 @@ function HostControls({ s, run }: { s: ShowState; run: (c: AdminCommand) => Prom
             </button>
           </div>
         )}
+        {q?.options && s.phase === 'lifeline' && <LockRow s={s} run={run} big />}
         {q?.media && (
           <div className="grid grid-cols-2 gap-2">
             <button className="btn-ghost" onClick={() => run({ type: 'media', action: s.media.playing ? 'pause' : 'play' })}>
@@ -177,9 +179,30 @@ function HostControls({ s, run }: { s: ShowState; run: (c: AdminCommand) => Prom
           </div>
         )}
       </div>
+      {(onstage || s.phase === 'results') && <ScoresButton s={s} run={run} />}
       <TimerPanel s={s} run={run} />
       {s.phase === 'lifeline' && <LifelinePanel s={s} run={run} host />}
       {s.phase === 'buzzer' && <BuzzerPanel s={s} run={run} />}
+    </div>
+  );
+}
+
+function HostMessages({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+  const unseen = s.hostMessages.filter((m) => !m.seen);
+  const m = unseen[unseen.length - 1]; // oldest unseen first
+  if (!m) return null;
+  return (
+    <div className="fixed inset-x-0 top-0 z-50 flex justify-center p-3">
+      <div className="pop flex w-full max-w-3xl items-center gap-4 rounded-2xl border-2 border-gold bg-ink-950/95 p-4 shadow-[0_0_60px_rgba(245,184,46,.5)]">
+        <div className="text-3xl">📣</div>
+        <div className="flex-1">
+          <div className="text-xs uppercase tracking-widest text-gold">From control room{unseen.length > 1 ? ` · ${unseen.length} new` : ''}</div>
+          <div className="text-3xl font-bold">{m.text}</div>
+        </div>
+        <button className="btn-gold px-6 py-3 text-lg" onClick={() => run({ type: 'hostSeen', id: m.id })}>
+          Got it
+        </button>
+      </div>
     </div>
   );
 }

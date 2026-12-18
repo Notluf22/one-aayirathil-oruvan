@@ -74,7 +74,7 @@ export default function PlayPage() {
         <span className={`h-2.5 w-2.5 rounded-full ${connected ? 'bg-win' : 'animate-pulse bg-danger'}`} title={connected ? 'Connected' : 'Reconnecting'} />
       </div>
       <div className="flex flex-1 flex-col overflow-auto p-4">
-        {s.phase === 'buzzer' ? <Buzzer s={s} team={team} /> : s.phase === 'lifeline' ? <Lifeline s={s} team={team} /> : <Watching s={s} />}
+        {s.phase === 'buzzer' ? <Buzzer s={s} team={team} /> : s.phase === 'lifeline' ? <Lifeline s={s} team={team} /> : <Waiting s={s} />}
       </div>
     </div>
   );
@@ -127,6 +127,16 @@ function Join({ s, onJoined }: { s: PublicState; onJoined: (id: number) => void 
   );
 }
 
+function Waiting({ s }: { s: PublicState }) {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center text-center">
+      <Logo className="w-56 opacity-80" />
+      <div className="mt-4 text-lg text-slate-300">{s.phase === 'results' ? 'Thank you for playing!' : "You're logged in."}</div>
+      <div className="text-sm text-slate-500">{s.phase === 'results' ? '' : 'This screen comes alive in the Lifeline and Buzzer rounds.'}</div>
+    </div>
+  );
+}
+
 function Watching({ s }: { s: PublicState }) {
   const q = s.question;
   if (!q || !s.showQuestionOnPlay || s.stage === 'hidden') {
@@ -145,7 +155,7 @@ function Watching({ s }: { s: PublicState }) {
         </div>
       )}
       <QuestionText q={q} />
-      {q.options && <OptionsGrid options={q.options} optionsMl={q.optionsMl} answer={q.answer} />}
+      {q.options && <OptionsGrid options={q.options} optionsMl={q.optionsMl} answer={q.answer} locked={s.lockedOption} />}
       {q.answerText && <div className="text-center text-emerald-300">{q.answerText}</div>}
     </div>
   );

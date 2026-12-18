@@ -34,6 +34,7 @@ export function createInitialState(overrides: Partial<Settings> = {}): ShowState
     questions: createSeedQuestions(),
     currentQuestionId: null,
     stage: 'hidden',
+    lockedOption: null,
     hotSeatTeamId: null,
     floor: { startCount: 0, remaining: 0, history: [] },
     qualifiers: [],
@@ -47,6 +48,7 @@ export function createInitialState(overrides: Partial<Settings> = {}): ShowState
     log: [],
     scoreUndo: [],
     media: { playing: false, restart: 0 },
+    hostMessages: [],
   };
 }
 
@@ -236,6 +238,7 @@ export class GameEngine {
       title: s.settings.title,
       question: pq,
       stage: s.stage,
+      lockedOption: s.lockedOption ?? null,
       questionNumber: q ? bankQs.findIndex((x) => x.id === q.id) + 1 : 0,
       questionTotal: bankQs.length,
       hotSeatTeamId: s.hotSeatTeamId,
@@ -354,6 +357,7 @@ export class GameEngine {
         if (!q) return { ok: false, error: 'Question not found' };
         s.currentQuestionId = q.id;
         s.stage = 'hidden';
+        s.lockedOption = null;
         s.overlay = 'none';
         s.poll = { showChart: false, pct: { A: 0, B: 0, C: 0, D: 0 } };
         this.clearTimer();
@@ -389,14 +393,29 @@ export class GameEngine {
         } else if (cmd.stage === 'full' || cmd.stage === 'options') {
           this.sfx('whoosh');
           s.media = { playing: true, restart: s.media.restart + 1 };
-          // floor rounds: the 30s to walk to an option starts as soon as the question is shown
-          if (cmd.stage === 'full' && prev !== 'full' && (s.phase === 'bomb' || s.phase === 'tiebreak') && !s.timer?.running) {
-            this.startTimer('question');
-          }
         }
         return { ok: true };
       }
+      case 'lockOption':
+        if (!this.currentQuestion()?.options) return { ok: false, error: 'No multiple-choice question on screen' };
+        if (s.stage === 'revealed') return { ok: false, error: 'Answer already revealed' };
+        s.lockedOption = cmd.option;
+        if (cmd.option) this.sfx('lifeline');
+        return { ok: true };
+      case 'hostMessage': {
+        const text = cmd.text.trim().slice(0, 300);
+        if (!text) return { ok: false, error: 'Empty message' };
+        s.hostMessages.unshift({ id: `m${this.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, text, at: this.now(), seen: false });
+        s.hostMessages = s.hostMessages.slice(0, 30);
+        return { ok: true };
+      }
+      case 'hostSeen': {
+        const m = s.hostMessages.find((x) => x.id === cmd.id);
+        if (m) m.seen = true;
+        return { ok: true };
+      }
       case 'clearQuestion':
+        s.lockedOption = null;
         s.currentQuestionId = null;
         s.stage = 'hidden';
         s.overlay = 'none';

@@ -88,37 +88,43 @@ export function OptionCard({
   k: OptionKey;
   text: string;
   textMl?: string;
-  state: 'normal' | 'correct' | 'dim' | 'pending';
+  state: 'normal' | 'correct' | 'dim' | 'locked' | 'wrong';
   big?: boolean;
 }) {
   const styles = {
     normal: 'glass',
-    pending: 'glass',
-    correct: 'border-2 border-win bg-gradient-to-b from-emerald-500/40 to-emerald-900/40 shadow-[0_0_50px_-5px_rgba(16,185,129,.7)] pop',
+    locked: 'border-2 border-gold bg-gradient-to-b from-gold/35 to-amber-900/30 lock-pulse',
+    correct: 'border-2 border-win reveal-flash',
+    wrong: 'border-2 border-danger bg-gradient-to-b from-red-600/50 to-red-950/50 wrong-shake',
     dim: 'glass opacity-30',
   }[state];
   return (
     <div className={`flex items-center gap-4 rounded-2xl px-5 ${big ? 'py-[calc(1.1rem*var(--fs,1))]' : 'py-3'} transition-all duration-500 ${styles}`}>
       <div
         className={`flex shrink-0 items-center justify-center rounded-xl font-display font-black ${big ? 'h-[calc(4rem*var(--fs,1))] w-[calc(4rem*var(--fs,1))] text-[calc(2.25rem*var(--fs,1))]' : 'h-10 w-10 text-xl'} ${
-          state === 'correct' ? 'bg-win text-ink-900' : 'bg-gradient-to-b from-gold-light to-gold text-ink-900'
+          state === 'correct' ? 'bg-win text-ink-900' : state === 'wrong' ? 'bg-danger text-white' : 'bg-gradient-to-b from-gold-light to-gold text-ink-900'
         }`}
       >
         {k}
       </div>
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <div className={`font-semibold leading-tight ${big ? 'text-[calc(2.2vw*var(--fs,1))]' : 'text-lg'}`}>{text}</div>
         {textMl && <div className={`ml text-slate-300 ${big ? 'text-[calc(1.6vw*var(--fs,1))]' : 'text-sm'}`}>{textMl}</div>}
       </div>
+      {state === 'locked' && <div className={`shrink-0 rounded-full bg-gold px-3 py-1 font-display font-bold tracking-widest text-ink-900 ${big ? 'text-[1vw]' : 'text-[10px]'}`}>LOCKED</div>}
     </div>
   );
 }
 
-export function OptionsGrid({ options, optionsMl, answer, big }: { options: Options; optionsMl?: Options | null; answer?: OptionKey | null; big?: boolean }) {
+export function OptionsGrid({ options, optionsMl, answer, locked, big }: { options: Options; optionsMl?: Options | null; answer?: OptionKey | null; locked?: OptionKey | null; big?: boolean }) {
+  const stateFor = (k: OptionKey) => {
+    if (answer) return answer === k ? 'correct' : locked === k ? 'wrong' : 'dim';
+    return locked === k ? 'locked' : 'normal';
+  };
   return (
     <div className={`grid grid-cols-2 ${big ? 'gap-5' : 'gap-3'}`}>
       {OPTION_KEYS.map((k) => (
-        <OptionCard key={k} k={k} text={options[k]} textMl={optionsMl?.[k]} big={big} state={answer ? (answer === k ? 'correct' : 'dim') : 'normal'} />
+        <OptionCard key={`${k}-${answer ?? ''}`} k={k} text={options[k]} textMl={optionsMl?.[k]} big={big} state={stateFor(k)} />
       ))}
     </div>
   );
@@ -151,7 +157,7 @@ export function LifelineBadge({ kind, status, small }: { kind: 'poll' | 'friend'
   );
 }
 
-export function TeamStrip({ teams, hotSeatTeamId, activeTeamId }: { teams: Team[]; hotSeatTeamId: number | null; activeTeamId?: number | null }) {
+export function TeamStrip({ teams, hotSeatTeamId, activeTeamId, showScores = true }: { teams: Team[]; hotSeatTeamId: number | null; activeTeamId?: number | null; showScores?: boolean }) {
   return (
     <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${teams.length}, minmax(0,1fr))` }}>
       {teams.map((t) => {
@@ -167,7 +173,7 @@ export function TeamStrip({ teams, hotSeatTeamId, activeTeamId }: { teams: Team[
             <div className="truncate text-[0.75vw] text-slate-400">{t.players.filter(Boolean).join(' & ') || '—'}</div>
             <div className="flex items-end justify-between">
               <div className="tabular text-[2.4vw] font-bold leading-none" style={{ color: t.color }}>
-                {t.score}
+                {showScores ? t.score : ''}
               </div>
               <div className="flex flex-col items-end gap-1">
                 <LifelineBadge kind="poll" status={t.lifelines.poll} small />

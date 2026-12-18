@@ -133,7 +133,7 @@ export interface PollState {
   pct: Record<OptionKey, number>;
 }
 
-export type Overlay = 'none' | 'buzz' | 'poll' | 'friend' | 'elimination' | 'qualifiers' | 'podium';
+export type Overlay = 'none' | 'buzz' | 'poll' | 'friend' | 'elimination' | 'qualifiers' | 'podium' | 'scores';
 
 export interface FloorRecord {
   questionId: string;
@@ -186,6 +186,8 @@ export interface ShowState {
   questions: Question[];
   currentQuestionId: string | null;
   stage: QuestionStage;
+  /** option the hot-seat team has locked in (highlighted on screen) */
+  lockedOption: OptionKey | null;
   hotSeatTeamId: number | null;
   floor: FloorState;
   qualifiers: string[];
@@ -200,6 +202,15 @@ export interface ShowState {
   /** snapshots of team scores for undo */
   scoreUndo: { id: number; score: number }[][];
   media: MediaControl;
+  /** producer → host messages shown on /host */
+  hostMessages: HostMessage[];
+}
+
+export interface HostMessage {
+  id: string;
+  text: string;
+  at: number;
+  seen: boolean;
 }
 
 export interface MediaControl {
@@ -228,6 +239,7 @@ export interface PublicState {
   title: string;
   question: PublicQuestion | null;
   stage: QuestionStage;
+  lockedOption: OptionKey | null;
   questionNumber: number;
   questionTotal: number;
   hotSeatTeamId: number | null;
@@ -251,6 +263,9 @@ export type AdminCommand =
   | { type: 'pushQuestion'; questionId: string }
   | { type: 'setStage'; stage: QuestionStage }
   | { type: 'clearQuestion' }
+  | { type: 'lockOption'; option: OptionKey | null }
+  | { type: 'hostMessage'; text: string }
+  | { type: 'hostSeen'; id: string }
   | { type: 'nextQuestion' }
   | { type: 'timerStart'; kind?: TimerKind; seconds?: number }
   | { type: 'timerPause' }
@@ -291,6 +306,8 @@ export const HOST_COMMANDS: AdminCommand['type'][] = [
   'nextQuestion',
   'setStage',
   'clearQuestion',
+  'lockOption',
+  'hostSeen',
   'timerStart',
   'timerPause',
   'timerReset',

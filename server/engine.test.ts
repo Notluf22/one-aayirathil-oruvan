@@ -106,10 +106,12 @@ describe('buzzer round', () => {
 });
 
 describe('floor rounds', () => {
-  it('starts the 30s timer when the question is shown and auto-reveals at zero', () => {
+  it('waits for admin to start the 30s timer, then auto-reveals at zero', () => {
     e.command({ type: 'setPhase', phase: 'bomb' });
     e.command({ type: 'nextQuestion' });
     e.command({ type: 'setStage', stage: 'full' });
+    expect(e.state.timer).toBeNull();
+    e.command({ type: 'timerStart' });
     expect(e.state.timer?.running).toBe(true);
     expect(e.state.timer?.durationMs).toBe(30_000);
     now += 30_000;
@@ -125,6 +127,18 @@ describe('floor rounds', () => {
     expect(e.publicState().question?.textMl).toBeNull();
     e.command({ type: 'updateSettings', settings: { showMalayalam: true } });
     expect(e.publicState().question?.textMl).toBeTruthy();
+  });
+});
+
+describe('locked option', () => {
+  it('highlights the team choice and clears it on next question', () => {
+    e.command({ type: 'setPhase', phase: 'lifeline' });
+    e.command({ type: 'nextQuestion' });
+    e.command({ type: 'setStage', stage: 'full' });
+    e.command({ type: 'lockOption', option: 'A' });
+    expect(e.publicState().lockedOption).toBe('A');
+    e.command({ type: 'nextQuestion' });
+    expect(e.publicState().lockedOption).toBeNull();
   });
 });
 

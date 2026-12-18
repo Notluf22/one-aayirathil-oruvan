@@ -230,6 +230,11 @@ function LiveControl({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promi
         {s.phase === 'paper' && <QualifiersPanel s={s} run={run} />}
         {s.phase === 'lifeline' && <LifelinePanel s={s} run={run} />}
         {s.phase === 'buzzer' && <BuzzerPanel s={s} run={run} />}
+        {(onstage || s.phase === 'results') && (
+          <div className="panel">
+            <ScoresButton s={s} run={run} />
+          </div>
+        )}
         {onstage && (
           <div className="panel flex gap-2">
             <button className="btn-green flex-1 py-3 text-base" onClick={() => run({ type: 'markCorrect' })}>
@@ -253,6 +258,7 @@ function LiveControl({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promi
 
       {/* RIGHT: teams */}
       <div className="space-y-4">
+        <HostMessagePanel s={s} run={run} />
         {onstage || s.phase === 'results' ? <Scoreboard s={s} run={run} /> : <FloorInfo s={s} />}
         <DevicesPanel s={s} run={run} />
         <div className="panel max-h-64 overflow-auto">
@@ -290,6 +296,7 @@ export function CurrentQuestion({ s, q, run }: { s: ShowState; q: Question; run:
           ))}
         </div>
       )}
+      {q.options && <LockRow s={s} run={run} />}
       {q.answerText && <div className="mt-2 rounded-md bg-win/15 px-2 py-1 text-sm text-emerald-300">Answer: {q.answerText}</div>}
       {(q.options ? !q.answer : !q.answerText) && <div className="mt-2 rounded-md bg-danger/20 px-2 py-1 text-sm font-semibold text-red-300">⚠ No answer set — edit it in the Questions tab before revealing</div>}
       {q.hostNotes && <div className="mt-2 rounded-md bg-stage/10 px-2 py-1 text-xs text-stage-light">🎤 {q.hostNotes}</div>}
@@ -316,6 +323,34 @@ export function CurrentQuestion({ s, q, run }: { s: ShowState; q: Question; run:
       )}
       <div className="mt-1 text-[11px] text-slate-500">Enter = next step ({s.phase === 'tiebreak' ? 'slate → options → question → reveal' : 'slate → question → reveal'})</div>
     </div>
+  );
+}
+
+export function LockRow({ s, run, big }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown>; big?: boolean }) {
+  return (
+    <div className="mt-2 flex items-center gap-1.5">
+      <span className="mr-1 text-xs text-slate-400">Team's answer:</span>
+      {OPTION_KEYS.map((k) => (
+        <button
+          key={k}
+          disabled={s.stage === 'revealed'}
+          onClick={() => run({ type: 'lockOption', option: s.lockedOption === k ? null : k })}
+          className={`btn font-display ${big ? 'h-12 w-12 text-xl' : 'h-8 w-8'} ${s.lockedOption === k ? 'bg-gold text-ink-900 ring-2 ring-gold-light' : 'bg-ink-700 text-gold hover:bg-ink-600'}`}
+        >
+          {k}
+        </button>
+      ))}
+      {s.lockedOption && <span className="ml-1 text-xs text-gold">locked on screen → then Reveal</span>}
+    </div>
+  );
+}
+
+export function ScoresButton({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+  const on = s.overlay === 'scores';
+  return (
+    <button className={`${on ? 'btn-gold' : 'btn-ghost'} w-full`} onClick={() => run({ type: 'setOverlay', overlay: on ? 'none' : 'scores' })}>
+      {on ? '✕ Hide scores' : '📊 Show scores on screen'}
+    </button>
   );
 }
 
@@ -559,11 +594,50 @@ function TeamRow({ t, s, run }: { t: Team; s: ShowState; run: (c: AdminCommand) 
   );
 }
 
+const QUICK_MSGS = ['Wrap up', 'Stretch 30 seconds', 'Slow down', 'Speed up', 'Go to next question', 'Announce the break', 'Check the mic', 'Lifeline coming'];
+
+function HostMessagePanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+  const [text, setText] = useState('');
+  const send = async (t: string) => {
+    if (!t.trim()) return;
+    await run({ type: 'hostMessage', text: t });
+    setText('');
+  };
+  const last = s.hostMessages[0];
+  return (
+    <div className="panel">
+      <div className="panel-title">Message the host (shows on /host)</div>
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void send(text);
+        }}
+      >
+        <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a message…" />
+        <button className="btn-gold">Send</button>
+      </form>
+      <div className="mt-2 flex flex-wrap gap-1">
+        {QUICK_MSGS.map((m) => (
+          <button key={m} className="rounded bg-ink-700 px-2 py-0.5 text-[11px] hover:bg-ink-600" onClick={() => send(m)}>
+            {m}
+          </button>
+        ))}
+      </div>
+      {last && (
+        <div className="mt-2 text-xs text-slate-400">
+          Last: “{last.text}” — <span className={last.seen ? 'text-win' : 'text-gold'}>{last.seen ? '✓ seen by host' : 'not seen yet'}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function FloorInfo({ s }: { s: ShowState }) {
   const steps: Record<string, string[]> = {
     standby: ['Display shows the logo slate.', 'Click a round above to begin.'],
-    bomb: ['N → push next question (slate).', 'Enter → show question + options. The bomb timer starts automatically.', 'When time runs out the answer is revealed automatically. Wrong spots leave the floor.', 'Space pauses the timer if needed.'],
-    tiebreak: ['N → push question (slate).', 'Enter → options only.', 'Enter → show question. The timer starts automatically.', 'The answer is revealed when time runs out.'],
+    bomb: ['N → push next question (slate).', 'Enter → show question + options.', 'Space (or ▶ Start) → start the 30s bomb timer when you are ready.', 'At zero the answer is revealed automatically. Wrong spots leave the floor.'],
+    tiebreak: ['N → push question (slate).', 'Enter → options only.', 'Enter → show question.', 'Space → start timer; the answer is revealed when time runs out.'],
     paper: ['Push the paper question & start timer.', 'Collect papers; type the first 12 correct names in order.', 'Show qualifiers on screen, then pair them into teams.'],
   };
   return (
