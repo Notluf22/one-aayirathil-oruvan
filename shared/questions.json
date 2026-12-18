@@ -74,7 +74,8 @@
    "B": "/show-media/emblem-B.png",
    "C": "/show-media/emblem-C.png",
    "D": "/show-media/emblem-D.png"
-  }
+  },
+  "afterClip": "jy-logo"
  },
  {
   "id": "q-r1-3",

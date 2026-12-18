@@ -4,7 +4,7 @@ import { OPTION_KEYS, PHASE_LABELS } from '../../../shared/types';
 import { cmd, useFullState } from '../lib/socket';
 import ChatBox from '../components/Chat';
 import { LifelineBadge, Logo, TimerRing } from '../components/Common';
-import { BuzzerPanel, ClipsPanel, LifelinePanel, LockRow, LoginGate, MarkButtons, ScoresButton, TimerPanel, useStaffLogin } from './AdminPage';
+import { AfterClipButton, BuzzerPanel, ClipsPanel, LifelinePanel, LockRow, LoginGate, MarkButtons, ScoresButton, TimerPanel, useStaffLogin } from './AdminPage';
 
 /** Host teleprompter: everything the presenter needs, nothing to click by mistake. */
 export default function HostPage() {
@@ -160,6 +160,7 @@ function HostControls({ s, run }: { s: ShowState; run: (c: AdminCommand) => Prom
           </div>
         )}
         {q?.options && s.phase === 'lifeline' && <LockRow s={s} run={run} big />}
+        {q && <AfterClipButton s={s} q={q} run={run} />}
         {q?.media && (
           <div className="grid grid-cols-2 gap-2">
             <button className="btn-ghost" onClick={() => run({ type: 'media', action: s.media.playing ? 'pause' : 'play' })}>

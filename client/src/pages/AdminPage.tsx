@@ -106,6 +106,12 @@ export default function AdminPage() {
           </div>
           <div className="ml-auto flex items-center gap-2 text-xs">
             <button
+              className={`btn py-1 text-xs ${state.playingClip?.id === 'launch' ? 'bg-danger text-white' : 'bg-gold text-ink-900 hover:bg-gold-light'}`}
+              onClick={() => run(state.playingClip?.id === 'launch' ? { type: 'stopClip' } : { type: 'playClip', id: 'launch' })}
+            >
+              {state.playingClip?.id === 'launch' ? '■ Stop launch' : '🚀 Launch video'}
+            </button>
+            <button
               className={`btn py-1 text-xs ${s0(state) ? 'bg-danger text-white' : 'bg-stage text-white hover:bg-stage-light'}`}
               onClick={() => run(s0(state) ? { type: 'stopClip' } : { type: 'playClip', id: 'logo-animation' })}
             >
@@ -304,6 +310,7 @@ export function CurrentQuestion({ s, q, run }: { s: ShowState; q: Question; run:
         </div>
       )}
       {q.options && <LockRow s={s} run={run} />}
+      <AfterClipButton s={s} q={q} run={run} />
       {q.answerText && <div className="mt-2 rounded-md bg-win/15 px-2 py-1 text-sm text-emerald-300">Answer: {q.answerText}</div>}
       {(q.options ? !q.answer : !q.answerText) && <div className="mt-2 rounded-md bg-danger/20 px-2 py-1 text-sm font-semibold text-red-300">⚠ No answer set — edit it in the Questions tab before revealing</div>}
       {q.hostNotes && <div className="mt-2 rounded-md bg-stage/10 px-2 py-1 text-xs text-stage-light">🎤 {q.hostNotes}</div>}
@@ -633,7 +640,7 @@ export function ClipsPanel({ s, run, host }: { s: ShowState; run: (c: AdminComma
               <button className={on ? 'btn-red py-0.5' : 'btn-primary py-0.5'} onClick={() => run(on ? { type: 'stopClip' } : { type: 'playClip', id: c.id })}>
                 {on ? '■ Stop' : '▶ Play on screen'}
               </button>
-              {!host && (
+              {!host && !['launch', 'logo-animation', 'jy-logo'].includes(c.id) && (
                 <button className="text-slate-500 hover:text-danger" onClick={() => confirm(`Delete ${c.name}?`) && run({ type: 'deleteClip', id: c.id })}>
                   ✕
                 </button>
@@ -971,5 +978,21 @@ export function MarkButtons({ s, run, keys }: { s: ShowState; run: (c: AdminComm
         </div>
       )}
     </div>
+  );
+}
+
+/** After the reveal of a question that has a follow-up clip (e.g. Q2 → Jesus Youth logo animation). */
+export function AfterClipButton({ s, q, run }: { s: ShowState; q: Question; run: (c: AdminCommand) => Promise<unknown> }) {
+  const clip = q.afterClip ? s.clips.find((c) => c.id === q.afterClip) : undefined;
+  if (!clip) return null;
+  const playing = s.playingClip?.id === clip.id;
+  const ready = s.stage === 'revealed';
+  return (
+    <button
+      className={`mt-2 w-full rounded-lg py-3 text-base font-bold ${playing ? 'bg-danger text-white' : ready ? 'animate-pulse bg-gold text-ink-900' : 'bg-ink-700 text-slate-400'}`}
+      onClick={() => run(playing ? { type: 'stopClip' } : { type: 'playClip', id: clip.id })}
+    >
+      {playing ? `■ Stop ${clip.name}` : `🎬 ${ready ? 'Now play' : 'After reveal:'} ${clip.name}`}
+    </button>
   );
 }

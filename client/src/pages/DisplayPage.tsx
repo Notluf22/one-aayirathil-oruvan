@@ -383,12 +383,12 @@ function ClipOverlay({ s }: { s: PublicState }) {
   const ended = () => socket.emit('display:clipEnded', c.nonce);
   return (
     <div key={c.nonce} className="absolute inset-0 z-40 flex items-center justify-center bg-black">
-      {c.type === 'video' && <video src={c.url} autoPlay playsInline onEnded={ended} className="h-full w-full object-contain" />}
+      {c.type === 'video' && <video src={c.url} autoPlay playsInline onEnded={ended} onError={ended} className="h-full w-full object-contain" />}
       {c.type === 'image' && <img src={c.url} className="pop max-h-full max-w-full object-contain" />}
       {c.type === 'audio' && (
         <>
           <Logo className="pop w-[50vw]" />
-          <audio src={c.url} autoPlay onEnded={ended} />
+          <audio src={c.url} autoPlay onEnded={ended} onError={ended} />
         </>
       )}
     </div>

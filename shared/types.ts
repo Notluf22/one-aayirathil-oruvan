@@ -67,6 +67,8 @@ export interface Question {
   hostNotes?: string;
   cueNotes?: string;
   media?: QuestionMedia;
+  /** stage clip to play right after this question's answer is revealed (e.g. 'jy-logo') */
+  afterClip?: string;
   timerSec: number;
 }
 

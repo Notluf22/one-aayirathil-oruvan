@@ -27,6 +27,10 @@ const PHASE_BANK: Partial<Record<Phase, Bank>> = {
 };
 
 export const LOGO_CLIP = { id: 'logo-animation', name: 'Logo animation', url: '/logo-animation.mp4', type: 'video' as const };
+/** built into the app (files in client/public/show-media); always present, cannot be deleted */
+export const LAUNCH_CLIP = { id: 'launch', name: 'Launch / title reveal', url: '/show-media/launch.mp4', type: 'video' as const };
+export const JY_CLIP = { id: 'jy-logo', name: 'Jesus Youth logo animation', url: '/show-media/jy-logo-animation.mp4', type: 'video' as const };
+export const BUILTIN_CLIPS = [LAUNCH_CLIP, LOGO_CLIP, JY_CLIP];
 
 export const TEAM_COLORS = ['#F5B82E', '#2E8BFF', '#10B981', '#EF4444', '#A855F7', '#F97316'];
 
@@ -51,7 +55,7 @@ export function createInitialState(overrides: Partial<Settings> = {}): ShowState
     scoreUndo: [],
     media: { playing: false, restart: 0 },
     hostMessages: [],
-    clips: [LOGO_CLIP],
+    clips: [...BUILTIN_CLIPS],
     playingClip: null,
   };
 }
@@ -458,6 +462,7 @@ export class GameEngine {
         return { ok: true };
       }
       case 'deleteClip':
+        if (BUILTIN_CLIPS.some((c) => c.id === cmd.id)) return { ok: false, error: 'Built-in clips cannot be deleted' };
         s.clips = s.clips.filter((c) => c.id !== cmd.id);
         if (s.playingClip?.id === cmd.id) s.playingClip = null;
         return { ok: true };
@@ -870,6 +875,7 @@ export function sanitizeQuestion(raw: unknown): Question | null {
       media && typeof media.url === 'string' && ['image', 'audio', 'video'].includes(str(media.type))
         ? { type: str(media.type) as 'image' | 'audio' | 'video', url: media.url }
         : undefined,
+    afterClip: str(r.afterClip) || undefined,
     timerSec: Math.max(0, Number(r.timerSec) || 0),
   };
 }
