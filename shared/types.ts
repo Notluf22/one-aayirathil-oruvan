@@ -334,6 +334,8 @@ export type AdminCommand =
   | { type: 'upsertQuestion'; question: Question }
   | { type: 'deleteQuestion'; questionId: string }
   | { type: 'replaceQuestions'; questions: Question[]; mode: 'replace' | 'append' }
+  /** reload the question bank that ships with the app (replaces every question) */
+  | { type: 'loadBuiltinQuestions' }
   | { type: 'updateSettings'; settings: Partial<Settings> }
   | { type: 'media'; action: 'play' | 'pause' | 'restart' }
   | { type: 'resetShow' };

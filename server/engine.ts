@@ -739,6 +739,14 @@ export class GameEngine {
           this.clearTimer();
         }
         return { ok: true };
+      case 'loadBuiltinQuestions':
+        s.questions = createSeedQuestions();
+        s.currentQuestionId = null;
+        s.stage = 'hidden';
+        s.lockedOption = null;
+        this.clearTimer();
+        this.log(`Loaded built-in questions (${s.questions.length})`);
+        return { ok: true };
       case 'replaceQuestions': {
         const qs = cmd.questions.map(sanitizeQuestion).filter((q): q is Question => !!q);
         if (!qs.length) return { ok: false, error: 'No valid questions in import' };
