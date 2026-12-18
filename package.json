@@ -1,0 +1,33 @@
+{
+  "name": "one-aayirathil-oruvan",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ONE | Aayirathil Oruvan — Live Quiz Show Engine for Jesus Youth Kerala",
+  "scripts": {
+    "dev": "concurrently -n SERVER,CLIENT -c cyan,yellow \"tsx watch server/index.ts\" \"npm --prefix client run dev\"",
+    "install:all": "npm install && npm --prefix client install",
+    "build": "npm --prefix client run build && tsc --noEmit",
+    "build:all": "npm run install:all && npm run build",
+    "start": "tsx server/index.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "concurrently": "^9.1.2",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1",
+    "tsx": "^4.19.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/multer": "^1.4.12",
+    "@types/node": "^22.10.2",
+    "@types/qrcode": "^1.5.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

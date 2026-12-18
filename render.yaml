@@ -1,0 +1,26 @@
+# Render Blueprint for ONE | Aayirathil Oruvan Live Quiz Show
+# Important: Keep numInstances: 1 so all Socket.IO clients share a single
+# authoritative GameEngine instance and persistent show-state disk.
+services:
+  - type: web
+    name: one-aayirathil-oruvan
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    numInstances: 1
+    healthCheckPath: /api/health
+    disk:
+      name: one-show-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: ROOM_PIN
+        value: "1000"
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: PUBLIC_URL
+        sync: false

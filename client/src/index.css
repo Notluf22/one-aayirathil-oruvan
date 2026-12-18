@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: #060913;
+    color: #f1f5f9;
+    font-family: 'Inter', 'Noto Sans Malayalam', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.broadcast-grid-bg {
+  background-color: #060913;
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(46, 139, 255, 0.14), transparent 45%),
+    radial-gradient(circle at 80% 0%, rgba(245, 184, 46, 0.14), transparent 45%),
+    linear-gradient(rgba(36, 53, 91, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(36, 53, 91, 0.16) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+.gold-text-gradient {
+  background: linear-gradient(135deg, #fde073 0%, #f5b82e 50%, #d98a12 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
