@@ -1,489 +1,283 @@
-export type RoundMode = 'standby' | 'lifeline' | 'buzzer' | 'results';
-
-export type LifelineId = 'audience_poll' | 'meet_a_friend';
-
-export type LifelineStatus = 'available' | 'active' | 'used';
-
-export type QuestionBank = 'round1' | 'lifeline' | 'buzzer' | 'tiebreaker';
+// Shared types for server and client.
 
 export type OptionKey = 'A' | 'B' | 'C' | 'D';
+export const OPTION_KEYS: OptionKey[] = ['A', 'B', 'C', 'D'];
 
-export type BuzzerStatus = 'locked' | 'armed' | 'buzzed';
+/** Show phases, in running order. */
+export type Phase =
+  | 'standby'
+  | 'bomb' // Floor Round 1: Bomb in the Question (6 Qs)
+  | 'tiebreak' // Floor tie-breaker (2 Qs, options shown before question)
+  | 'paper' // Final floor tie-breaker on paper, first 12 qualify
+  | 'lifeline' // Onstage: Lifeline Round (12 Qs, hot seat)
+  | 'buzzer' // Onstage: Buzzer Round (4 Qs)
+  | 'results';
 
-export type TimerMode = 'question' | 'answer' | 'audience_poll' | 'meet_a_friend';
+export const PHASES: Phase[] = ['standby', 'bomb', 'tiebreak', 'paper', 'lifeline', 'buzzer', 'results'];
 
-export type OverlayType = 'none' | 'buzz' | 'lifeline' | 'answer_reveal' | 'podium';
+export const PHASE_LABELS: Record<Phase, string> = {
+  standby: 'Standby',
+  bomb: 'Bomb in the Question',
+  tiebreak: 'Tie-Breaker',
+  paper: 'Final Tie-Breaker',
+  lifeline: 'Lifeline Round',
+  buzzer: 'Buzzer Round',
+  results: 'Grand Finale',
+};
 
-export type SfxCue =
-  | 'buzzer'
-  | 'correct'
-  | 'wrong'
-  | 'tick'
-  | 'suspense_start'
-  | 'suspense_stop'
-  | 'lifeline'
-  | 'fanfare';
+/** Question banks. `reserve` holds spare questions that can be swapped in. */
+export type Bank = 'bomb' | 'tiebreak' | 'paper' | 'lifeline' | 'buzzer' | 'reserve';
+export const BANKS: Bank[] = ['bomb', 'tiebreak', 'paper', 'lifeline', 'buzzer', 'reserve'];
+export const BANK_LABELS: Record<Bank, string> = {
+  bomb: 'Bomb in the Question',
+  tiebreak: 'Tie-Breaker',
+  paper: 'Paper Tie-Breaker',
+  lifeline: 'Lifeline Round',
+  buzzer: 'Buzzer Round',
+  reserve: 'Reserve',
+};
+
+export interface Options {
+  A: string;
+  B: string;
+  C: string;
+  D: string;
+}
 
 export interface QuestionMedia {
   type: 'image' | 'audio' | 'video';
   url: string;
-  filename: string;
 }
 
 export interface Question {
   id: string;
-  bank: QuestionBank;
+  bank: Bank;
   order: number;
-  category: string;
-  teamLabel?: string;
-  questionText: string;
-  questionMalayalam?: string;
-  options: {
-    A: string;
-    B: string;
-    C: string;
-    D: string;
-  };
-  optionsMalayalam?: {
-    A: string;
-    B: string;
-    C: string;
-    D: string;
-  };
-  correctAnswer: OptionKey;
-  /** Open-ended answer text for no-option rounds (e.g., Buzzer Round) */
+  label: string; // e.g. "Q1", "Team 3 · Set 2"
+  text: string;
+  textMl?: string;
+  /** Omit for open-ended questions (buzzer round, paper round). */
+  options?: Options;
+  optionsMl?: Options;
+  answer?: OptionKey;
+  /** Open-ended answer, or explanation shown on reveal. */
   answerText?: string;
-  cueNotes: string;
-  hostNotes: string;
+  hostNotes?: string;
+  cueNotes?: string;
   media?: QuestionMedia;
-  pointsCorrect: number;
-  pointsWrong: number;
-  defaultTimerSeconds: number;
+  timerSec: number;
 }
 
-export interface PublicQuestion {
-  id: string;
-  bank: QuestionBank;
-  order: number;
-  category: string;
-  teamLabel?: string;
-  questionText: string;
-  questionMalayalam?: string;
-  options: {
-    A: string;
-    B: string;
-    C: string;
-    D: string;
-  };
-  optionsMalayalam?: {
-    A: string;
-    B: string;
-    C: string;
-    D: string;
-  };
-  /** Only populated once answerRevealed === true */
-  correctAnswer?: OptionKey;
-  /** Only populated once answerRevealed === true */
-  answerText?: string;
-  media?: QuestionMedia;
-  pointsCorrect: number;
-  pointsWrong: number;
-  defaultTimerSeconds: number;
-}
+/**
+ * Stage of the question currently on screen.
+ * hidden    → pushed but nothing shown yet
+ * options   → only options visible (tie-breaker reveals options first)
+ * full      → question + options visible
+ * revealed  → correct answer shown
+ */
+export type QuestionStage = 'hidden' | 'options' | 'full' | 'revealed';
 
-export interface ConnectedDevice {
-  deviceId: string;
-  socketId: string;
-  teamId: number;
-  playerName: string;
-  connected: boolean;
-  lastSeen: number;
-  cooldownUntil: number;
-}
+export type LifelineId = 'poll' | 'friend';
+export type LifelineStatus = 'available' | 'requested' | 'active' | 'used';
 
 export interface Team {
   id: number;
   name: string;
-  zone: string;
   color: string;
+  players: [string, string];
   score: number;
   lockedOut: boolean;
-  lifelines: {
-    audience_poll: LifelineStatus;
-    meet_a_friend: LifelineStatus;
-  };
-  connectedDevices: ConnectedDevice[];
+  lifelines: Record<LifelineId, LifelineStatus>;
 }
+
+export interface Device {
+  deviceId: string;
+  teamId: number;
+  playerName: string;
+  connected: boolean;
+}
+
+export type TimerKind = 'question' | 'answer' | 'poll' | 'friend' | 'paper';
+
+export interface TimerState {
+  kind: TimerKind;
+  durationMs: number;
+  /** epoch ms when it hits zero, when running */
+  endsAt: number | null;
+  /** remaining ms while paused / not started */
+  remainingMs: number;
+  running: boolean;
+}
+
+export type BuzzerStatus = 'locked' | 'armed' | 'buzzed';
 
 export interface BuzzEntry {
   teamId: number;
-  teamName: string;
-  teamColor: string;
   playerName: string;
-  deviceId: string;
-  serverTimeMs: number;
-  deltaMs: number;
+  deltaMs: number; // ms since armed
   passed: boolean;
 }
 
-export interface FalseStartAlert {
-  id: string;
-  teamId: number;
-  teamName: string;
-  playerName: string;
-  timestamp: number;
-  cooldownUntil: number;
+export interface BuzzerState {
+  status: BuzzerStatus;
+  armedAt: number | null;
+  queue: BuzzEntry[];
+  /** index into queue of the team currently answering */
+  activeIndex: number;
 }
 
-export interface LifelineRequest {
-  id: string;
-  teamId: number;
-  teamName: string;
-  playerName: string;
-  lifelineId: LifelineId;
-  timestamp: number;
-  status: 'pending' | 'approved' | 'denied';
+export interface PollState {
+  showChart: boolean;
+  pct: Record<OptionKey, number>;
 }
 
-export interface TimerState {
-  label: string;
-  durationSec: number;
-  remainingMs: number;
-  running: boolean;
-  mode: TimerMode;
+export type Overlay = 'none' | 'buzz' | 'poll' | 'friend' | 'elimination' | 'qualifiers' | 'podium';
+
+export interface FloorRecord {
+  questionId: string;
+  before: number;
+  after: number;
 }
 
-export interface AudiencePollState {
-  active: boolean;
-  teamId: number | null;
-  percentages: {
-    A: number;
-    B: number;
-    C: number;
-    D: number;
-  };
-  showChartOnDisplay: boolean;
+export interface FloorState {
+  startCount: number;
+  remaining: number;
+  history: FloorRecord[];
 }
 
-export interface MeetFriendState {
-  active: boolean;
-  teamId: number | null;
-}
-
-export interface MediaPlaybackState {
-  visible: boolean;
-  playing: boolean;
-  muted: boolean;
-  restartToken: number;
-}
-
-export interface OverlayState {
-  type: OverlayType;
-  teamId?: number;
-  teamName?: string;
-  teamColor?: string;
-  playerName?: string;
-  lifelineId?: LifelineId;
-  lifelineLabel?: string;
-  timestamp?: number;
-}
-
-export interface ShowSettings {
-  roomPin: string;
+export interface Settings {
+  title: string;
   adminPassword: string;
+  hostPin: string;
+  roomPin: string;
+  qualifierCount: number;
+  bombTimerSec: number;
+  tiebreakOptionsSec: number;
+  paperTimerSec: number;
+  lifelineTimerSec: number;
+  pollSec: number;
+  friendSec: number;
+  answerTimerSec: number;
+  lifelineCorrect: number;
+  lifelineWrong: number;
+  buzzerCorrect: number;
+  buzzerWrong: number;
   showQuestionOnPlay: boolean;
-  autoAnswerTimerSec: number;
-  autoAnswerTimerEnabled: boolean;
-  defaultPointsCorrect: number;
-  defaultPointsWrong: number;
-  showTitle: string;
 }
 
-export interface PublicGameState {
-  roundMode: RoundMode;
-  buzzerStatus: BuzzerStatus;
+export interface LogEntry {
+  at: number;
+  text: string;
+}
+
+/** Full server state (admin/host only — contains answers). */
+export interface ShowState {
+  phase: Phase;
+  questions: Question[];
+  currentQuestionId: string | null;
+  stage: QuestionStage;
   hotSeatTeamId: number | null;
+  floor: FloorState;
+  qualifiers: string[];
   teams: Team[];
-  activeQuestion: PublicQuestion | null;
-  answerRevealed: boolean;
-  buzzQueue: BuzzEntry[];
-  activeBuzzTeamId: number | null;
-  timer: TimerState;
-  audiencePoll: AudiencePollState;
-  meetFriend: MeetFriendState;
-  mediaPlayback: MediaPlaybackState;
-  overlay: OverlayState;
-  showTitle: string;
+  devices: Device[];
+  timer: TimerState | null;
+  buzzer: BuzzerState;
+  poll: PollState;
+  overlay: Overlay;
+  settings: Settings;
+  log: LogEntry[];
+  /** snapshots of team scores for undo */
+  scoreUndo: { id: number; score: number }[][];
+}
+
+export interface PublicQuestion {
+  id: string;
+  bank: Bank;
+  label: string;
+  text: string | null; // null while hidden / options-only
+  textMl: string | null;
+  options: Options | null;
+  optionsMl: Options | null;
+  answer: OptionKey | null; // only after reveal
+  answerText: string | null; // only after reveal
+  media: QuestionMedia | null;
+  openEnded: boolean;
+}
+
+/** Spoiler-free state for /display and /play. */
+export interface PublicState {
+  phase: Phase;
+  title: string;
+  question: PublicQuestion | null;
+  stage: QuestionStage;
+  questionNumber: number;
+  questionTotal: number;
+  hotSeatTeamId: number | null;
+  floor: FloorState;
+  qualifiers: string[];
+  teams: Omit<Team, never>[];
+  devices: Device[];
+  timer: TimerState | null;
+  buzzer: BuzzerState;
+  poll: PollState;
+  overlay: Overlay;
   showQuestionOnPlay: boolean;
-  pendingLifelineRequest: {
-    id: string;
-    teamId: number;
-    lifelineId: LifelineId;
-  } | null;
-  serverTimeMs: number;
-  lastUpdated: number;
+  serverNow: number;
 }
 
-export interface AdminGameState extends PublicGameState {
-  activeQuestionFull: Question | null;
-  questions: Question[];
-  undoCount: number;
-  falseStartAlerts: FalseStartAlert[];
-  lifelineRequests: LifelineRequest[];
-  settings: ShowSettings;
-}
+/** Everything admin can ask the server to do. */
+export type AdminCommand =
+  | { type: 'setPhase'; phase: Phase }
+  | { type: 'pushQuestion'; questionId: string }
+  | { type: 'setStage'; stage: QuestionStage }
+  | { type: 'clearQuestion' }
+  | { type: 'nextQuestion' }
+  | { type: 'timerStart'; kind?: TimerKind; seconds?: number }
+  | { type: 'timerPause' }
+  | { type: 'timerReset' }
+  | { type: 'timerClear' }
+  | { type: 'setFloorStart'; count: number }
+  | { type: 'recordFloor'; remaining: number }
+  | { type: 'undoFloor' }
+  | { type: 'setQualifiers'; names: string[] }
+  | { type: 'formTeams' }
+  | { type: 'updateTeam'; teamId: number; name?: string; color?: string; players?: [string, string] }
+  | { type: 'setHotSeat'; teamId: number | null }
+  | { type: 'score'; teamId: number; delta: number }
+  | { type: 'markCorrect'; teamId?: number }
+  | { type: 'markWrong'; teamId?: number }
+  | { type: 'undoScore' }
+  | { type: 'setLockout'; teamId: number; locked: boolean }
+  | { type: 'setLifeline'; teamId: number; lifeline: LifelineId; status: LifelineStatus }
+  | { type: 'startLifeline'; teamId: number; lifeline: LifelineId }
+  | { type: 'endLifeline' }
+  | { type: 'setPoll'; pct?: Partial<Record<OptionKey, number>>; showChart?: boolean }
+  | { type: 'armBuzzer' }
+  | { type: 'lockBuzzer' }
+  | { type: 'resetBuzzer' }
+  | { type: 'passBuzzer' }
+  | { type: 'setOverlay'; overlay: Overlay }
+  | { type: 'kickDevice'; deviceId: string }
+  | { type: 'upsertQuestion'; question: Question }
+  | { type: 'deleteQuestion'; questionId: string }
+  | { type: 'replaceQuestions'; questions: Question[]; mode: 'replace' | 'append' }
+  | { type: 'updateSettings'; settings: Partial<Settings> }
+  | { type: 'resetShow' };
 
-export interface PersistedShowState {
-  version: number;
-  roundMode: RoundMode;
-  buzzerStatus: BuzzerStatus;
-  hotSeatTeamId: number | null;
-  teams: Team[];
-  questions: Question[];
-  activeQuestionId: string | null;
-  answerRevealed: boolean;
-  buzzQueue: BuzzEntry[];
-  timer: TimerState;
-  audiencePoll: AudiencePollState;
-  meetFriend: MeetFriendState;
-  mediaPlayback: MediaPlaybackState;
-  overlay: OverlayState;
-  falseStartAlerts: FalseStartAlert[];
-  lifelineRequests: LifelineRequest[];
-  settings: ShowSettings;
-  lastUpdated: number;
-}
-
-export interface ActionResult {
+export interface CommandResult {
   ok: boolean;
   error?: string;
 }
 
-export interface JoinTeamPayload {
-  teamId: number;
-  roomPin: string;
-  playerName: string;
-  deviceId: string;
+export type Role = 'admin' | 'host';
+
+export interface ServerToClient {
+  'state:public': (s: PublicState) => void;
+  'state:full': (s: ShowState) => void;
+  'play:joined': (d: { teamId: number; deviceId: string }) => void;
+  'play:kicked': () => void;
+  sfx: (cue: SfxCue) => void;
 }
 
-export interface JoinTeamResult extends ActionResult {
-  teamId?: number;
-  deviceId?: string;
-  playerName?: string;
-  state?: PublicGameState;
-}
-
-export interface BuzzResult extends ActionResult {
-  falseStart?: boolean;
-  cooldownUntil?: number;
-  position?: number;
-  deltaMs?: number;
-}
-
-export interface NetworkInfoResponse {
-  port: number;
-  primaryUrl: string;
-  playUrl: string;
-  displayUrl: string;
-  adminUrl: string;
-  lanAddresses: string[];
-  playQrDataUrl: string;
-}
-
-export interface ClientToServerEvents {
-  // Public & Player events
-  'display:join': (
-    ack?: (res: { ok: boolean; state?: PublicGameState; error?: string }) => void
-  ) => void;
-  'play:join': (
-    payload: JoinTeamPayload,
-    ack?: (res: JoinTeamResult) => void
-  ) => void;
-  'play:leave': (ack?: (res: ActionResult) => void) => void;
-  'play:buzz': (
-    payload: { deviceId: string; clientTimeMs?: number },
-    ack?: (res: BuzzResult) => void
-  ) => void;
-  'play:lifeline_request': (
-    payload: { deviceId: string; lifelineId: LifelineId },
-    ack?: (res: ActionResult) => void
-  ) => void;
-
-  // Admin auth & subscription
-  'admin:join': (
-    payload: { token: string },
-    ack?: (res: { ok: boolean; state?: AdminGameState; error?: string }) => void
-  ) => void;
-
-  // Admin show & round controls
-  'admin:set_round_mode': (
-    payload: { mode: RoundMode },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:set_hot_seat': (
-    payload: { teamId: number | null },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:set_overlay': (
-    payload: OverlayState,
-    ack?: (res: ActionResult) => void
-  ) => void;
-
-  // Admin buzzer controls
-  'admin:arm_buzzer': (ack?: (res: ActionResult) => void) => void;
-  'admin:lock_buzzer': (ack?: (res: ActionResult) => void) => void;
-  'admin:reset_buzzer': (
-    payload?: { unlockAll?: boolean; rearm?: boolean },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:pass_to_next_buzzer': (ack?: (res: ActionResult) => void) => void;
-  'admin:toggle_team_lockout': (
-    payload: { teamId: number; lockedOut?: boolean },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:dismiss_false_starts': (ack?: (res: ActionResult) => void) => void;
-
-  // Admin scoring & teams
-  'admin:adjust_score': (
-    payload: { teamId: number; delta: number; reason?: string },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:mark_correct': (
-    payload: { teamId: number; points?: number },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:mark_wrong': (
-    payload: { teamId: number; points?: number; lockOutTeam?: boolean },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:update_team': (
-    payload: { teamId: number; name?: string; zone?: string; color?: string },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:kick_device': (
-    payload: { teamId: number; deviceId: string },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:undo': (ack?: (res: ActionResult) => void) => void;
-
-  // Admin lifelines
-  'admin:approve_lifeline_request': (
-    payload: { requestId: string },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:deny_lifeline_request': (
-    payload: { requestId: string },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:set_lifeline_status': (
-    payload: { teamId: number; lifelineId: LifelineId; status: LifelineStatus },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:activate_lifeline': (
-    payload: { teamId: number; lifelineId: LifelineId },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:dismiss_lifeline': (ack?: (res: ActionResult) => void) => void;
-  'admin:update_audience_poll': (
-    payload: {
-      percentages?: { A: number; B: number; C: number; D: number };
-      showChartOnDisplay?: boolean;
-    },
-    ack?: (res: ActionResult) => void
-  ) => void;
-
-  // Admin timer controls
-  'admin:timer_set': (
-    payload: {
-      durationSec: number;
-      label?: string;
-      mode?: TimerMode;
-      autoStart?: boolean;
-    },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:timer_start': (ack?: (res: ActionResult) => void) => void;
-  'admin:timer_pause': (ack?: (res: ActionResult) => void) => void;
-  'admin:timer_reset': (ack?: (res: ActionResult) => void) => void;
-  'admin:timer_add': (
-    payload: { deltaSec: number },
-    ack?: (res: ActionResult) => void
-  ) => void;
-
-  // Admin questions & media
-  'admin:push_question': (
-    payload: { questionId: string; armBuzzer?: boolean },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:reveal_answer': (ack?: (res: ActionResult) => void) => void;
-  'admin:clear_question': (ack?: (res: ActionResult) => void) => void;
-  'admin:question_add': (
-    payload: Omit<Question, 'id'>,
-    ack?: (res: ActionResult & { question?: Question }) => void
-  ) => void;
-  'admin:question_update': (
-    payload: Question,
-    ack?: (res: ActionResult & { question?: Question }) => void
-  ) => void;
-  'admin:question_delete': (
-    payload: { questionId: string },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:question_reorder': (
-    payload: { bank: QuestionBank; orderedIds: string[] },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:media_control': (
-    payload: Partial<Pick<MediaPlaybackState, 'visible' | 'playing' | 'muted'>> & {
-      restart?: boolean;
-    },
-    ack?: (res: ActionResult) => void
-  ) => void;
-
-  // Admin SFX, settings & show management
-  'admin:sfx_trigger': (
-    payload: { cue: SfxCue },
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:update_settings': (
-    payload: Partial<ShowSettings>,
-    ack?: (res: ActionResult) => void
-  ) => void;
-  'admin:load_sample_data': (ack?: (res: ActionResult) => void) => void;
-  'admin:reset_show': (
-    payload?: {
-      resetScores?: boolean;
-      resetLifelines?: boolean;
-      clearDevices?: boolean;
-    },
-    ack?: (res: ActionResult) => void
-  ) => void;
-}
-
-export interface ServerToClientEvents {
-  'state:public': (state: PublicGameState) => void;
-  'state:admin': (state: AdminGameState) => void;
-  'sfx:play': (payload: { cue: SfxCue; timestamp: number }) => void;
-  'play:false_start': (payload: {
-    cooldownUntil: number;
-    durationMs: number;
-    message: string;
-  }) => void;
-  'play:kicked': (payload: { reason: string }) => void;
-  'admin:false_start_alert': (alert: FalseStartAlert) => void;
-  'admin:lifeline_request': (request: LifelineRequest) => void;
-}
-
-export const LIFELINE_LABELS: Record<LifelineId, string> = {
-  audience_poll: 'Audience Poll',
-  meet_a_friend: 'Meet a Friend',
-};
-
-export const LIFELINE_DURATIONS_SEC: Record<LifelineId, number> = {
-  audience_poll: 30,
-  meet_a_friend: 120,
-};
-
-export const MAX_DEVICES_PER_TEAM = 2;
-export const FALSE_START_COOLDOWN_MS = 1500;
-export const MAX_UNDO_STACK = 30;
+export type SfxCue = 'tick' | 'boom' | 'correct' | 'wrong' | 'buzz' | 'reveal' | 'lifeline' | 'fanfare' | 'whoosh';

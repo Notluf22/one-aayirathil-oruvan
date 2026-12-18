@@ -1,591 +1,201 @@
-import crypto from 'crypto';
-import fs from 'fs';
-import http from 'http';
-import path from 'path';
-import cors from 'cors';
-import express, { NextFunction, Request, Response } from 'express';
+import express from 'express';
+import http from 'node:http';
+import path from 'node:path';
+import fs from 'node:fs';
+import os from 'node:os';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { Server } from 'socket.io';
 import multer from 'multer';
-import { Server as SocketIOServer, Socket } from 'socket.io';
-import {
-  ClientToServerEvents,
-  QuestionMedia,
-  ServerToClientEvents,
-} from '../shared/types';
-import { GameEngine } from './gameEngine';
-import { getNetworkInfo } from './network';
-import { ShowStorage } from './storage';
+import QRCode from 'qrcode';
+import { GameEngine, createInitialState } from './engine.js';
+import { loadState, saveStateSoon, saveStateNow } from './storage.js';
+import type { AdminCommand, LifelineId, Role, ShowState } from '../shared/types.js';
 
-const PORT = Number(process.env.PORT || 3000);
-const CLIENT_DIST_DIR = path.resolve(process.cwd(), 'client', 'dist');
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const PORT = Number(process.env.PORT) || 3000;
+const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
+const MEDIA_DIR = path.join(DATA_DIR, 'media');
+fs.mkdirSync(MEDIA_DIR, { recursive: true });
 
-interface SocketData {
-  isAdmin?: boolean;
-  role?: 'display' | 'play' | 'admin';
-  deviceId?: string;
-  teamId?: number;
-}
-
-type TypedSocket = Socket<
-  ClientToServerEvents,
-  ServerToClientEvents,
-  Record<string, never>,
-  SocketData
->;
-
-const storage = new ShowStorage();
-const initialState = storage.load();
-const adminTokens = new Set<string>();
+const initial =
+  loadState(DATA_DIR) ??
+  createInitialState({
+    ...(process.env.ADMIN_PASSWORD ? { adminPassword: process.env.ADMIN_PASSWORD } : {}),
+    ...(process.env.ROOM_PIN ? { roomPin: process.env.ROOM_PIN } : {}),
+    ...(process.env.HOST_PIN ? { hostPin: process.env.HOST_PIN } : {}),
+  });
 
 const app = express();
-app.set('trust proxy', true);
-app.use(cors());
-app.use(express.json({ limit: '15mb' }));
+const server = http.createServer(app);
+const io = new Server(server, { cors: { origin: '*' } });
 
-// Serve uploaded media files
-app.use('/media', express.static(storage.getMediaDir()));
-
-const httpServer = http.createServer(app);
-const io = new SocketIOServer<
-  ClientToServerEvents,
-  ServerToClientEvents,
-  Record<string, never>,
-  SocketData
->(httpServer, {
-  cors: {
-    origin: '*',
-    methods: ['GET', 'POST'],
+const engine: GameEngine = new GameEngine(initial, {
+  onChange: () => {
+    broadcast();
+    saveStateSoon(DATA_DIR, () => engine.state);
   },
-  pingInterval: 10000,
-  pingTimeout: 20000,
-});
-
-const engine = new GameEngine({
-  initialState,
-  callbacks: {
-    onStateChange: () => {
-      io.to('public').emit('state:public', engine.getPublicState());
-      io.to('admin').emit('state:admin', engine.getAdminState());
-    },
-    onPersist: (persisted) => {
-      storage.scheduleSave(persisted, 250);
-    },
-    onSfx: (cue) => {
-      const payload = { cue, timestamp: Date.now() };
-      io.to('public').emit('sfx:play', payload);
-      io.to('admin').emit('sfx:play', payload);
-    },
-    onFalseStart: (socketId, payload, alert) => {
-      if (socketId) {
-        io.to(socketId).emit('play:false_start', payload);
+  onSfx: (cue) => io.emit('sfx', cue),
+  onKick: (deviceId) => {
+    for (const [, sock] of io.sockets.sockets) {
+      if (sock.data.deviceId === deviceId) {
+        sock.emit('play:kicked');
+        sock.data.deviceId = undefined;
       }
-      io.to('admin').emit('admin:false_start_alert', alert);
-    },
-    onLifelineRequest: (request) => {
-      io.to('admin').emit('admin:lifeline_request', request);
-    },
-    onDeviceKicked: (socketId, reason) => {
-      io.to(socketId).emit('play:kicked', { reason });
-    },
+    }
   },
 });
 
-// =============================================================================
-// Auth Helpers & Multer Config
-// =============================================================================
+function broadcast() {
+  io.to('public').emit('state:public', engine.publicState());
+  io.to('staff').emit('state:full', engine.state);
+}
 
-function extractAdminToken(req: Request): string {
-  const headerToken = req.header('x-admin-token');
-  if (headerToken) return headerToken.trim();
-  const auth = req.header('authorization');
-  if (auth && auth.toLowerCase().startsWith('bearer ')) {
-    return auth.slice(7).trim();
+// ------------------------------------------------------------------ sockets
+
+io.on('connection', (socket) => {
+  socket.join('public');
+  socket.emit('state:public', engine.publicState());
+
+  socket.on('auth', (d: { role: Role; secret: string }, ack?: (r: { ok: boolean; error?: string }) => void) => {
+    const s = engine.state.settings;
+    const ok = (d?.role === 'admin' && d.secret === s.adminPassword) || (d?.role === 'host' && (d.secret === s.hostPin || d.secret === s.adminPassword));
+    if (!ok) return ack?.({ ok: false, error: 'Wrong password' });
+    socket.data.role = d.role;
+    socket.join('staff');
+    socket.emit('state:full', engine.state);
+    ack?.({ ok: true });
+  });
+
+  socket.on('admin:cmd', (cmd: AdminCommand, ack?: (r: { ok: boolean; error?: string }) => void) => {
+    if (socket.data.role !== 'admin') return ack?.({ ok: false, error: 'Not authorised' });
+    try {
+      ack?.(engine.command(cmd));
+    } catch (e) {
+      console.error(e);
+      ack?.({ ok: false, error: 'Server error' });
+    }
+  });
+
+  socket.on('play:join', (d: { deviceId?: string; teamId: number; playerName: string; pin: string }, ack?: (r: object) => void) => {
+    const deviceId = typeof d?.deviceId === 'string' && d.deviceId.length >= 8 ? d.deviceId : crypto.randomUUID();
+    const r = engine.join(deviceId, Number(d?.teamId), String(d?.playerName ?? ''), String(d?.pin ?? ''));
+    if (r.ok) socket.data.deviceId = deviceId;
+    ack?.({ ...r, deviceId, teamId: Number(d?.teamId) });
+  });
+
+  // phone reconnecting after a drop: re-bind if the device is still registered
+  socket.on('play:resume', (d: { deviceId: string }, ack?: (r: object) => void) => {
+    const dev = engine.device(d?.deviceId);
+    if (!dev) return ack?.({ ok: false });
+    socket.data.deviceId = dev.deviceId;
+    engine.setConnected(dev.deviceId, true);
+    ack?.({ ok: true, teamId: dev.teamId, playerName: dev.playerName });
+  });
+
+  socket.on('play:buzz', (ack?: (r: object) => void) => {
+    if (!socket.data.deviceId) return ack?.({ ok: false, error: 'Not joined' });
+    ack?.(engine.buzz(socket.data.deviceId));
+  });
+
+  socket.on('play:lifeline', (lifeline: LifelineId, ack?: (r: object) => void) => {
+    if (!socket.data.deviceId) return ack?.({ ok: false, error: 'Not joined' });
+    if (lifeline !== 'poll' && lifeline !== 'friend') return ack?.({ ok: false });
+    ack?.(engine.requestLifeline(socket.data.deviceId, lifeline));
+  });
+
+  socket.on('time:sync', (ack?: (t: number) => void) => ack?.(Date.now()));
+
+  socket.on('disconnect', () => {
+    if (socket.data.deviceId) engine.setConnected(socket.data.deviceId, false);
+  });
+});
+
+// ------------------------------------------------------------------ http
+
+app.use(express.json({ limit: '20mb' }));
+
+function isAdmin(req: express.Request) {
+  return req.header('x-admin-password') === engine.state.settings.adminPassword;
+}
+
+app.get('/api/health', (_req, res) => res.json({ ok: true }));
+
+function lanAddress(): string | null {
+  for (const list of Object.values(os.networkInterfaces())) {
+    for (const a of list ?? []) if (a.family === 'IPv4' && !a.internal) return a.address;
   }
-  return '';
+  return null;
 }
 
-function isValidAdminToken(token: string | undefined): boolean {
-  return Boolean(token && adminTokens.has(token));
-}
-
-function requireAdminHttp(req: Request, res: Response, next: NextFunction): void {
-  const token = extractAdminToken(req);
-  if (!isValidAdminToken(token)) {
-    res.status(401).json({ ok: false, error: 'Unauthorized: valid admin token required' });
-    return;
+app.get('/api/join-info', async (req, res) => {
+  let base = process.env.PUBLIC_URL?.replace(/\/$/, '');
+  if (!base) {
+    const fwdHost = req.header('x-forwarded-host');
+    const proto = req.header('x-forwarded-proto') || req.protocol;
+    const host = fwdHost || req.header('host') || '';
+    const isLocal = /^(localhost|127\.|\[::1\])/.test(host);
+    const lan = lanAddress();
+    base = isLocal && lan ? `http://${lan}:${PORT}` : `${proto}://${host}`;
   }
-  next();
-}
+  const url = `${base}/play`;
+  res.json({ url, qr: await QRCode.toDataURL(url, { margin: 1, width: 480 }) });
+});
 
-const mediaStorage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, storage.getMediaDir());
-  },
-  filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase() || '';
-    const safeBase = path
-      .basename(file.originalname, ext)
-      .replace(/[^a-zA-Z0-9_-]/g, '_')
-      .slice(0, 48);
-    const unique = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
-    cb(null, `${safeBase || 'media'}-${unique}${ext}`);
-  },
+app.get('/api/state/export', (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: 'unauthorised' });
+  res.setHeader('Content-Disposition', `attachment; filename="show-backup-${Date.now()}.json"`);
+  res.json(engine.state);
+});
+
+app.post('/api/state/import', (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: 'unauthorised' });
+  const body = req.body as ShowState;
+  if (!body || !Array.isArray(body.questions) || !Array.isArray(body.teams) || !body.settings) {
+    return res.status(400).json({ error: 'Not a show backup file' });
+  }
+  engine.state = { ...createInitialState(), ...body, devices: engine.state.devices };
+  saveStateNow(DATA_DIR, engine.state);
+  broadcast();
+  res.json({ ok: true });
 });
 
 const upload = multer({
-  storage: mediaStorage,
-  limits: {
-    fileSize: 100 * 1024 * 1024, // 100MB
-  },
-  fileFilter: (_req, file, cb) => {
-    if (
-      file.mimetype.startsWith('image/') ||
-      file.mimetype.startsWith('audio/') ||
-      file.mimetype.startsWith('video/')
-    ) {
-      cb(null, true);
-    } else {
-      cb(new Error('Only image, audio, and video files are supported'));
-    }
-  },
+  storage: multer.diskStorage({
+    destination: MEDIA_DIR,
+    filename: (_req, file, cb) => cb(null, `${Date.now()}-${file.originalname.replace(/[^\w.-]+/g, '_')}`),
+  }),
+  limits: { fileSize: 200 * 1024 * 1024 },
 });
 
-function detectMediaType(mimetype: string): QuestionMedia['type'] {
-  if (mimetype.startsWith('video/')) return 'video';
-  if (mimetype.startsWith('audio/')) return 'audio';
-  return 'image';
+app.post('/api/media', (req, res, next) => (isAdmin(req) ? next() : res.status(401).json({ error: 'unauthorised' })), upload.single('file'), (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'no file' });
+  const mime = req.file.mimetype;
+  const type = mime.startsWith('image/') ? 'image' : mime.startsWith('audio/') ? 'audio' : mime.startsWith('video/') ? 'video' : null;
+  if (!type) return res.status(400).json({ error: 'Only image, audio or video files' });
+  res.json({ url: `/media/${req.file.filename}`, type });
+});
+
+app.use('/media', express.static(MEDIA_DIR));
+
+const DIST = path.join(ROOT, 'client', 'dist');
+if (fs.existsSync(DIST)) {
+  app.use(express.static(DIST));
+  app.get('*', (_req, res) => res.sendFile(path.join(DIST, 'index.html')));
 }
 
-// =============================================================================
-// REST API Routes
-// =============================================================================
-
-app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, serverTimeMs: Date.now() });
-});
-
-app.get('/api/network-info', async (req, res) => {
-  try {
-    const forwardedProto = req
-      .header('x-forwarded-proto')
-      ?.split(',')[0]
-      ?.trim();
-    const forwardedHost = req
-      .header('x-forwarded-host')
-      ?.split(',')[0]
-      ?.trim();
-    const proto = forwardedProto || req.protocol || 'http';
-    const host = forwardedHost || req.get('host');
-    const requestOrigin = host ? `${proto}://${host}` : undefined;
-
-    const info = await getNetworkInfo(PORT, requestOrigin);
-    res.json(info);
-  } catch (err) {
-    console.error('[api] network-info error:', err);
-    res.status(500).json({ ok: false, error: 'Failed to resolve network info' });
-  }
-});
-
-app.post('/api/admin/auth', (req, res) => {
-  const password = String(req.body?.password ?? '');
-  if (!engine.verifyAdminPassword(password)) {
-    res.status(401).json({ ok: false, error: 'Invalid admin password' });
-    return;
-  }
-  const token = crypto.randomBytes(24).toString('hex');
-  adminTokens.add(token);
-  res.json({ ok: true, token });
-});
-
-app.get('/api/admin/verify', requireAdminHttp, (_req, res) => {
-  res.json({ ok: true });
-});
-
-app.post(
-  '/api/media/upload',
-  requireAdminHttp,
-  (req, res) => {
-    upload.single('file')(req, res, (err: unknown) => {
-      if (err) {
-        const message = err instanceof Error ? err.message : 'Upload failed';
-        res.status(400).json({ ok: false, error: message });
-        return;
-      }
-      if (!req.file) {
-        res.status(400).json({ ok: false, error: 'No media file uploaded' });
-        return;
-      }
-
-      const media: QuestionMedia = {
-        type: detectMediaType(req.file.mimetype),
-        url: `/media/${req.file.filename}`,
-        filename: req.file.originalname,
-      };
-      res.json({ ok: true, media });
-    });
-  }
-);
-
-app.get('/api/state/export', requireAdminHttp, (_req, res) => {
-  const exported = engine.exportState();
-  res.setHeader(
-    'Content-Disposition',
-    `attachment; filename="one-show-state-${Date.now()}.json"`
-  );
-  res.json(exported);
-});
-
-app.post('/api/state/import', requireAdminHttp, (req, res) => {
-  const result = engine.importState(req.body);
-  if (!result.ok) {
-    res.status(400).json(result);
-    return;
-  }
-  storage.flush();
-  res.json({ ok: true });
-});
-
-// =============================================================================
-// Socket.IO Event Wiring
-// =============================================================================
-
-function requireAdminSocket(
-  socket: TypedSocket,
-  ack?: (res: { ok: boolean; error?: string }) => void
-): boolean {
-  if (!socket.data.isAdmin) {
-    ack?.({ ok: false, error: 'Unauthorized: admin session required' });
-    return false;
-  }
-  return true;
-}
-
-io.on('connection', (socket) => {
-  // Support optional admin token passed directly in handshake auth
-  const handshakeToken =
-    typeof socket.handshake.auth?.adminToken === 'string'
-      ? socket.handshake.auth.adminToken
-      : undefined;
-  if (isValidAdminToken(handshakeToken)) {
-    socket.data.isAdmin = true;
-    socket.data.role = 'admin';
-    socket.join('admin');
-  }
-
-  // --- Display / Public ---
-  socket.on('display:join', (ack) => {
-    socket.data.role = 'display';
-    socket.join('public');
-    const state = engine.getPublicState();
-    socket.emit('state:public', state);
-    ack?.({ ok: true, state });
-  });
-
-  // --- Player ---
-  socket.on('play:join', (payload, ack) => {
-    const result = engine.joinTeam({
-      ...payload,
-      socketId: socket.id,
-    });
-    if (result.ok) {
-      socket.data.role = 'play';
-      socket.data.deviceId = result.deviceId;
-      socket.data.teamId = result.teamId;
-      socket.join('public');
-    }
-    ack?.(result);
-  });
-
-  socket.on('play:leave', (ack) => {
-    const result = engine.leaveTeam(socket.id);
-    socket.data.teamId = undefined;
-    ack?.(result);
-  });
-
-  socket.on('play:buzz', (payload, ack) => {
-    const result = engine.buzz({
-      socketId: socket.id,
-      deviceId: payload?.deviceId ?? socket.data.deviceId,
-    });
-    ack?.(result);
-  });
-
-  socket.on('play:lifeline_request', (payload, ack) => {
-    const result = engine.requestLifeline({
-      socketId: socket.id,
-      deviceId: payload?.deviceId ?? socket.data.deviceId,
-      lifelineId: payload.lifelineId,
-    });
-    ack?.(result);
-  });
-
-  // --- Admin Auth ---
-  socket.on('admin:join', (payload, ack) => {
-    if (!isValidAdminToken(payload?.token)) {
-      ack?.({ ok: false, error: 'Invalid or expired admin token' });
-      return;
-    }
-    socket.data.isAdmin = true;
-    socket.data.role = 'admin';
-    socket.join('admin');
-    const state = engine.getAdminState();
-    socket.emit('state:admin', state);
-    ack?.({ ok: true, state });
-  });
-
-  // --- Admin Show & Round Controls ---
-  socket.on('admin:set_round_mode', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.setRoundMode(payload.mode));
-  });
-
-  socket.on('admin:set_hot_seat', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.setHotSeatTeam(payload.teamId));
-  });
-
-  socket.on('admin:set_overlay', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.setOverlay(payload));
-  });
-
-  // --- Admin Buzzer Controls ---
-  socket.on('admin:arm_buzzer', (ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.armBuzzer());
-  });
-
-  socket.on('admin:lock_buzzer', (ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.lockBuzzer());
-  });
-
-  socket.on('admin:reset_buzzer', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.resetBuzzer(payload));
-  });
-
-  socket.on('admin:pass_to_next_buzzer', (ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.passToNextBuzzer());
-  });
-
-  socket.on('admin:toggle_team_lockout', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.toggleTeamLockout(payload.teamId, payload.lockedOut));
-  });
-
-  socket.on('admin:dismiss_false_starts', (ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.dismissFalseStarts());
-  });
-
-  // --- Admin Scoring & Teams ---
-  socket.on('admin:adjust_score', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.adjustScore(payload.teamId, payload.delta));
-  });
-
-  socket.on('admin:mark_correct', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.markCorrect(payload.teamId, payload.points));
-  });
-
-  socket.on('admin:mark_wrong', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.markWrong(payload.teamId, payload.points, payload.lockOutTeam));
-  });
-
-  socket.on('admin:update_team', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.updateTeam(payload));
-  });
-
-  socket.on('admin:kick_device', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.kickDevice(payload.teamId, payload.deviceId));
-  });
-
-  socket.on('admin:undo', (ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.undoLastAction());
-  });
-
-  // --- Admin Lifelines ---
-  socket.on('admin:approve_lifeline_request', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.approveLifelineRequest(payload.requestId));
-  });
-
-  socket.on('admin:deny_lifeline_request', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.denyLifelineRequest(payload.requestId));
-  });
-
-  socket.on('admin:set_lifeline_status', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(
-      engine.setLifelineStatus(
-        payload.teamId,
-        payload.lifelineId,
-        payload.status
-      )
-    );
-  });
-
-  socket.on('admin:activate_lifeline', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.activateLifeline(payload.teamId, payload.lifelineId));
-  });
-
-  socket.on('admin:dismiss_lifeline', (ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.dismissLifeline());
-  });
-
-  socket.on('admin:update_audience_poll', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.updateAudiencePoll(payload));
-  });
-
-  // --- Admin Timer Controls ---
-  socket.on('admin:timer_set', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.setTimer(payload));
-  });
-
-  socket.on('admin:timer_start', (ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.startTimer());
-  });
-
-  socket.on('admin:timer_pause', (ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.pauseTimer());
-  });
-
-  socket.on('admin:timer_reset', (ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.resetTimer());
-  });
-
-  socket.on('admin:timer_add', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.addTimerSeconds(payload.deltaSec));
-  });
-
-  // --- Admin Questions & Media ---
-  socket.on('admin:push_question', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.pushQuestion(payload.questionId, payload.armBuzzer));
-  });
-
-  socket.on('admin:reveal_answer', (ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.revealAnswer());
-  });
-
-  socket.on('admin:clear_question', (ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.clearQuestion());
-  });
-
-  socket.on('admin:question_add', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.addQuestion(payload));
-  });
-
-  socket.on('admin:question_update', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.updateQuestion(payload));
-  });
-
-  socket.on('admin:question_delete', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.deleteQuestion(payload.questionId));
-  });
-
-  socket.on('admin:question_reorder', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.reorderQuestions(payload.bank, payload.orderedIds));
-  });
-
-  socket.on('admin:media_control', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.controlMedia(payload));
-  });
-
-  // --- Admin SFX, Settings & Show Management ---
-  socket.on('admin:sfx_trigger', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.triggerSfx(payload.cue));
-  });
-
-  socket.on('admin:update_settings', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.updateSettings(payload));
-  });
-
-  socket.on('admin:load_sample_data', (ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.loadSampleData());
-  });
-
-  socket.on('admin:reset_show', (payload, ack) => {
-    if (!requireAdminSocket(socket, ack)) return;
-    ack?.(engine.resetShow(payload));
-  });
-
-  // --- Disconnect ---
-  socket.on('disconnect', () => {
-    engine.handleDisconnect(socket.id);
-  });
-});
-
-// =============================================================================
-// Static Client SPA (Production Build)
-// =============================================================================
-
-if (fs.existsSync(CLIENT_DIST_DIR)) {
-  app.use(express.static(CLIENT_DIST_DIR));
-  app.get('*', (req, res, next) => {
-    if (
-      req.path.startsWith('/api') ||
-      req.path.startsWith('/media') ||
-      req.path.startsWith('/socket.io')
-    ) {
-      next();
-      return;
-    }
-    res.sendFile(path.join(CLIENT_DIST_DIR, 'index.html'));
-  });
-}
-
-// =============================================================================
-// Boot & Graceful Shutdown
-// =============================================================================
-
-httpServer.listen(PORT, '0.0.0.0', async () => {
-  const info = await getNetworkInfo(PORT);
-  console.log('');
-  console.log('===========================================================');
-  console.log('  ONE | Aayirathil Oruvan — Live Quiz Engine Running');
-  console.log('===========================================================');
+server.listen(PORT, () => {
+  const lan = lanAddress();
+  console.log(`\n  ONE | Aayirathil Oruvan running`);
   console.log(`  Local:   http://localhost:${PORT}`);
-  console.log(`  LAN:     ${info.primaryUrl}`);
-  console.log(`  Play:    ${info.playUrl}`);
-  console.log(`  Display: ${info.displayUrl}`);
-  console.log(`  Admin:   ${info.adminUrl}`);
-  console.log('===========================================================');
-  console.log('');
+  if (lan) console.log(`  Network: http://${lan}:${PORT}`);
+  console.log(`  Data:    ${DATA_DIR}\n`);
 });
 
-function shutdown() {
-  storage.flush();
-  engine.destroy();
-  httpServer.close(() => {
+for (const sig of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(sig, () => {
+    saveStateNow(DATA_DIR, engine.state);
     process.exit(0);
   });
 }
-
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);

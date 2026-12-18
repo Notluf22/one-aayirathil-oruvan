@@ -1,20 +1,17 @@
 {
   "name": "one-aayirathil-oruvan",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "ONE | Aayirathil Oruvan — Live Quiz Show Engine for Jesus Youth Kerala",
+  "description": "ONE | Aayirathil Oruvan — live quiz show: floor elimination rounds, onstage lifeline & buzzer rounds",
+  "type": "module",
   "scripts": {
-    "dev": "concurrently -n SERVER,CLIENT -c cyan,yellow \"tsx watch server/index.ts\" \"npm --prefix client run dev\"",
-    "install:all": "npm install && npm --prefix client install",
-    "build": "npm --prefix client run build && tsc --noEmit",
-    "build:all": "npm run install:all && npm run build",
+    "dev": "concurrently -n SERVER,CLIENT -c cyan,yellow \"tsx watch server/index.ts\" \"vite\"",
+    "build": "vite build && tsc --noEmit",
     "start": "tsx server/index.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "concurrently": "^9.1.2",
-    "cors": "^2.8.5",
     "express": "^4.21.2",
     "multer": "^1.4.5-lts.1",
     "qrcode": "^1.5.4",
@@ -22,12 +19,28 @@
     "tsx": "^4.19.2"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.17",
-    "@types/express": "^5.0.0",
+    "@fontsource/cinzel": "^5.1.0",
+    "@fontsource/inter": "^5.1.0",
+    "@fontsource/jetbrains-mono": "^5.1.0",
+    "@fontsource/noto-sans-malayalam": "^5.1.0",
+    "@types/express": "^4.17.21",
     "@types/multer": "^1.4.12",
     "@types/node": "^22.10.2",
     "@types/qrcode": "^1.5.5",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.2",
+    "postcss": "^8.4.49",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "socket.io-client": "^4.8.1",
+    "tailwindcss": "^3.4.17",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8",
+    "xlsx": "^0.18.5"
   }
 }

@@ -1,0 +1,1326 @@
+[
+ {
+  "id": "q-r1-mock",
+  "bank": "bomb",
+  "order": 1,
+  "label": "Mock",
+  "text": "Who is the current international coordinator of Jesus Youth Movement?",
+  "textMl": "ജീസസ് യൂത്ത് മൂവ്‌മെന്റിന്റെ അന്താരാഷ്ട്ര കോർഡിനേറ്റർ ആരാണ്?",
+  "options": {
+   "A": "Manoj Sunny",
+   "B": "Sunny Gudinho",
+   "C": "Midhun Paul",
+   "D": "George Devassy"
+  },
+  "optionsMl": {
+   "A": "മനോജ് സണ്ണി",
+   "B": "സണ്ണി ഗുഡീഞ്ഞോ",
+   "C": "മിഥുൻ പോൾ",
+   "D": "ജോർജ് ദേവസ്സി"
+  },
+  "answer": "C",
+  "hostNotes": "Motivate them first as Jesus Youth • Hierarchy of Jesus Youth",
+  "cueNotes": "STAGE / AUDIO CUE: Opening Countdown, Logo Reveal, ABCD Install, Bomb in the Question 30s Timer. Checklist: Resource Profile, No chairs in auditorium.",
+  "timerSec": 30
+ },
+ {
+  "id": "q-r1-1",
+  "bank": "bomb",
+  "order": 2,
+  "label": "Q1",
+  "text": "Uniting Jesus Youth members across generations within a specific area of a zone, this regular monthly gathering is known as ______.",
+  "textMl": "ഒരു സോണിലെ നിശ്ചിത പ്രദേശത്തുള്ള വിവിധ തലമുറകളിലെ ജീസസ് യൂത്ത് അംഗങ്ങളെ ഒരുമിപ്പിക്കുന്ന പ്രതിമാസ സംഗമം ഏത് പേരിലാണ് അറിയപ്പെടുന്നത്?",
+  "options": {
+   "A": "Zonal Oneday",
+   "B": "Zonal Assembly",
+   "C": "Household",
+   "D": "Zonal Gathering"
+  },
+  "optionsMl": {
+   "A": "സോണൽ മീറ്റിംഗ്",
+   "B": "സോണൽ അസംബ്ലി",
+   "C": "ഹൗസ്ഹോൾഡ്",
+   "D": "സോണൽ ഗാതറിംഗ്"
+  },
+  "answer": "C",
+  "hostNotes": "How important Households is for every Jesus Youth",
+  "timerSec": 30
+ },
+ {
+  "id": "q-r1-2",
+  "bank": "bomb",
+  "order": 3,
+  "label": "Q2",
+  "text": "From the four emblems displayed, identify the official logo of the Jesus Youth movement.",
+  "textMl": "നൽകിയിരിക്കുന്ന നാല് ചിഹ്നങ്ങളിൽ, ജീസസ് യൂത്ത് പ്രസ്ഥാനത്തിന്റെ ഔദ്യോഗിക ലോഗോ ഏതാണ്?",
+  "options": {
+   "A": "Emblem A",
+   "B": "Emblem B",
+   "C": "Emblem C",
+   "D": "Emblem D"
+  },
+  "optionsMl": {
+   "A": "ചിഹ്നം A",
+   "B": "ചിഹ്നം B",
+   "C": "ചിഹ്നം C",
+   "D": "ചിഹ്നം D"
+  },
+  "answer": "C",
+  "hostNotes": "Logo explanation • Call Jose Jacob if possible; Logo meaning",
+  "cueNotes": "IMAGE CUE: Display 4 Jesus Youth logo emblems (A, B, C, D) on LED screen — Option C is the official Jesus Youth logo.",
+  "timerSec": 30
+ },
+ {
+  "id": "q-r1-3",
+  "bank": "bomb",
+  "order": 4,
+  "label": "Q3",
+  "text": "Identify the programme associated with the theme song you heard.",
+  "textMl": "നിങ്ങൾ കേട്ട തീം സോങ്ങുമായി ബന്ധപ്പെട്ട പരിപാടി തിരിച്ചറിയുക.",
+  "options": {
+   "A": "Jaago",
+   "B": "Asian Youth Conference",
+   "C": "GO conference",
+   "D": "Jubilee conference"
+  },
+  "optionsMl": {
+   "A": "ജാഗോ",
+   "B": "ഏഷ്യൻ യൂത്ത് കോൺഫറൻസ്",
+   "C": "ഗോ കോൺഫറൻസ്",
+   "D": "ജൂബിലി കോൺഫറൻസ്"
+  },
+  "answer": "D",
+  "hostNotes": "Jubilee Conference Trivia",
+  "cueNotes": "AUDIO CUE: Play Jubilee Conference theme song audio clip before/during question.",
+  "timerSec": 30
+ },
+ {
+  "id": "q-r1-4",
+  "bank": "bomb",
+  "order": 5,
+  "label": "Q4",
+  "text": "The Jesus Youth movement was formally granted canonical recognition in the year",
+  "textMl": "ജീസസ് യൂത്ത് മൂവ്‌മെന്റിന് സഭയുടെ ഔദ്യോഗിക അംഗീകാരം ലഭിച്ച വർഷം ഏതാണ്?",
+  "options": {
+   "A": "1985",
+   "B": "1997",
+   "C": "2016",
+   "D": "2026"
+  },
+  "optionsMl": {
+   "A": "1985",
+   "B": "1997",
+   "C": "2016",
+   "D": "2026"
+  },
+  "answer": "C",
+  "hostNotes": "Canonical Approval — Confirms that the Jesus Youth way of life is a recognised path towards holiness. The Jesus Youth way of life is a path to heaven.",
+  "cueNotes": "HOST / CALL CUE: Call Charles chettan (if scheduled).",
+  "timerSec": 30
+ },
+ {
+  "id": "q-r1-5",
+  "bank": "bomb",
+  "order": 6,
+  "label": "Q5",
+  "text": "Identify the person whose voice you heard.",
+  "textMl": "നിങ്ങൾ കേട്ട ശബ്ദം ആരുടേതാണെന്ന് തിരിച്ചറിയുക.",
+  "options": {
+   "A": "Archbishop Raphael Thattil",
+   "B": "Bishop Alex Joseph Vadakumthala",
+   "C": "Bishop John Nellikunnel",
+   "D": "Mar Andrews Thazhath"
+  },
+  "optionsMl": {
+   "A": "മാർ റാഫേൽ തട്ടിൽ",
+   "B": "ബിഷപ് അലക്‌സ് ജോസഫ് വടക്കുംതല",
+   "C": "മാർ ജോൺ നെല്ലിക്കുന്നേൽ",
+   "D": "മാർ ആൻഡ്രൂസ് താഴത്ത്"
+  },
+  "answer": "B",
+  "hostNotes": "What is Ecclesiastical Advisor; talk about Palli Achan",
+  "cueNotes": "AUDIO CUE: Play voice audio clip of Bishop Alex Joseph Vadakumthala.",
+  "timerSec": 30
+ },
+ {
+  "id": "q-r1-6",
+  "bank": "bomb",
+  "order": 7,
+  "label": "Q6",
+  "text": "The prayer groups that eventually led to the Jesus Youth movement were formed in ______?",
+  "textMl": "ജീസസ് യൂത്ത് മൂവ്‌മെന്റിന്റെ തുടക്കത്തിന് കാരണമായ പ്രാർത്ഥനാ ഗ്രൂപ്പുകൾ രൂപംകൊണ്ട വർഷം ഏതാണ്?",
+  "options": {
+   "A": "1978",
+   "B": "1979",
+   "C": "1985",
+   "D": "1986"
+  },
+  "optionsMl": {
+   "A": "1978",
+   "B": "1979",
+   "C": "1985",
+   "D": "1986"
+  },
+  "answer": "A",
+  "hostNotes": "The real beginning of Jesus Youth movement — the story of 5 prayer groups. Video by Eddie chettan.",
+  "cueNotes": "VIDEO + AUDIO CUE: Play 'Video by Eddie chettan' (Story of 5 prayer groups) with full auditorium audio.",
+  "timerSec": 30
+ },
+ {
+  "id": "q-life-1",
+  "bank": "lifeline",
+  "order": 1,
+  "label": "Team 1 • Q1",
+  "text": "As an International Association of the Faithful approved by the Holy See, under which specific Vatican Dicastery is the Jesus Youth movement officially placed?",
+  "textMl": "പരിശുദ്ധ സിംഹാസനം അംഗീകരിച്ച അന്താരാഷ്ട്ര വിശ്വാസി സമൂഹം എന്ന നിലയിൽ, ജീസസ് യൂത്ത് പ്രസ്ഥാനം വത്തിക്കാനിലെ ഏത് ഡിക്കാസ്റ്ററിയുടെ കീഴിലാണ് ഔദ്യോഗികമായി പ്രവർത്തിക്കുന്നത്?",
+  "options": {
+   "A": "Dicastery for Evangelization",
+   "B": "Dicastery for the Laity, the Family and Life",
+   "C": "Dicastery for Culture and Education",
+   "D": "Dicastery for the Eastern Churches"
+  },
+  "optionsMl": {
+   "A": "ഡിക്കാസ്റ്ററി ഫോർ ഇവാഞ്ചലൈസേഷൻ (Dicastery for Evangelization)",
+   "B": "ഡിക്കാസ്റ്ററി ഫോർ ദി ലെയ്റ്റി, ദി ഫാമിലി ആൻഡ് ലൈഫ് (Dicastery for the Laity, the Family and Life)",
+   "C": "ഡിക്കാസ്റ്ററി ഫോർ കൾച്ചർ ആൻഡ് എജ്യുക്കേഷൻ (Dicastery for Culture and Education)",
+   "D": "ഡിക്കാസ്റ്ററി ഫോർ ദി ഈസ്റ്റേൺ ചർച്ചസ് (Dicastery for the Eastern Churches)"
+  },
+  "answer": "B",
+  "hostNotes": "Team 1 — Question 1 (Vatican Dicastery)",
+  "cueNotes": "AUDIO CUE: On-stage Lifeline Round background music bed (per On stage sheet).",
+  "timerSec": 45
+ },
+ {
+  "id": "q-life-2",
+  "bank": "lifeline",
+  "order": 2,
+  "label": "Team 2 • Q1",
+  "text": "Watch and listen carefully to this performance clip on the screen. Which specific World Youth Day gathering—including its host city and year—is featured in this video?",
+  "textMl": "സ്ക്രീനിൽ പ്രദർശിപ്പിക്കുന്ന ഈ റെക്സ്‌ബാൻഡ് വീഡിയോ ശ്രദ്ധിക്കുക. ഏത് ലോക യുവജന സംഗമമാണ് (World Youth Day)—നഗരവും വർഷവും ഉൾപ്പെടെ—ഈ ദൃശ്യങ്ങളിൽ കാണിച്ചിരിക്കുന്നത്?",
+  "options": {
+   "A": "Madrid, 2011",
+   "B": "Rio de Janeiro, 2013",
+   "C": "Kraków, 2016",
+   "D": "Panama City, 2019"
+  },
+  "optionsMl": {
+   "A": "മാഡ്രിഡ്, 2011 (Madrid, 2011)",
+   "B": "റിയോ ഡി ജനീറോ, 2013 (Rio de Janeiro, 2013)",
+   "C": "ക്രാക്കോവ്, 2016 (Kraków, 2016)",
+   "D": "പനാമ സിറ്റി, 2019 (Panama City, 2019)"
+  },
+  "answer": "B",
+  "hostNotes": "Team 2 — Question 1 (Rexband WYD performance clip)",
+  "cueNotes": "VIDEO + AUDIO CUE: Play Rexband World Youth Day performance clip (Rio de Janeiro, 2013) on screen with full auditorium audio.",
+  "timerSec": 45
+ },
+ {
+  "id": "q-life-3",
+  "bank": "lifeline",
+  "order": 3,
+  "label": "Team 3 • Q1",
+  "text": "Each month, the Jesus Youth movement reflects on a chosen passage of Sacred Scripture. Which Bible passage heading has been selected as the scriptural theme for reflection in December 2026?",
+  "textMl": "ഓരോ മാസവും ജീസസ് യൂത്ത് പ്രസ്ഥാനം ഒരു തിരുവചനത്തെ ആധാരമാക്കി വിചിന്തനം നടത്താറുണ്ട്. 2026 ഡിസംബർ മാസത്തെ വിചിന്തനത്തിനായി തിരഞ്ഞെടുത്തിരിക്കുന്ന തിരുവചന ഭാഗത്തിന്റെ തലക്കെട്ട് ഏതാണ്?",
+  "options": {
+   "A": "God Disciplines His Children",
+   "B": "The Example of Jesus",
+   "C": "Marks of the True Christian",
+   "D": "Trial and Temptation"
+  },
+  "optionsMl": {
+   "A": "ദൈവകൃപ നിരസിക്കുന്നതിനെതിരെയുള്ള മുന്നറിയിപ്പുകൾ (Warnings against Rejecting God's Grace)",
+   "B": "യേശുവിന്റെ മാതൃക (The Example of Jesus)",
+   "C": "യഥാർത്ഥ ക്രിസ്ത്യാനിയുടെ അടയാളങ്ങൾ (Marks of the True Christian)",
+   "D": "പരീക്ഷണവും പ്രലോഭനവും (Trial and Temptation)"
+  },
+  "answer": "A",
+  "hostNotes": "Team 3 — Question 1 (December 2026 Monthly Scripture Theme)",
+  "timerSec": 45
+ },
+ {
+  "id": "q-life-4",
+  "bank": "lifeline",
+  "order": 4,
+  "label": "Team 4 • Q1",
+  "text": "The word \"Kairos\" holds deep significance in Christian spirituality and Jesus Youth ministry. Literally translated from Greek, what does the word \"Kairos\" mean?",
+  "textMl": "ക്രൈസ്തവ ആത്മീയതയിലും ജീസസ് യൂത്ത് ശുശ്രൂഷയിലും \"Kairos\" എന്ന വാക്കിന് വലിയ പ്രാധാന്യമുണ്ട്. ഗ്രീക്ക് പദമായ \"Kairos\" എന്നതിന്റെ അക്ഷരാർത്ഥം എന്താണ്?",
+  "options": {
+   "A": "Chronological or sequential clock time (Chronos)",
+   "B": "Eternal, timeless, and divine existence (Aion)",
+   "C": "A sacred vow or covenant of discipleship",
+   "D": "A special time of Grace"
+  },
+  "optionsMl": {
+   "A": "ഘടികാരസമയം അഥവാ ക്രമാനുഗതമായ സമയം (Chronos)",
+   "B": "നിത്യവും അനന്തവുമായ കാലം (Aion)",
+   "C": "ശിഷ്യത്വത്തിന്റെ വിശുദ്ധ ഉടമ്പടി",
+   "D": "ഉചിതമായ, നിയുക്തമായ അഥവാ ദൈവം നിശ്ചയിച്ച സമയം"
+  },
+  "answer": "D",
+  "hostNotes": "Team 4 — Question 1 (Meaning of Kairos)",
+  "timerSec": 45
+ },
+ {
+  "id": "q-life-5",
+  "bank": "lifeline",
+  "order": 5,
+  "label": "Team 5 • Q1",
+  "text": "Bringing women together in prayer, fellowship, and encouragement each month, what is the official name of the monthly online gathering hosted by the Jesus Youth Women's Network?",
+  "textMl": "പ്രാർത്ഥനയിലും കൂട്ടായ്മയിലും പ്രോത്സാഹനത്തിലും സ്ത്രീകളെ ഒരുമിപ്പിക്കുന്നതിനായി ജീസസ് യൂത്ത് വിമൻസ് നെറ്റ്വർക്ക് എല്ലാ മാസവും ഓൺലൈനായി സംഘടിപ്പിക്കുന്ന വനിതാ സംഗമത്തിന്റെ ഔദ്യോഗിക പേര് എന്താണ്?",
+  "options": {
+   "A": "Fiat",
+   "B": "Magnificat",
+   "C": "Miriam",
+   "D": "Ruth"
+  },
+  "optionsMl": {
+   "A": "ഫിയാത്ത് (Fiat)",
+   "B": "മഗ്നിഫിക്കറ്റ് (Magnificat)",
+   "C": "മിറിയം (Miriam)",
+   "D": "റൂത്ത് (Ruth)"
+  },
+  "answer": "B",
+  "hostNotes": "Team 5 — Question 1 (JY Women's Network monthly gathering)",
+  "timerSec": 45
+ },
+ {
+  "id": "q-life-6",
+  "bank": "lifeline",
+  "order": 6,
+  "label": "Team 6 • Q1",
+  "text": "Formation is a lifelong journey of discipleship in Jesus Youth, structured around five progressive stages. Can you name all five phases of formation in the Jesus Youth movement in order?",
+  "textMl": "ജീസസ് യൂത്ത് പ്രസ്ഥാനത്തിൽ ശിഷ്യത്വത്തിലേക്കുള്ള രൂപീകരണം അഞ്ച് ഘട്ടങ്ങളിലായാണ് ക്രമീകരിച്ചിരിക്കുന്നത്. ജീസസ് യൂത്ത് പ്രസ്ഥാനത്തിലെ ആ അഞ്ച് രൂപീകരണ ഘട്ടങ്ങൾ ഏതെല്ലാമാണെന്ന് പറയാമോ?",
+  "options": {
+   "A": "Contact, Connect, Committed, Confirmed, Covenant",
+   "B": "Discovery, Companion, Committed, Commissioned, Covenant",
+   "C": "Contact, Companion, Committed, Confirmed, Covenant",
+   "D": "Call, Companion, Consecrated, Confirmed, Covenant"
+  },
+  "optionsMl": {
+   "A": "കോൺടാക്ട് ഫേസ്, കണക്ട് ഫേസ്, കമ്മിറ്റഡ് ഫേസ്, കൺഫേംഡ് ഫേസ്, കവനന്റ് ഫേസ്",
+   "B": "ഡിസ്കവറി ഫേസ്, കമ്പാനിയൻ ഫേസ്, കമ്മിറ്റഡ് ഫേസ്, കമ്മീഷൻഡ് ഫേസ്, കവനന്റ് ഫേസ്",
+   "C": "കോൺടാക്ട് ഫേസ്, കമ്പാനിയൻ ഫേസ്, കമ്മിറ്റഡ് ഫേസ്, കൺഫേംഡ് ഫേസ്, കവനന്റ് ഫേസ്",
+   "D": "കോൾ ഫേസ്, കമ്പാനിയൻ ഫേസ്, കോൺസെക്രേറ്റഡ് ഫേസ്, കൺഫേംഡ് ഫേസ്, കവനന്റ് ഫേസ്"
+  },
+  "answer": "C",
+  "hostNotes": "Team 6 — Question 1 (Five phases of JY Formation)",
+  "timerSec": 45
+ },
+ {
+  "id": "q-life-7",
+  "bank": "lifeline",
+  "order": 7,
+  "label": "Team 1 • Q2",
+  "text": "Name the episcopal conference that officially recognized Jesus Youth as a National Association of the Faithful:",
+  "textMl": "ജീസസ് യൂത്തിനെ ഒരു ദേശീയ വിശ്വാസി സമൂഹമായി (National Association of the Faithful) ഔദ്യോഗികമായി അംഗീകരിച്ച മെത്രാൻ സമിതി ഏതാണ്?",
+  "options": {
+   "A": "Conference of Catholic Bishops of India (CCBI)",
+   "B": "Catholic Bishops' Conference of India (CBCI)",
+   "C": "Kerala Catholic Bishops' Council (KCBC)",
+   "D": "United States Conference of Catholic Bishops (USCCB)"
+  },
+  "optionsMl": {
+   "A": "കോൺഫറൻസ് ഓഫ് കാത്തലിക് ബിഷപ്പ്സ് ഓഫ് ഇന്ത്യ (CCBI)",
+   "B": "കാത്തലിക് ബിഷപ്പ്സ് കോൺഫറൻസ് ഓഫ് ഇന്ത്യ (CBCI)",
+   "C": "കേരള കാത്തലിക് ബിഷപ്പ്സ് കൗൺസിൽ (KCBC)",
+   "D": "യുണൈറ്റഡ് സ്റ്റേറ്റ്സ് കോൺഫറൻസ് ഓഫ് കാത്തലിക് ബിഷപ്പ്സ് (USCCB)"
+  },
+  "answer": "B",
+  "hostNotes": "Team 1 — Question 2 (CBCI National Recognition)",
+  "timerSec": 45
+ },
+ {
+  "id": "q-life-8",
+  "bank": "lifeline",
+  "order": 8,
+  "label": "Team 2 • Q2",
+  "text": "Established in 1997 to reach out to young people creatively, which prominent Jesus Youth ministry was founded in that year?",
+  "textMl": "ക്രൈസ്തവ മാധ്യമങ്ങളിലൂടെയും പ്രസിദ്ധീകരണങ്ങളിലൂടെയും യുവജനങ്ങളെ പ്രചോദിപ്പിക്കുന്നതിനും രൂപപ്പെടുത്തുന്നതിനുമായി 1997-ൽ ആരംഭിച്ച ജീസസ് യൂത്ത് ശുശ്രൂഷ ഏതാണ്?",
+  "options": {
+   "A": "Media",
+   "B": "Rexband",
+   "C": "Audio Visual",
+   "D": "Kairos"
+  },
+  "optionsMl": {
+   "A": "ജീസസ് യൂത്ത് മീഡിയ (Jesus Youth Media)",
+   "B": "റെക്സ്ബാൻഡ് (Rexband)",
+   "C": "ഓഡിയോ വിഷ്വൽ (Audio Visual)",
+   "D": "കൈറോസ് (Kairos)"
+  },
+  "answer": "D",
+  "hostNotes": "Team 2 — Question 2 (Kairos founded in 1997)",
+  "timerSec": 45
+ },
+ {
+  "id": "q-life-9",
+  "bank": "lifeline",
+  "order": 9,
+  "label": "Team 3 • Q2",
+  "text": "According to the statutes and formation structure of the Jesus Youth movement, how is a \"Regular Member\" officially defined in terms of their ongoing journey?",
+  "textMl": "ജീസസ് യൂത്ത് പ്രസ്ഥാനത്തിന്റെ നിയമാവലിയും രൂപീകരണ ഘടനയും അനുസരിച്ച്, ഒരു \"റെഗുലർ അംഗം\" (Regular Member) എന്നത് അവരുടെ തുടർയാത്രയുടെ അടിസ്ഥാനത്തിൽ എങ്ങനെയാണ് ഔദ്യോഗികമായി നിർവചിക്കപ്പെടുന്നത്?",
+  "options": {
+   "A": "One who attends households monthly",
+   "B": "One who has completed the Contact and Companion Phases as an Associate Member",
+   "C": "One who is in the Committed, Confirmed, or Covenant Phases",
+   "D": "One who attended at least a single Jesus Youth program"
+  },
+  "optionsMl": {
+   "A": "എല്ലാ മാസവും ഹൗസ്ഹോൾഡ് പ്രാർത്ഥനാ കൂട്ടായ്മയിൽ പങ്കെടുക്കുന്ന വ്യക്തി",
+   "B": "അസോസിയേറ്റ് അംഗമായി കോൺടാക്ട്, കമ്പാനിയൻ ഘട്ടങ്ങൾ പൂർത്തിയാക്കിയ വ്യക്തി",
+   "C": "കമ്മിറ്റഡ്, കൺഫേംഡ്, അല്ലെങ്കിൽ കവനന്റ് ഘട്ടങ്ങളിലൂടെ തുടർച്ചയായ പുനഃസമർപ്പണ യാത്രയിൽ (Recommitment journey) ആയിരിക്കുന്ന വ്യക്തി",
+   "D": "കുറഞ്ഞത് ഒരു ജീസസ് യൂത്ത് പ്രോഗ്രാമിലെങ്കിലും പങ്കെടുത്തിട്ടുള്ള വ്യക്തി"
+  },
+  "answer": "C",
+  "hostNotes": "Team 3 — Question 2 (Definition of Regular Member)",
+  "timerSec": 45
+ },
+ {
+  "id": "q-life-10",
+  "bank": "lifeline",
+  "order": 10,
+  "label": "Team 4 • Q2",
+  "text": "Coordinating the various ministries and outreach across the state, where is the Jesus Youth Kerala office—including the name of the centre and its location—situated?",
+  "textMl": "ജീസസ് യൂത്ത് കേരള ഓഫീസ് (കേന്ദ്രത്തിന്റെ പേരും സ്ഥലവും ഉൾപ്പെടെ) എവിടെയാണ് സ്ഥിതി ചെയ്യുന്നത്?",
+  "options": {
+   "A": "Emmaus, Kalamassery",
+   "B": "Abode, Kakkanad",
+   "C": "Emmaus, Edappally",
+   "D": "Renewal Centre, Kaloor"
+  },
+  "optionsMl": {
+   "A": "എമ്മാവൂസ്, കളമശ്ശേരി (Emmaus, Kalamassery)",
+   "B": "അബോഡ്, കാക്കനാട് (Abode, Kakkanad)",
+   "C": "എമ്മാവൂസ്, ഇടപ്പള്ളി (Emmaus, Edappally)",
+   "D": "റിന്യൂവൽ സെന്റർ, കലൂർ (Renewal Centre, Kaloor)"
+  },
+  "answer": "A",
+  "hostNotes": "Team 4 — Question 2 (JY Kerala Office — Emmaus, Kalamassery)",
+  "timerSec": 45
+ },
+ {
+  "id": "q-life-11",
+  "bank": "lifeline",
+  "order": 11,
+  "label": "Team 5 • Q2",
+  "text": "A small group that regularly comes together for prayer, fellowship, sharing and spiritual growth",
+  "options": {
+   "A": "Household",
+   "B": "Cell",
+   "C": "Core Team",
+   "D": "Zonal Council"
+  },
+  "answer": "B",
+  "hostNotes": "Added from On-stage sheet note ('Cell Question') since Team 5 Q2 cell was blank in Round 2 sheet — edit freely in Question Bank.",
+  "timerSec": 45
+ },
+ {
+  "id": "q-life-12",
+  "bank": "lifeline",
+  "order": 12,
+  "label": "Team 6 • Q2",
+  "text": "After more than 12,000 young people came together in Bengaluru for an unforgettable Jaago 2025, on which official dates will Jaago 2027 be conducted?",
+  "textMl": "ബെംഗളൂരുവിൽ 12,000-ത്തിലധികം യുവജനങ്ങൾ ഒരുമിച്ചുകൂടിയ അവിസ്മരണീയമായ ജാഗോ 2025-ന് ശേഷം, വിശ്വാസത്തിന്റെയും സംഗീതത്തിന്റെയും കൂട്ടായ്മയുടെയും അടുത്ത വലിയ സംഗമത്തിനായുള്ള കൗണ്ട്ഡൗൺ ആരംഭിച്ചുകഴിഞ്ഞു! ജീസസ് യൂത്ത് ഇന്ത്യയുടെ ഈ പ്രമുഖ ദേശീയ യുവജന സമ്മേളനമായ ജാഗോ 2027 (Jaago 2027) ഔദ്യോഗികമായി എന്നാണ് നടത്തപ്പെടുന്നത്?",
+  "options": {
+   "A": "October 1–4, 2027",
+   "B": "October 7–10, 2027",
+   "C": "December 23–26, 2027",
+   "D": "December 27–30, 2027"
+  },
+  "optionsMl": {
+   "A": "2027 ഒക്ടോബർ 1–4 (October 1–4, 2027)",
+   "B": "2027 ഒക്ടോബർ 7–10 (October 7–10, 2027)",
+   "C": "2027 ഡിസംബർ 23–26 (December 23–26, 2027)",
+   "D": "2027 ഡിസംബർ 27–30 (December 27–30, 2027)"
+  },
+  "answer": "B",
+  "hostNotes": "Team 6 — Question 2 (Jaago 2027 dates)",
+  "timerSec": 45
+ },
+ {
+  "id": "q-buzz-1",
+  "bank": "buzzer",
+  "order": 1,
+  "label": "B1",
+  "text": "Serving as a home of hospitality and mission, what is the official name of the Jesus Youth House?",
+  "answerText": "Abode",
+  "hostNotes": "Open-ended Buzzer Question 1 — Official answer: Abode",
+  "timerSec": 30
+ },
+ {
+  "id": "q-buzz-2",
+  "bank": "buzzer",
+  "order": 2,
+  "label": "B2",
+  "text": "The movement is blessed with many Jesus Youth priests. Can you name any two Jesus Youth priests?",
+  "answerText": "Any two Jesus Youth priests (Host verifies)",
+  "hostNotes": "Input: JY priesthood — all achanmar",
+  "cueNotes": "VIDEO + AUDIO CUE: Play 'go vlog' clip (per Buzzer sheet).",
+  "timerSec": 30
+ },
+ {
+  "id": "q-buzz-3",
+  "bank": "buzzer",
+  "order": 3,
+  "label": "B3",
+  "text": "Name the small group of members who meet regularly for prayer, fellowship, sharing, and spiritual growth in Jesus Youth.",
+  "answerText": "Cell",
+  "hostNotes": "Input: Cell, eldering, pastoring",
+  "timerSec": 30
+ },
+ {
+  "id": "q-buzz-4",
+  "bank": "buzzer",
+  "order": 4,
+  "label": "B4",
+  "text": "Which two formation courses are to be attended during the Companion Phase of the Jesus Youth Formation Journey?",
+  "answerText": "Emmaus Course and Stewardship Course",
+  "hostNotes": "Open-ended Buzzer Question 4 — Companion Phase courses",
+  "timerSec": 30
+ },
+ {
+  "id": "q-buzz-5",
+  "bank": "buzzer",
+  "order": 5,
+  "label": "On-Stage Bonus 1",
+  "text": "Can you name three Jesus Youth music bands?",
+  "answerText": "Any 3 Jesus Youth bands (e.g., Rexband, etc. — Host verifies)",
+  "hostNotes": "From On stage sheet: '3 bands names'",
+  "cueNotes": "AUDIO / MUSIC CUE: Music sting / band intro (per On stage sheet).",
+  "timerSec": 30
+ },
+ {
+  "id": "q-buzz-6",
+  "bank": "buzzer",
+  "order": 6,
+  "label": "On-Stage Bonus 2",
+  "text": "Which Jesus Youth Fulltimers batch is currently running?",
+  "answerText": "Currently running Fulltimers batch (Host verifies)",
+  "hostNotes": "From On stage sheet: 'currently running Batch fulltimer'",
+  "timerSec": 30
+ },
+ {
+  "id": "q-tie-1",
+  "bank": "tiebreak",
+  "order": 1,
+  "label": "TB1",
+  "text": "The sixth pillar of Jesus Youth is",
+  "textMl": "ജീസസ് യൂത്തിന്റെ ആറാമത്തെ പില്ലർ ഏതാണ്?",
+  "options": {
+   "A": "Personal Prayer",
+   "B": "Prayer",
+   "C": "Option for the Poor",
+   "D": "Word of God"
+  },
+  "optionsMl": {
+   "A": "വ്യക്തിപരമായ പ്രാർത്ഥന",
+   "B": "പ്രാർത്ഥന",
+   "C": "ദരിദ്രർക്കുവേണ്ടിയുള്ള പക്ഷംചേരൽ",
+   "D": "ദൈവവചനം"
+  },
+  "answer": "C",
+  "hostNotes": "Official Tie-Breaker #1 from Tiebraker sheet.",
+  "cueNotes": "TIE-BREAKER #1 — Sudden-death decider.",
+  "timerSec": 20
+ },
+ {
+  "id": "q-tie-2",
+  "bank": "tiebreak",
+  "order": 2,
+  "label": "TB2",
+  "text": "The patron saint of Jesus Youth is ______.",
+  "textMl": "ജീസസ് യൂത്തിന്റെ മധ്യസ്ഥ വിശുദ്ധൻ ആരാണ്?",
+  "options": {
+   "A": "St. Ignatius of Loyola",
+   "B": "St. Francis of Assisi",
+   "C": "St. Vincent Pallotti",
+   "D": "St. John Bosco"
+  },
+  "optionsMl": {
+   "A": "വിശുദ്ധ ഇഗ്നേഷ്യസ് ലയോള",
+   "B": "വിശുദ്ധ ഫ്രാൻസിസ് അസീസി",
+   "C": "വിശുദ്ധ വിൻസെന്റ് പല്ലോട്ടി",
+   "D": "വിശുദ്ധ ജോൺ ബോസ്കോ"
+  },
+  "answer": "B",
+  "hostNotes": "Official Tie-Breaker #2 from Tiebraker sheet (duplicate A option typo cleaned up).",
+  "cueNotes": "TIE-BREAKER #2 — Sudden-death decider.",
+  "timerSec": 20
+ },
+ {
+  "id": "q-res-1",
+  "bank": "reserve",
+  "order": 3,
+  "label": "Reserve 1",
+  "text": "In which year was Kerala divided into 14 zones as part of the movement's organisational development?",
+  "textMl": "മൂവ്‌മെന്റിന്റെ സംഘടനാ വളർച്ചയുടെ ഭാഗമായി കേരളത്തെ 14 സോണുകളായി വിഭജിച്ചത് ഏത് വർഷമാണ്?",
+  "options": {
+   "A": "1978",
+   "B": "1981",
+   "C": "1985",
+   "D": "1990"
+  },
+  "optionsMl": {
+   "A": "1978",
+   "B": "1981",
+   "C": "1985",
+   "D": "1990"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q1 (Bilingual) — verify year if needed.",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-2",
+  "bank": "reserve",
+  "order": 4,
+  "label": "Reserve 2",
+  "text": "Where was the name \"Jesus Youth 85\" finalised?",
+  "textMl": "\"ജീസസ് യൂത്ത് 85\" എന്ന പേര് അന്തിമമായി തീരുമാനിച്ചത് എവിടെ വെച്ചാണ്?",
+  "options": {
+   "A": "Thevara College",
+   "B": "Vimala College, Thrissur",
+   "C": "St. Paul's College, Kalamassery",
+   "D": "Loyola, Aluva"
+  },
+  "optionsMl": {
+   "A": "തേവര കോളേജ്",
+   "B": "വിമല കോളേജ്, തൃശ്ശൂർ",
+   "C": "സെന്റ് പോൾസ് കോളേജ്, കളമശ്ശേരി",
+   "D": "ലയോള, ആലുവ"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q2 (Bilingual) — Vimala College, Thrissur.",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-3",
+  "bank": "reserve",
+  "order": 5,
+  "label": "Reserve 3",
+  "text": "Approximately how many people attended the first major Jesus Youth gathering at Thevara College in 1978?",
+  "textMl": "1978-ൽ തേവര കോളേജിൽ നടന്ന ആദ്യത്തെ വലിയ ജീസസ് യൂത്ത് സംഗമത്തിൽ ഏകദേശം എത്ര പേർ പങ്കെടുത്തു?",
+  "options": {
+   "A": "500",
+   "B": "600",
+   "C": "800",
+   "D": "1,000"
+  },
+  "optionsMl": {
+   "A": "500",
+   "B": "600",
+   "C": "800",
+   "D": "1,000"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q3 (Bilingual) — 1978 Thevara College gathering.",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-4",
+  "bank": "reserve",
+  "order": 6,
+  "label": "Reserve 4",
+  "text": "Who helped select the name \"Jesus Youth 85\" during the meeting at Vimala College?",
+  "textMl": "വിമല കോളേജിൽ നടന്ന യോഗത്തിൽ \"ജീസസ് യൂത്ത് 85\" എന്ന പേര് തിരഞ്ഞെടുക്കാൻ സഹായിച്ചത് ആരാണ്?",
+  "options": {
+   "A": "Fr. Gino",
+   "B": "Fr. Jose Palatty",
+   "C": "Fr. Marcelino Iragui",
+   "D": "Fr. Fio Mascarenhas"
+  },
+  "optionsMl": {
+   "A": "ഫാ. ജിനോ",
+   "B": "ഫാ. ജോസ് പാലാട്ടി",
+   "C": "ഫാ. മാർസെലിനോ ഇരാഗുയി",
+   "D": "ഫാ. ഫിയോ മസ്കരീനാസ്"
+  },
+  "answer": "D",
+  "hostNotes": "Reserve Bank Q4 (Bilingual) — Fr. Fio Mascarenhas.",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-5",
+  "bank": "reserve",
+  "order": 7,
+  "label": "Reserve 5",
+  "text": "In which decade did the Jesus Youth Movement spread across India?",
+  "textMl": "ജീസസ് യൂത്ത് മൂവ്‌മെന്റ് ഇന്ത്യയിലുടനീളം വ്യാപിച്ചത് ഏത് ദശകത്തിലാണ്?",
+  "options": {
+   "A": "1970s",
+   "B": "1980s",
+   "C": "1990s",
+   "D": "2000s"
+  },
+  "optionsMl": {
+   "A": "1970-കൾ",
+   "B": "1980-കൾ",
+   "C": "1990-കൾ",
+   "D": "2000-കൾ"
+  },
+  "answer": "C",
+  "hostNotes": "Reserve Bank Q5 (Bilingual) — Spread across India in 1990s.",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-6",
+  "bank": "reserve",
+  "order": 8,
+  "label": "Reserve 6",
+  "text": "What were the three themes of the Jesus Youth 85 Conference?",
+  "options": {
+   "A": "Youth World 85, Jesus World 85, Jesus Youth 85",
+   "B": "Faith World 85, Prayer World 85, Youth World 85",
+   "C": "Jesus Mission 85, Youth Mission 85, Gospel Mission 85",
+   "D": "World Youth 85, Gospel Youth 85, Jesus Mission 85"
+  },
+  "answer": "A",
+  "hostNotes": "Reserve Bank Q6 — Jesus Youth 85 Conference themes.",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-7",
+  "bank": "reserve",
+  "order": 9,
+  "label": "Reserve 7",
+  "text": "What is the central focus of the Jesus Youth Movement?",
+  "options": {
+   "A": "Organising youth programmes",
+   "B": "Building a relationship with Jesus and spreading His Kingdom",
+   "C": "Conducting social gatherings",
+   "D": "Promoting cultural activities"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q7",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-8",
+  "bank": "reserve",
+  "order": 10,
+  "label": "Reserve 8",
+  "text": "What is the central core of Jesus Youth spirituality?",
+  "options": {
+   "A": "Community service",
+   "B": "Baptism in the Holy Spirit",
+   "C": "Leadership development",
+   "D": "Social activities"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q8",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-9",
+  "bank": "reserve",
+  "order": 11,
+  "label": "Reserve 9",
+  "text": "Which saint inspires the culture of simplicity and joy in Jesus Youth?",
+  "options": {
+   "A": "St. Ignatius of Loyola",
+   "B": "St. Francis of Assisi",
+   "C": "St. Vincent Pallotti",
+   "D": "St. John Bosco"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q9",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-10",
+  "bank": "reserve",
+  "order": 12,
+  "label": "Reserve 10",
+  "text": "What is the focus of the Synodal Journey in Jesus Youth?",
+  "options": {
+   "A": "Individual decision-making",
+   "B": "Competition between communities",
+   "C": "Listening to one another and the Holy Spirit, discerning a shared mission",
+   "D": "Organising large programmes"
+  },
+  "answer": "C",
+  "hostNotes": "Reserve Bank Q10",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-11",
+  "bank": "reserve",
+  "order": 13,
+  "label": "Reserve 11",
+  "text": "What is the purpose of youth accompaniment?",
+  "options": {
+   "A": "To control the decisions of young people",
+   "B": "To walk alongside young people and support their growth",
+   "C": "To give instructions without listening",
+   "D": "To focus only on correcting mistakes"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q11",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-12",
+  "bank": "reserve",
+  "order": 14,
+  "label": "Reserve 12",
+  "text": "What is the relationship between a gathering and a community?",
+  "options": {
+   "A": "A gathering itself is the community",
+   "B": "A gathering is only a means to build community",
+   "C": "A gathering is more important than relationships",
+   "D": "A gathering should be limited to committed members"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q12",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-13",
+  "bank": "reserve",
+  "order": 15,
+  "label": "Reserve 13",
+  "text": "What is one of the most important ways to make newcomers feel part of a Jesus Youth gathering?",
+  "options": {
+   "A": "Giving them responsibilities immediately",
+   "B": "Welcoming them, introducing people and creating opportunities for interaction",
+   "C": "Asking them to observe silently",
+   "D": "Giving them a long introduction to the movement"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q13",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-14",
+  "bank": "reserve",
+  "order": 16,
+  "label": "Reserve 14",
+  "text": "What should leaders do when a community's needs and circumstances change?",
+  "options": {
+   "A": "Continue following the same methods",
+   "B": "Avoid making changes to established practices",
+   "C": "Listen, discern with the Holy Spirit and adapt while preserving the community's core",
+   "D": "Replace the existing members"
+  },
+  "answer": "C",
+  "hostNotes": "Reserve Bank Q14",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-15",
+  "bank": "reserve",
+  "order": 17,
+  "label": "Reserve 15",
+  "text": "Arrange the following six pillars of Jesus Youth in their official order: 1. Fellowship, 2. Option for the Poor, 3. Word of God, 4. Evangelisation, 5. Prayer, 6. Sacraments",
+  "answerText": "1. Prayer, 2. Word of God, 3. Sacraments, 4. Fellowship, 5. Evangelisation, 6. Option for the Poor",
+  "hostNotes": "Reserve Bank Q15 (Open-Ended Ordering Question)",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-16",
+  "bank": "reserve",
+  "order": 18,
+  "label": "Reserve 16",
+  "text": "Imagine a person who actively serves in music ministry but rarely participates in fellowship or community life. Which understanding of JY life would challenge this approach?",
+  "options": {
+   "A": "Mission is an individual responsibility alone.",
+   "B": "Fellowship and communion are connected to mission.",
+   "C": "Ministries are more important than relationships.",
+   "D": "Every member must belong to only one ministry."
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q16",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-17",
+  "bank": "reserve",
+  "order": 19,
+  "label": "Reserve 17",
+  "text": "Four of these are part of the seven elements of a JY gathering. Which one is NOT included?",
+  "options": {
+   "A": "Receiving and sharing inspirations",
+   "B": "Listening to and praying with people",
+   "C": "Promoting mission initiatives",
+   "D": "Ensuring every member follows an identical mission plan"
+  },
+  "answer": "D",
+  "hostNotes": "Reserve Bank Q17",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-18",
+  "bank": "reserve",
+  "order": 20,
+  "label": "Reserve 18",
+  "text": "A household leader notices that the same five people always speak during Bible sharing, while newcomers remain silent. What would best reflect the spirit of a JY gathering?",
+  "options": {
+   "A": "Allow only experienced members to share.",
+   "B": "Make everyone give a compulsory speech.",
+   "C": "Create a welcoming atmosphere where people can share freely.",
+   "D": "Replace sharing with a long teaching session."
+  },
+  "answer": "C",
+  "hostNotes": "Reserve Bank Q18",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-19",
+  "bank": "reserve",
+  "order": 21,
+  "label": "Reserve 19",
+  "text": "A team is planning a new initiative. One member suggests immediately launching it, while another suggests listening to members, praying and discerning together first. Which approach best reflects the idea of synodality?",
+  "options": {
+   "A": "Follow whoever has the highest position.",
+   "B": "Listen, pray and discern together.",
+   "C": "Avoid making any decisions.",
+   "D": "Allow only the coordinator to decide."
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q19",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-20",
+  "bank": "reserve",
+  "order": 22,
+  "label": "Reserve 20",
+  "text": "A member discovers a new talent but is unsure how to use it in the movement. Which of the following best reflects the purpose of ministries?",
+  "options": {
+   "A": "To give members titles according to their talents.",
+   "B": "To help members connect, grow and serve according to their gifts and stage of life.",
+   "C": "To ensure every member performs on stage.",
+   "D": "To separate people according to their abilities."
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q20",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-21",
+  "bank": "reserve",
+  "order": 23,
+  "label": "Reserve 21",
+  "text": "What is the deeper meaning of Recommitment Day?",
+  "options": {
+   "A": "Renewing membership in an organisation.",
+   "B": "Celebrating the movement's achievements.",
+   "C": "Renewing one's commitment to the Lord and the movement.",
+   "D": "Choosing a new ministry."
+  },
+  "answer": "C",
+  "hostNotes": "Reserve Bank Q21",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-22",
+  "bank": "reserve",
+  "order": 24,
+  "label": "Reserve 22",
+  "text": "Which of these best describes the role of accompaniment in Jesus Youth?",
+  "options": {
+   "A": "Monitoring members' attendance.",
+   "B": "Giving instructions to every member.",
+   "C": "Walking with members and leaders, offering guidance and helping them remain rooted in the Church.",
+   "D": "Taking responsibility for every decision made by a household."
+  },
+  "answer": "C",
+  "hostNotes": "Reserve Bank Q22",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-23",
+  "bank": "reserve",
+  "order": 25,
+  "label": "Reserve 23",
+  "text": "What is the main purpose of the Formation Plan?",
+  "options": {
+   "A": "To prepare members only for leadership positions",
+   "B": "To provide a step-by-step path of growth",
+   "C": "To organise international conferences",
+   "D": "To select members for mission trips"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q23",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-24",
+  "bank": "reserve",
+  "order": 26,
+  "label": "Reserve 24",
+  "text": "\"Communion gives rise to ______ and mission is accomplished in ______.\"",
+  "options": {
+   "A": "Prayer; leadership",
+   "B": "Mission; communion",
+   "C": "Fellowship; prayer",
+   "D": "Evangelisation; service"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q24",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-25",
+  "bank": "reserve",
+  "order": 27,
+  "label": "Reserve 25",
+  "text": "A young leader is making repeated mistakes. Which response best reflects the spirit of eldering?",
+  "options": {
+   "A": "Publicly criticise the leader.",
+   "B": "Remove the leader immediately.",
+   "C": "Walk alongside the leader, listen and offer mature guidance.",
+   "D": "Avoid discussing the problem."
+  },
+  "answer": "C",
+  "hostNotes": "Reserve Bank Q25",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-26",
+  "bank": "reserve",
+  "order": 28,
+  "label": "Reserve 26",
+  "text": "A talented singer joins Jesus Youth. Does that automatically mean they should become a member of Rexband?",
+  "options": {
+   "A": "Yes, every singer must join Rexband.",
+   "B": "No, talent should be nurtured and offered for mission; Rexband is one particular missionary band.",
+   "C": "Yes, if they can sing in English.",
+   "D": "No, because music is not part of the movement."
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q26",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-27",
+  "bank": "reserve",
+  "order": 29,
+  "label": "Reserve 27",
+  "text": "A person has completed several formation courses but does not practise prayer, fellowship or evangelisation in everyday life. What is the biggest gap?",
+  "options": {
+   "A": "They need more certificates.",
+   "B": "Formation has not yet become a lived lifestyle.",
+   "C": "They need to become a coordinator.",
+   "D": "They need to join more ministries."
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q27",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-28",
+  "bank": "reserve",
+  "order": 30,
+  "label": "Reserve 28",
+  "text": "Which of the following best expresses the purpose of Jesus Youth programmes?",
+  "options": {
+   "A": "To increase the number of programmes conducted every year",
+   "B": "To develop people in faith, community life, service and missionary commitment",
+   "C": "To make every member a professional organiser",
+   "D": "To focus only on large gatherings"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q28",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-29",
+  "bank": "reserve",
+  "order": 31,
+  "label": "Reserve 29",
+  "text": "What is the best distinction between a formation programme and an ordinary event?",
+  "options": {
+   "A": "A formation programme is intended to facilitate ongoing growth in faith, discipleship and mission.",
+   "B": "A formation programme must always have more participants.",
+   "C": "An ordinary event cannot include prayer.",
+   "D": "Formation programmes are only for leaders."
+  },
+  "answer": "A",
+  "hostNotes": "Reserve Bank Q29",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-30",
+  "bank": "reserve",
+  "order": 32,
+  "label": "Reserve 30",
+  "text": "Which of the following is a conference or meet organised for a specific group within the movement?",
+  "options": {
+   "A": "Nurses' Meet",
+   "B": "International Council",
+   "C": "Zonal Council",
+   "D": "Kairos Global"
+  },
+  "answer": "A",
+  "hostNotes": "Reserve Bank Q30",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-31",
+  "bank": "reserve",
+  "order": 33,
+  "label": "Reserve 31",
+  "text": "What is the purpose of exposure programmes in Jesus Youth?",
+  "options": {
+   "A": "To provide holiday trips",
+   "B": "To give participants direct experience of mission and different social realities",
+   "C": "To train only musicians",
+   "D": "To select national coordinators"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q31",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-32",
+  "bank": "reserve",
+  "order": 34,
+  "label": "Reserve 32",
+  "text": "Which initiative focuses on the holistic development of children and helps parents nurture their children in faith?",
+  "options": {
+   "A": "Kairos Global",
+   "B": "Angels' Army",
+   "C": "Rexband",
+   "D": "CEP"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q32",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-33",
+  "bank": "reserve",
+  "order": 35,
+  "label": "Reserve 33",
+  "text": "What is the main purpose of the Pro-life Ministry?",
+  "options": {
+   "A": "To conduct music programmes",
+   "B": "To train young people to uphold and promote the dignity of human life",
+   "C": "To organise cultural exchanges",
+   "D": "To provide leadership training only"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q33",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-34",
+  "bank": "reserve",
+  "order": 36,
+  "label": "Reserve 34",
+  "text": "Which of the following is an example of formation through a reach-out programme?",
+  "options": {
+   "A": "Cultural Exchange Programme",
+   "B": "Zonal team meeting",
+   "C": "Household gathering",
+   "D": "Kairos subscription"
+  },
+  "answer": "A",
+  "hostNotes": "Reserve Bank Q34",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-35",
+  "bank": "reserve",
+  "order": 37,
+  "label": "Reserve 35",
+  "text": "Which of the following is an example of talent-oriented formation in Jesus Youth?",
+  "options": {
+   "A": "Rexband",
+   "B": "Zonal Council",
+   "C": "Household",
+   "D": "Regional Council"
+  },
+  "answer": "A",
+  "hostNotes": "Reserve Bank Q35",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-36",
+  "bank": "reserve",
+  "order": 38,
+  "label": "Reserve 36",
+  "text": "Which statement best distinguishes eldering from ordinary friendship?",
+  "options": {
+   "A": "Eldering is simply spending time with older people.",
+   "B": "Eldering involves an intentional relationship in which a mature person helps another grow spiritually and personally.",
+   "C": "Eldering is a formal examination.",
+   "D": "Eldering is limited to ordained priests."
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q36",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-37",
+  "bank": "reserve",
+  "order": 39,
+  "label": "Reserve 37",
+  "text": "Why is eldering considered important in the movement?",
+  "options": {
+   "A": "It replaces personal prayer.",
+   "B": "It helps young leaders grow through the wisdom and experience of mature people.",
+   "C": "It ensures that young people do not make decisions.",
+   "D": "It removes the need for formation courses."
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q37",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-38",
+  "bank": "reserve",
+  "order": 40,
+  "label": "Reserve 38",
+  "text": "What is the main advantage of having a small cell rather than a very large gathering?",
+  "options": {
+   "A": "It avoids the need for leadership.",
+   "B": "It provides more opportunity for deeper sharing, listening and spiritual guidance.",
+   "C": "It eliminates the need for prayer meetings.",
+   "D": "It makes the group independent of the movement."
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q38",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-39",
+  "bank": "reserve",
+  "order": 41,
+  "label": "Reserve 39",
+  "text": "A small group that regularly comes together for prayer, fellowship, sharing and spiritual growth",
+  "options": {
+   "A": "Household",
+   "B": "Cell",
+   "C": "Core Team",
+   "D": "Zonal Council"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q39 (Cell definition)",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-40",
+  "bank": "reserve",
+  "order": 42,
+  "label": "Reserve 40",
+  "text": "What should be the central purpose of a team meeting?",
+  "options": {
+   "A": "To discuss only upcoming events",
+   "B": "To review attendance and distribute tasks only",
+   "C": "To pray, share, discern, evaluate and coordinate the mission together",
+   "D": "To allow only the coordinator to make decisions"
+  },
+  "answer": "C",
+  "hostNotes": "Reserve Bank Q40",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-41",
+  "bank": "reserve",
+  "order": 43,
+  "label": "Reserve 41",
+  "text": "A local household has a missionary initiative. Which level is closest to coordinating its local activities?",
+  "options": {
+   "A": "International Council",
+   "B": "National Council",
+   "C": "Zonal Council",
+   "D": "Vatican Council"
+  },
+  "answer": "C",
+  "hostNotes": "Reserve Bank Q41",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-42",
+  "bank": "reserve",
+  "order": 44,
+  "label": "Reserve 42",
+  "text": "What is the most appropriate reason for having different levels of teams and councils?",
+  "options": {
+   "A": "To create more leadership titles",
+   "B": "To coordinate the movement's mission and communities across different geographical areas",
+   "C": "To make every decision at the international level",
+   "D": "To reduce the role of local communities"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q42",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-43",
+  "bank": "reserve",
+  "order": 45,
+  "label": "Reserve 43",
+  "text": "What is the primary role of a Zonal Council in the Jesus Youth structure?",
+  "options": {
+   "A": "To coordinate local households and prayer groups",
+   "B": "To manage all international activities",
+   "C": "To appoint bishops",
+   "D": "To publish Kairos Global"
+  },
+  "answer": "A",
+  "hostNotes": "Reserve Bank Q43",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-44",
+  "bank": "reserve",
+  "order": 46,
+  "label": "Reserve 44",
+  "text": "Which publication serves as the voice of the Jesus Youth Movement?",
+  "options": {
+   "A": "Rexband",
+   "B": "Kairos",
+   "C": "Angels' Army",
+   "D": "CEP"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q44",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-45",
+  "bank": "reserve",
+  "order": 47,
+  "label": "Reserve 45",
+  "text": "Which of the following ministries does not have evangelisation as its mission?",
+  "options": {
+   "A": "Music Ministry",
+   "B": "Professional Ministry",
+   "C": "Talent Ministry",
+   "D": "None of the above"
+  },
+  "answer": "D",
+  "hostNotes": "Reserve Bank Q45",
+  "timerSec": 30
+ },
+ {
+  "id": "q-res-46",
+  "bank": "reserve",
+  "order": 48,
+  "label": "Reserve 46",
+  "text": "What is the primary role of a Zonal Council?",
+  "options": {
+   "A": "To coordinate the movement at the international level",
+   "B": "To coordinate and animate Jesus Youth activities within a zone",
+   "C": "To conduct formation courses exclusively",
+   "D": "To manage all talent ministries nationally"
+  },
+  "answer": "B",
+  "hostNotes": "Reserve Bank Q46 (explicit Answer: B in sheet)",
+  "timerSec": 30
+ },
+ {
+  "id": "q-paper-1",
+  "bank": "paper",
+  "order": 1,
+  "label": "Final Tie-Breaker",
+  "text": "Write the formation courses of Jesus Youth in the correct order.",
+  "textMl": "ജീസസ് യൂത്ത് ഫോർമേഷൻ കോഴ്സുകൾ ശരിയായ ക്രമത്തിൽ എഴുതുക.",
+  "answerText": "(Enter the correct order here in Admin → Questions)",
+  "hostNotes": "Hand out paper & pens. First 12 correct answers qualify for the stage.",
+  "timerSec": 120
+ }
+]

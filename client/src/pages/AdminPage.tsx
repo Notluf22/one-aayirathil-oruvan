@@ -1,897 +1,750 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, Loader2, X } from 'lucide-react';
-import type {
-  ActionResult,
-  AdminGameState,
-  LifelineId,
-  LifelineStatus,
-  MediaPlaybackState,
-  Question,
-  QuestionBank,
-  RoundMode,
-  SfxCue,
-  ShowSettings,
-} from '@shared/types';
-import {
-  ADMIN_TOKEN_STORAGE_KEY,
-  createAppSocket,
-  useSocketConnection,
-  type AppSocket,
-} from '../lib/socket';
-import { soundEngine } from '../lib/soundEngine';
-import { AdminHeader, type AdminTab } from '../components/admin/AdminHeader';
-import { AdminLoginGate } from '../components/admin/AdminLoginGate';
-import { KeyboardShortcutsModal } from '../components/admin/KeyboardShortcutsModal';
-import { LanQrModal } from '../components/admin/LanQrModal';
-import { LiveStageCenter } from '../components/admin/LiveStageCenter';
-import { QuestionBankTab } from '../components/admin/QuestionBankTab';
-import { QuestionPanel } from '../components/admin/QuestionPanel';
-import { ScoreboardPanel } from '../components/admin/ScoreboardPanel';
-import { SettingsBackupTab } from '../components/admin/SettingsBackupTab';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import type { AdminCommand, Bank, LifelineId, LifelineStatus, Phase, Question, ShowState, Team } from '../../../shared/types';
+import { BANK_LABELS, OPTION_KEYS, PHASES, PHASE_LABELS } from '../../../shared/types';
+import { auth, cmd, keepAuthed, useConnected, useFullState, useSfx } from '../lib/socket';
+import { playSfx, unlockAudio } from '../lib/sfx';
+import { LifelineBadge, Logo, TimerRing } from '../components/Common';
+import QuestionBank from '../components/QuestionBank';
+import { useCountdown, fmt } from '../lib/useCountdown';
 
-interface ToastMessage {
-  id: number;
-  kind: 'success' | 'error';
-  text: string;
+const PHASE_BANK: Partial<Record<Phase, Bank>> = { bomb: 'bomb', tiebreak: 'tiebreak', paper: 'paper', lifeline: 'lifeline', buzzer: 'buzzer' };
+
+type Toast = { text: string; err?: boolean } | null;
+
+export function useStaffLogin(role: 'admin' | 'host') {
+  const key = `one-${role}-secret`;
+  const [secret, setSecret] = useState<string | null>(sessionStorage.getItem(key));
+  const [error, setError] = useState('');
+  useEffect(() => {
+    if (!secret) return;
+    auth(role, secret).then((r) => {
+      if (!r.ok) {
+        sessionStorage.removeItem(key);
+        setSecret(null);
+        setError(r.error ?? 'Login failed');
+      }
+    });
+    return keepAuthed(role, secret);
+  }, [secret, role, key]);
+  const login = async (pw: string) => {
+    const r = await auth(role, pw);
+    if (r.ok) {
+      sessionStorage.setItem(key, pw);
+      setSecret(pw);
+      setError('');
+    } else setError(r.error ?? 'Login failed');
+  };
+  return { secret, login, error };
+}
+
+export function LoginGate({ title, onLogin, error }: { title: string; onLogin: (pw: string) => void; error: string }) {
+  const [pw, setPw] = useState('');
+  return (
+    <div className="stage-bg flex min-h-screen items-center justify-center p-6">
+      <form
+        className="glass w-full max-w-sm rounded-2xl p-8"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onLogin(pw);
+        }}
+      >
+        <Logo className="mx-auto mb-4 w-56" />
+        <div className="mb-4 text-center font-display text-xl font-bold tracking-widest text-gold">{title}</div>
+        <input className="input mb-3 text-center text-lg" type="password" autoFocus placeholder="Password" value={pw} onChange={(e) => setPw(e.target.value)} />
+        {error && <div className="mb-3 text-center text-sm text-danger">{error}</div>}
+        <button className="btn-primary w-full py-3">Enter</button>
+      </form>
+    </div>
+  );
 }
 
 export default function AdminPage() {
-  const [token, setToken] = useState<string | null>(null);
-  const [verifying, setVerifying] = useState(true);
-  const [authError, setAuthError] = useState<string | null>(null);
+  const { secret, login, error } = useStaffLogin('admin');
+  const state = useFullState();
+  const connected = useConnected();
+  const [tab, setTab] = useState<'live' | 'questions' | 'teams' | 'settings'>('live');
+  const [toast, setToast] = useState<Toast>(null);
+  const [sound, setSound] = useState(false);
 
-  // Verify saved token on mount
-  useEffect(() => {
-    let active = true;
-    let saved: string | null = null;
-    try {
-      saved = window.localStorage.getItem(ADMIN_TOKEN_STORAGE_KEY);
-    } catch {
-      saved = null;
+  const onSfx = useCallback((c: Parameters<typeof playSfx>[0]) => sound && playSfx(c), [sound]);
+  useSfx(onSfx);
+
+  const run = useCallback(async (c: AdminCommand) => {
+    const r = await cmd(c);
+    if (!r.ok) {
+      setToast({ text: r.error ?? 'Failed', err: true });
+      setTimeout(() => setToast(null), 2500);
     }
-
-    if (!saved) {
-      setVerifying(false);
-      return;
-    }
-
-    fetch('/api/admin/verify', {
-      headers: { 'x-admin-token': saved },
-    })
-      .then((res) => {
-        if (!active) return;
-        if (res.ok) {
-          setToken(saved);
-        } else {
-          try {
-            window.localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
-          } catch {
-            // ignore storage errors
-          }
-          setAuthError('Previous studio session expired. Please sign in again.');
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setAuthError('Unable to verify session with server.');
-        }
-      })
-      .finally(() => {
-        if (active) setVerifying(false);
-      });
-
-    return () => {
-      active = false;
-    };
+    return r;
   }, []);
 
-  function handleAuthenticated(newToken: string) {
-    try {
-      window.localStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, newToken);
-    } catch {
-      // ignore storage errors
-    }
-    setAuthError(null);
-    setToken(newToken);
-  }
+  useShortcuts(state, run, tab === 'live');
 
-  const handleLogout = useCallback((reason?: string) => {
-    soundEngine.stopSuspense();
-    try {
-      window.localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
-    } catch {
-      // ignore storage errors
-    }
-    setToken(null);
-    if (reason) {
-      setAuthError(reason);
-    }
-  }, []);
-
-  if (verifying) {
-    return (
-      <div className="min-h-screen broadcast-grid-bg text-slate-100 flex items-center justify-center p-6">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="w-8 h-8 text-broadcast-gold animate-spin" />
-          <p className="text-sm text-slate-300 font-semibold">
-            Verifying Quizmaster studio session...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!token) {
-    return (
-      <AdminLoginGate
-        onAuthenticated={handleAuthenticated}
-        initialError={authError}
-      />
-    );
-  }
+  if (!secret) return <LoginGate title="ADMIN CONSOLE" onLogin={login} error={error} />;
+  if (!state) return <div className="flex h-screen items-center justify-center text-slate-400">Loading show…</div>;
 
   return (
-    <AdminStudioConsole
-      adminToken={token}
-      onLogout={handleLogout}
-    />
+    <div className="min-h-screen bg-ink-900 text-slate-100">
+      <header className="sticky top-0 z-30 border-b border-ink-600 bg-ink-950/95 backdrop-blur">
+        <div className="flex flex-wrap items-center gap-3 px-4 py-2">
+          <Logo className="h-9" />
+          <div className="flex flex-wrap gap-1">
+            {PHASES.map((p) => (
+              <button
+                key={p}
+                onClick={() => p !== state.phase && run({ type: 'setPhase', phase: p })}
+                className={`rounded-md px-2.5 py-1 text-xs font-bold uppercase tracking-wide ${p === state.phase ? 'bg-gold text-ink-900' : 'bg-ink-700 text-slate-300 hover:bg-ink-600'}`}
+              >
+                {PHASE_LABELS[p]}
+              </button>
+            ))}
+          </div>
+          <div className="ml-auto flex items-center gap-2 text-xs">
+            <span className={`h-2 w-2 rounded-full ${connected ? 'bg-win' : 'bg-danger animate-pulse'}`} />
+            <button className={`btn-ghost py-1 text-xs ${sound ? 'border-win text-win' : ''}`} onClick={() => (unlockAudio(), setSound(!sound))}>
+              {sound ? '🔊 Sound on' : '🔈 Sound off'}
+            </button>
+            {(['display', 'host', 'play', 'cues'] as const).map((r) => (
+              <Link key={r} to={`/${r}`} target="_blank" className="btn-ghost py-1 text-xs">
+                /{r}
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div className="flex gap-1 px-4">
+          {(['live', 'questions', 'teams', 'settings'] as const).map((t) => (
+            <button key={t} onClick={() => setTab(t)} className={`rounded-t-md px-4 py-1.5 text-sm font-semibold capitalize ${tab === t ? 'bg-ink-800 text-white' : 'text-slate-400 hover:text-white'}`}>
+              {t === 'live' ? 'Live Control' : t}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      {tab === 'live' && <LiveControl s={state} run={run} />}
+      {tab === 'questions' && <QuestionBank s={state} run={run} secret={secret} />}
+      {tab === 'teams' && <TeamsTab s={state} run={run} />}
+      {tab === 'settings' && <SettingsTab s={state} run={run} secret={secret} />}
+
+      {toast && <div className={`fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg px-4 py-2 text-sm font-semibold shadow-xl ${toast.err ? 'bg-danger' : 'bg-win text-ink-900'}`}>{toast.text}</div>}
+    </div>
   );
 }
 
-interface AdminStudioConsoleProps {
-  adminToken: string;
-  onLogout: (reason?: string) => void;
+// -------------------------------------------------------------------- keyboard
+
+function useShortcuts(s: ShowState | null, run: (c: AdminCommand) => void, enabled: boolean) {
+  useEffect(() => {
+    if (!s || !enabled) return;
+    const h = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (k === ' ') {
+        e.preventDefault();
+        if (s.phase === 'buzzer' && s.buzzer.status === 'locked') run({ type: 'armBuzzer' });
+        else if (s.timer?.running) run({ type: 'timerPause' });
+        else run({ type: 'timerStart' });
+      } else if (k === 'enter') {
+        e.preventDefault();
+        const next = nextStage(s);
+        if (next) run({ type: 'setStage', stage: next });
+      } else if (k === 'n') run({ type: 'nextQuestion' });
+      else if (k === 'c') run({ type: 'markCorrect' });
+      else if (k === 'w') run({ type: 'markWrong' });
+      else if (k === 'p') run({ type: 'passBuzzer' });
+      else if (k === 'escape') run({ type: 'setOverlay', overlay: 'none' });
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [s, run, enabled]);
 }
 
-function AdminStudioConsole({
-  adminToken,
-  onLogout,
-}: AdminStudioConsoleProps) {
-  // Stable socket created for this authenticated session
-  const [socket] = useState<AppSocket>(() =>
-    createAppSocket({ adminToken, autoConnect: true })
-  );
-  const connection = useSocketConnection(socket);
-
-  const [state, setState] = useState<AdminGameState | null>(null);
-  const [activeTab, setActiveTab] = useState<AdminTab>('live');
-  const [qrOpen, setQrOpen] = useState(false);
-  const [shortcutsOpen, setShortcutsOpen] = useState(false);
-
-  // Dual-audio local SFX monitor controls
-  const [sfxEnabled, setSfxEnabled] = useState<boolean>(() =>
-    soundEngine.isEnabled()
-  );
-  const [sfxVolume, setSfxVolume] = useState<number>(() =>
-    soundEngine.getVolume()
-  );
-  const [suspensePlaying, setSuspensePlaying] = useState(false);
-
-  const sfxEnabledRef = useRef(sfxEnabled);
-  sfxEnabledRef.current = sfxEnabled;
-
-  // Toast feedback
-  const [toast, setToast] = useState<ToastMessage | null>(null);
-  const toastTimerRef = useRef<number | null>(null);
-
-  const notify = useCallback((kind: 'success' | 'error', text: string) => {
-    if (toastTimerRef.current) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    setToast({ id: Date.now(), kind, text });
-    toastTimerRef.current = window.setTimeout(() => {
-      setToast(null);
-    }, 3200);
-  }, []);
-
-  // Unlock Web Audio context on first user interaction when SFX enabled
-  useEffect(() => {
-    const unlockOnce = () => {
-      if (sfxEnabledRef.current) {
-        void soundEngine.unlock();
-      }
-    };
-    window.addEventListener('pointerdown', unlockOnce, { passive: true });
-    window.addEventListener('keydown', unlockOnce, { passive: true });
-    return () => {
-      window.removeEventListener('pointerdown', unlockOnce);
-      window.removeEventListener('keydown', unlockOnce);
-    };
-  }, []);
-
-  // Socket lifecycle & admin room subscription
-  useEffect(() => {
-    const joinAdmin = () => {
-      socket.emit('admin:join', { token: adminToken }, (res) => {
-        if (!res.ok) {
-          onLogout(res.error || 'Admin session expired. Please sign in again.');
-          return;
-        }
-        if (res.state) {
-          setState(res.state);
-        }
-      });
-    };
-
-    const onStateAdmin = (nextState: AdminGameState) => {
-      setState(nextState);
-    };
-
-    const onSfxPlay = (payload: { cue: SfxCue; timestamp: number }) => {
-      if (payload.cue === 'suspense_start') {
-        setSuspensePlaying(true);
-      } else if (payload.cue === 'suspense_stop') {
-        setSuspensePlaying(false);
-      }
-      if (sfxEnabledRef.current) {
-        soundEngine.play(payload.cue);
-      }
-    };
-
-    const onFalseStart = (alert: { teamName: string; playerName: string }) => {
-      notify(
-        'error',
-        `False start by ${alert.teamName} (${alert.playerName})`
-      );
-    };
-
-    const onLifelineRequest = (req: {
-      teamName: string;
-      playerName: string;
-      lifelineId: LifelineId;
-    }) => {
-      notify(
-        'success',
-        `Lifeline request: ${req.teamName} (${req.playerName})`
-      );
-    };
-
-    socket.on('connect', joinAdmin);
-    socket.on('state:admin', onStateAdmin);
-    socket.on('sfx:play', onSfxPlay);
-    socket.on('admin:false_start_alert', onFalseStart);
-    socket.on('admin:lifeline_request', onLifelineRequest);
-
-    if (socket.connected) {
-      joinAdmin();
-    }
-
-    return () => {
-      socket.off('connect', joinAdmin);
-      socket.off('state:admin', onStateAdmin);
-      socket.off('sfx:play', onSfxPlay);
-      socket.off('admin:false_start_alert', onFalseStart);
-      socket.off('admin:lifeline_request', onLifelineRequest);
-      soundEngine.stopSuspense();
-      socket.disconnect();
-    };
-  }, [socket, adminToken, onLogout, notify]);
-
-  // Smooth local timer interpolation synced to server state
-  const [displayRemainingMs, setDisplayRemainingMs] = useState(0);
-  const timerAnchorRef = useRef<{ remainingMs: number; at: number }>({
-    remainingMs: 0,
-    at: Date.now(),
-  });
-
-  useEffect(() => {
-    if (!state) return;
-    timerAnchorRef.current = {
-      remainingMs: state.timer.remainingMs,
-      at: performance.now(),
-    };
-    setDisplayRemainingMs(state.timer.remainingMs);
-
-    if (!state.timer.running) return;
-
-    const id = window.setInterval(() => {
-      const elapsed = performance.now() - timerAnchorRef.current.at;
-      setDisplayRemainingMs(
-        Math.max(0, timerAnchorRef.current.remainingMs - elapsed)
-      );
-    }, 50);
-
-    return () => window.clearInterval(id);
-  }, [state?.timer.remainingMs, state?.timer.running, state?.lastUpdated]);
-
-  // Action ack helper
-  const handleAck = useCallback(
-    (successMsg?: string) => (res?: ActionResult) => {
-      if (!res) return;
-      if (!res.ok) {
-        notify('error', res.error || 'Action failed');
-      } else if (successMsg) {
-        notify('success', successMsg);
-      }
-    },
-    [notify]
-  );
-
-  // Studio actions
-  const handleRoundModeChange = useCallback(
-    (mode: RoundMode) => {
-      socket.emit('admin:set_round_mode', { mode }, handleAck());
-    },
-    [socket, handleAck]
-  );
-
-  const handleToggleSfx = useCallback(() => {
-    setSfxEnabled((prev) => {
-      const next = !prev;
-      soundEngine.setEnabled(next);
-      if (next) {
-        void soundEngine.unlock();
-      } else {
-        setSuspensePlaying(false);
-      }
-      return next;
-    });
-  }, []);
-
-  const handleVolumeChange = useCallback((vol: number) => {
-    setSfxVolume(vol);
-    soundEngine.setVolume(vol);
-  }, []);
-
-  const handlePushQuestion = useCallback(
-    (questionId: string, armBuzzer = false) => {
-      socket.emit(
-        'admin:push_question',
-        { questionId, armBuzzer },
-        handleAck(armBuzzer ? 'Question pushed & buzzers armed' : 'Question live on display')
-      );
-    },
-    [socket, handleAck]
-  );
-
-  const handleRevealAnswer = useCallback(() => {
-    socket.emit('admin:reveal_answer', handleAck('Answer revealed on display'));
-  }, [socket, handleAck]);
-
-  const handleClearQuestion = useCallback(() => {
-    socket.emit('admin:clear_question', handleAck('Stage display cleared'));
-  }, [socket, handleAck]);
-
-  const handleToggleMirrorOnPlay = useCallback(
-    (showQuestionOnPlay: boolean) => {
-      socket.emit(
-        'admin:update_settings',
-        { showQuestionOnPlay },
-        handleAck(
-          showQuestionOnPlay
-            ? 'Questions mirrored on /play'
-            : 'Questions hidden on /play'
-        )
-      );
-    },
-    [socket, handleAck]
-  );
-
-  const handleMediaControl = useCallback(
-    (
-      payload: Partial<Pick<MediaPlaybackState, 'visible' | 'playing' | 'muted'>> & {
-        restart?: boolean;
-      }
-    ) => {
-      socket.emit('admin:media_control', payload, handleAck());
-    },
-    [socket, handleAck]
-  );
-
-  const handleArmBuzzer = useCallback(() => {
-    socket.emit('admin:arm_buzzer', handleAck());
-  }, [socket, handleAck]);
-
-  const handleLockBuzzer = useCallback(() => {
-    socket.emit('admin:lock_buzzer', handleAck());
-  }, [socket, handleAck]);
-
-  const handleResetBuzzer = useCallback(() => {
-    socket.emit(
-      'admin:reset_buzzer',
-      { unlockAll: true, rearm: false },
-      handleAck()
-    );
-  }, [socket, handleAck]);
-
-  const handlePassToNextBuzzer = useCallback(() => {
-    socket.emit('admin:pass_to_next_buzzer', handleAck());
-  }, [socket, handleAck]);
-
-  const handleMarkCorrect = useCallback(
-    (teamId: number) => {
-      socket.emit('admin:mark_correct', { teamId }, handleAck('Marked Correct'));
-    },
-    [socket, handleAck]
-  );
-
-  const handleMarkWrong = useCallback(
-    (teamId: number) => {
-      socket.emit('admin:mark_wrong', { teamId }, handleAck('Marked Wrong'));
-    },
-    [socket, handleAck]
-  );
-
-  const handleSetHotSeat = useCallback(
-    (teamId: number | null) => {
-      socket.emit('admin:set_hot_seat', { teamId }, handleAck());
-    },
-    [socket, handleAck]
-  );
-
-  const handleApproveLifeline = useCallback(
-    (requestId: string) => {
-      socket.emit(
-        'admin:approve_lifeline_request',
-        { requestId },
-        handleAck('Lifeline approved & activated')
-      );
-    },
-    [socket, handleAck]
-  );
-
-  const handleDenyLifeline = useCallback(
-    (requestId: string) => {
-      socket.emit(
-        'admin:deny_lifeline_request',
-        { requestId },
-        handleAck('Lifeline request denied')
-      );
-    },
-    [socket, handleAck]
-  );
-
-  const handleDismissFalseStarts = useCallback(() => {
-    socket.emit('admin:dismiss_false_starts', handleAck());
-  }, [socket, handleAck]);
-
-  const handleUpdateAudiencePoll = useCallback(
-    (payload: {
-      percentages?: { A: number; B: number; C: number; D: number };
-      showChartOnDisplay?: boolean;
-    }) => {
-      socket.emit('admin:update_audience_poll', payload, handleAck());
-    },
-    [socket, handleAck]
-  );
-
-  const handleDismissLifeline = useCallback(() => {
-    socket.emit(
-      'admin:dismiss_lifeline',
-      handleAck('Lifeline completed & marked used')
-    );
-  }, [socket, handleAck]);
-
-  const handleTimerSet = useCallback(
-    (durationSec: number) => {
-      socket.emit(
-        'admin:timer_set',
-        { durationSec, label: 'Question Timer', mode: 'question', autoStart: false },
-        handleAck()
-      );
-    },
-    [socket, handleAck]
-  );
-
-  const handleTimerStart = useCallback(() => {
-    socket.emit('admin:timer_start', handleAck());
-  }, [socket, handleAck]);
-
-  const handleTimerPause = useCallback(() => {
-    socket.emit('admin:timer_pause', handleAck());
-  }, [socket, handleAck]);
-
-  const handleTimerReset = useCallback(() => {
-    socket.emit('admin:timer_reset', handleAck());
-  }, [socket, handleAck]);
-
-  const handleTimerAdd = useCallback(
-    (deltaSec: number) => {
-      socket.emit('admin:timer_add', { deltaSec }, handleAck());
-    },
-    [socket, handleAck]
-  );
-
-  const handleTriggerSfx = useCallback(
-    (cue: SfxCue) => {
-      if (sfxEnabledRef.current) {
-        void soundEngine.unlock();
-      }
-      socket.emit('admin:sfx_trigger', { cue }, handleAck());
-    },
-    [socket, handleAck]
-  );
-
-  const handleUndo = useCallback(() => {
-    socket.emit('admin:undo', handleAck('Undid last action'));
-  }, [socket, handleAck]);
-
-  const handleAdjustScore = useCallback(
-    (teamId: number, delta: number) => {
-      socket.emit('admin:adjust_score', { teamId, delta }, handleAck());
-    },
-    [socket, handleAck]
-  );
-
-  const handleToggleLockout = useCallback(
-    (teamId: number, lockedOut: boolean) => {
-      socket.emit('admin:toggle_team_lockout', { teamId, lockedOut }, handleAck());
-    },
-    [socket, handleAck]
-  );
-
-  const handleUpdateTeam = useCallback(
-    (payload: { teamId: number; name?: string; zone?: string; color?: string }) => {
-      socket.emit('admin:update_team', payload, handleAck('Team updated'));
-    },
-    [socket, handleAck]
-  );
-
-  const handleKickDevice = useCallback(
-    (teamId: number, deviceId: string) => {
-      socket.emit(
-        'admin:kick_device',
-        { teamId, deviceId },
-        handleAck('Device disconnected')
-      );
-    },
-    [socket, handleAck]
-  );
-
-  const handleSetLifelineStatus = useCallback(
-    (teamId: number, lifelineId: LifelineId, status: LifelineStatus) => {
-      socket.emit(
-        'admin:set_lifeline_status',
-        { teamId, lifelineId, status },
-        handleAck()
-      );
-    },
-    [socket, handleAck]
-  );
-
-  const handleActivateLifeline = useCallback(
-    (teamId: number, lifelineId: LifelineId) => {
-      socket.emit(
-        'admin:activate_lifeline',
-        { teamId, lifelineId },
-        handleAck('Lifeline activated')
-      );
-    },
-    [socket, handleAck]
-  );
-
-  const handleAddQuestion = useCallback(
-    (payload: Omit<Question, 'id'>) =>
-      new Promise<boolean>((resolve) => {
-        socket.emit('admin:question_add', payload, (res) => {
-          if (res.ok) {
-            notify('success', 'Question added to bank');
-            resolve(true);
-          } else {
-            notify('error', res.error || 'Failed to add question');
-            resolve(false);
-          }
-        });
-      }),
-    [socket, notify]
-  );
-
-  const handleUpdateQuestion = useCallback(
-    (payload: Question) =>
-      new Promise<boolean>((resolve) => {
-        socket.emit('admin:question_update', payload, (res) => {
-          if (res.ok) {
-            notify('success', 'Question updated');
-            resolve(true);
-          } else {
-            notify('error', res.error || 'Failed to update question');
-            resolve(false);
-          }
-        });
-      }),
-    [socket, notify]
-  );
-
-  const handleDeleteQuestion = useCallback(
-    (questionId: string) => {
-      socket.emit(
-        'admin:question_delete',
-        { questionId },
-        handleAck('Question deleted')
-      );
-    },
-    [socket, handleAck]
-  );
-
-  const handleReorderQuestions = useCallback(
-    (bank: QuestionBank, orderedIds: string[]) => {
-      socket.emit('admin:question_reorder', { bank, orderedIds }, handleAck());
-    },
-    [socket, handleAck]
-  );
-
-  const handleUpdateSettings = useCallback(
-    (partial: Partial<ShowSettings>) =>
-      new Promise<boolean>((resolve) => {
-        socket.emit('admin:update_settings', partial, (res) => {
-          if (res.ok) {
-            notify('success', 'Show settings saved');
-            resolve(true);
-          } else {
-            notify('error', res.error || 'Failed to save settings');
-            resolve(false);
-          }
-        });
-      }),
-    [socket, notify]
-  );
-
-  const handleLoadSampleData = useCallback(() => {
-    socket.emit(
-      'admin:load_sample_data',
-      handleAck('Official show questions loaded (73 questions)')
-    );
-  }, [socket, handleAck]);
-
-  const handleResetShow = useCallback(
-    (options: {
-      resetScores: boolean;
-      resetLifelines: boolean;
-      clearDevices: boolean;
-    }) => {
-      socket.emit('admin:reset_show', options, handleAck('Show state reset'));
-    },
-    [socket, handleAck]
-  );
-
-  // Global Keyboard Shortcuts (Live Control tab, no modal, outside form inputs)
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (!state) return;
-      if (activeTab !== 'live' || qrOpen || shortcutsOpen) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-
-      const target = e.target as HTMLElement | null;
-      if (target) {
-        const tag = target.tagName;
-        if (
-          tag === 'INPUT' ||
-          tag === 'TEXTAREA' ||
-          tag === 'SELECT' ||
-          target.isContentEditable
-        ) {
-          return;
-        }
-      }
-
-      if (e.code === 'Space') {
-        e.preventDefault();
-        if (state.buzzerStatus === 'locked') {
-          handleArmBuzzer();
-        } else {
-          handleResetBuzzer();
-        }
-        return;
-      }
-
-      if (e.key === 'Enter') {
-        if (state.activeQuestionFull && !state.answerRevealed) {
-          e.preventDefault();
-          handleRevealAnswer();
-        }
-        return;
-      }
-
-      const lower = e.key.toLowerCase();
-      if (lower === 'p') {
-        e.preventDefault();
-        if (state.timer.running) {
-          handleTimerPause();
-        } else {
-          handleTimerStart();
-        }
-        return;
-      }
-
-      if (lower === 'c') {
-        const teamId = state.activeBuzzTeamId ?? state.hotSeatTeamId;
-        if (teamId !== null) {
-          e.preventDefault();
-          handleMarkCorrect(teamId);
-        }
-        return;
-      }
-
-      if (lower === 'w') {
-        const teamId = state.activeBuzzTeamId ?? state.hotSeatTeamId;
-        if (teamId !== null) {
-          e.preventDefault();
-          handleMarkWrong(teamId);
-        }
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [
-    state,
-    activeTab,
-    qrOpen,
-    shortcutsOpen,
-    handleArmBuzzer,
-    handleResetBuzzer,
-    handleRevealAnswer,
-    handleTimerPause,
-    handleTimerStart,
-    handleMarkCorrect,
-    handleMarkWrong,
-  ]);
-
-  if (!state) {
-    return (
-      <div className="min-h-screen broadcast-grid-bg text-slate-100 flex items-center justify-center p-6">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <Loader2 className="w-8 h-8 text-broadcast-electric-light animate-spin" />
-          <div className="text-sm font-bold text-white">
-            Connecting to Live Quiz Engine...
+function nextStage(s: ShowState) {
+  if (!s.currentQuestionId) return null;
+  const q = s.questions.find((x) => x.id === s.currentQuestionId);
+  if (s.stage === 'hidden') return s.phase === 'tiebreak' && q?.options ? 'options' : 'full';
+  if (s.stage === 'options') return 'full';
+  if (s.stage === 'full') return 'revealed';
+  return null;
+}
+
+// -------------------------------------------------------------------- live
+
+function LiveControl({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+  const bank = PHASE_BANK[s.phase];
+  const list = useMemo(() => (bank ? s.questions.filter((q) => q.bank === bank).sort((a, b) => a.order - b.order) : []), [s.questions, bank]);
+  const cur = s.questions.find((q) => q.id === s.currentQuestionId) ?? null;
+  const onstage = s.phase === 'lifeline' || s.phase === 'buzzer';
+
+  return (
+    <div className="grid gap-4 p-4 xl:grid-cols-[1.25fr_1fr_1fr]">
+      {/* LEFT: questions */}
+      <div className="space-y-4">
+        <div className="panel">
+          <div className="panel-title flex items-center justify-between">
+            <span>{bank ? `${BANK_LABELS[bank]} — ${list.length} questions` : 'No questions in this phase'}</span>
+            {bank && (
+              <button className="btn-primary py-1 text-xs" onClick={() => run({ type: 'nextQuestion' })}>
+                Next question ▶ <kbd className="opacity-60">N</kbd>
+              </button>
+            )}
           </div>
-          <div className="text-xs text-slate-400">
-            {connection.lastError
-              ? `Socket error: ${connection.lastError}`
-              : 'Subscribing to real-time show state'}
+          <div className="flex flex-wrap gap-1.5">
+            {list.map((q, i) => (
+              <button
+                key={q.id}
+                title={q.text}
+                onClick={() => run({ type: 'pushQuestion', questionId: q.id })}
+                className={`rounded-md px-2.5 py-1 text-xs font-semibold ${q.id === s.currentQuestionId ? 'bg-gold text-ink-900' : 'bg-ink-700 hover:bg-ink-600'}`}
+              >
+                {i + 1}. {q.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="panel">
+          <div className="panel-title">On screen now</div>
+          {cur ? <CurrentQuestion s={s} q={cur} run={run} /> : <div className="text-sm text-slate-500">Nothing pushed. Display shows the round title card.</div>}
+        </div>
+      </div>
+
+      {/* CENTER: phase controls */}
+      <div className="space-y-4">
+        <TimerPanel s={s} run={run} />
+        {s.phase === 'paper' && <QualifiersPanel s={s} run={run} />}
+        {s.phase === 'lifeline' && <LifelinePanel s={s} run={run} />}
+        {s.phase === 'buzzer' && <BuzzerPanel s={s} run={run} />}
+        {onstage && (
+          <div className="panel flex gap-2">
+            <button className="btn-green flex-1 py-3 text-base" onClick={() => run({ type: 'markCorrect' })}>
+              ✓ Correct <kbd className="opacity-60">C</kbd>
+            </button>
+            <button className="btn-red flex-1 py-3 text-base" onClick={() => run({ type: 'markWrong' })}>
+              ✗ Wrong <kbd className="opacity-60">W</kbd>
+            </button>
+          </div>
+        )}
+        {s.phase === 'results' && (
+          <div className="panel">
+            <div className="panel-title">Results</div>
+            <button className="btn-gold w-full" onClick={() => run({ type: 'setOverlay', overlay: 'podium' })}>
+              🏆 Show podium + fanfare
+            </button>
+          </div>
+        )}
+        <Shortcuts />
+      </div>
+
+      {/* RIGHT: teams */}
+      <div className="space-y-4">
+        {onstage || s.phase === 'results' ? <Scoreboard s={s} run={run} /> : <FloorInfo s={s} />}
+        <DevicesPanel s={s} run={run} />
+        <div className="panel max-h-64 overflow-auto">
+          <div className="panel-title">Log</div>
+          {s.log.slice(0, 40).map((l, i) => (
+            <div key={i} className="text-xs text-slate-400">
+              <span className="tabular text-slate-600">{new Date(l.at).toLocaleTimeString()}</span> {l.text}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CurrentQuestion({ s, q, run }: { s: ShowState; q: Question; run: (c: AdminCommand) => Promise<unknown> }) {
+  const stageBtn = (stage: ShowState['stage'], label: string, cls = 'btn-ghost') => (
+    <button className={`${cls} ${s.stage === stage ? 'ring-2 ring-gold' : ''}`} onClick={() => run({ type: 'setStage', stage })}>
+      {label}
+    </button>
+  );
+  return (
+    <div>
+      <div className="mb-1 text-xs text-slate-400">
+        {q.label} · stage: <b className="text-gold">{s.stage}</b>
+      </div>
+      <div className="text-lg font-semibold">{q.text}</div>
+      {q.textMl && <div className="ml text-sm text-slate-400">{q.textMl}</div>}
+      {q.options && (
+        <div className="mt-2 grid grid-cols-2 gap-1.5">
+          {OPTION_KEYS.map((k) => (
+            <div key={k} className={`rounded-md px-2 py-1 text-sm ${q.answer === k ? 'bg-win/25 font-bold text-emerald-300 ring-1 ring-win' : 'bg-ink-700'}`}>
+              {k}. {q.options![k]}
+            </div>
+          ))}
+        </div>
+      )}
+      {q.answerText && <div className="mt-2 rounded-md bg-win/15 px-2 py-1 text-sm text-emerald-300">Answer: {q.answerText}</div>}
+      {q.hostNotes && <div className="mt-2 rounded-md bg-stage/10 px-2 py-1 text-xs text-stage-light">🎤 {q.hostNotes}</div>}
+      {q.cueNotes && <div className="mt-1 rounded-md bg-gold/10 px-2 py-1 text-xs text-gold">🎬 {q.cueNotes}</div>}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {stageBtn('hidden', 'Slate')}
+        {q.options && s.phase === 'tiebreak' && stageBtn('options', 'Show options only')}
+        {stageBtn('full', 'Show question', 'btn-primary')}
+        {stageBtn('revealed', 'Reveal answer', 'btn-green')}
+        <button className="btn-ghost" onClick={() => run({ type: 'clearQuestion' })}>
+          Clear
+        </button>
+      </div>
+      <div className="mt-1 text-[11px] text-slate-500">Enter = next step ({s.phase === 'tiebreak' ? 'slate → options → question → reveal' : 'slate → question → reveal'})</div>
+    </div>
+  );
+}
+
+function TimerPanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+  const presets = s.phase === 'tiebreak' ? [s.settings.tiebreakOptionsSec, 20, 30] : s.phase === 'paper' ? [60, 120, 180] : [10, 30, 45, 60];
+  const kind = s.phase === 'paper' ? 'paper' : 'question';
+  return (
+    <div className="panel">
+      <div className="panel-title">Timer {s.timer && <span className="text-slate-500">({s.timer.kind})</span>}</div>
+      <div className="flex items-center gap-4">
+        <TimerRing timer={s.timer} size={96} />
+        {!s.timer && <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-ink-600 text-slate-600">—</div>}
+        <div className="flex flex-1 flex-col gap-2">
+          <div className="flex gap-2">
+            <button className="btn-primary flex-1" onClick={() => run(s.timer?.running ? { type: 'timerPause' } : { type: 'timerStart', kind: s.timer?.kind ?? kind })}>
+              {s.timer?.running ? '❚❚ Pause' : '▶ Start'} <kbd className="opacity-60">Space</kbd>
+            </button>
+            <button className="btn-ghost" onClick={() => run({ type: 'timerReset' })}>
+              ↺
+            </button>
+            <button className="btn-ghost" onClick={() => run({ type: 'timerClear' })}>
+              ✕
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-1">
+            {presets.map((p) => (
+              <button key={p} className="btn-ghost px-2 py-1 text-xs" onClick={() => run({ type: 'timerStart', kind, seconds: p })}>
+                {p}s
+              </button>
+            ))}
           </div>
         </div>
       </div>
-    );
-  }
+    </div>
+  );
+}
 
-  const pendingLifelineCount = state.lifelineRequests.filter(
-    (r) => r.status === 'pending'
-  ).length;
-
+function QualifiersPanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+  const [text, setText] = useState(s.qualifiers.join('\n'));
+  useEffect(() => setText(s.qualifiers.join('\n')), [s.qualifiers]);
+  const n = text.split('\n').filter((x) => x.trim()).length;
   return (
-    <div className="min-h-screen broadcast-grid-bg text-slate-100 flex flex-col">
-      <AdminHeader
-        showTitle={state.settings.showTitle}
-        roundMode={state.roundMode}
-        roomPin={state.settings.roomPin}
-        connection={connection}
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        onRoundModeChange={handleRoundModeChange}
-        sfxEnabled={sfxEnabled}
-        sfxVolume={sfxVolume}
-        onToggleSfx={handleToggleSfx}
-        onVolumeChange={handleVolumeChange}
-        onOpenQr={() => setQrOpen(true)}
-        onOpenShortcuts={() => setShortcutsOpen(true)}
-        onLogout={() => onLogout()}
-        pendingLifelineCount={pendingLifelineCount}
-        questionCount={state.questions.length}
-      />
+    <div className="panel">
+      <div className="panel-title">Stage qualifiers ({n}/{s.settings.qualifierCount}) — one name per line, in order</div>
+      <textarea className="input h-48 font-mono" value={text} onChange={(e) => setText(e.target.value)} placeholder={'Anu Joseph\nRahul Mathew\n…'} />
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button className="btn-primary" onClick={() => run({ type: 'setQualifiers', names: text.split('\n') })}>
+          Save list
+        </button>
+        <button className="btn-gold" onClick={async () => (await run({ type: 'setQualifiers', names: text.split('\n') }), run({ type: 'setOverlay', overlay: 'qualifiers' }))}>
+          Show on screen
+        </button>
+        <button className="btn-ghost" onClick={() => run({ type: 'setOverlay', overlay: 'none' })}>
+          Hide
+        </button>
+        <button className="btn-ghost" onClick={async () => (await run({ type: 'setQualifiers', names: text.split('\n') }), run({ type: 'formTeams' }))}>
+          Pair into teams (1+2, 3+4…)
+        </button>
+      </div>
+    </div>
+  );
+}
 
-      <main className="flex-1">
-        {activeTab === 'live' && (
-          <div className="p-3 lg:p-4 max-w-[1920px] mx-auto grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-start">
-            {/* Left Column — Active Question & Quick Queue */}
-            <div className="xl:col-span-4 min-w-0">
-              <QuestionPanel
-                state={state}
-                onPushQuestion={handlePushQuestion}
-                onRevealAnswer={handleRevealAnswer}
-                onClearQuestion={handleClearQuestion}
-                onToggleMirrorOnPlay={handleToggleMirrorOnPlay}
-                onMediaControl={handleMediaControl}
-              />
-            </div>
-
-            {/* Center Column — Buzzers, Lifelines, Timer & Soundboard */}
-            <div className="xl:col-span-4 min-w-0">
-              <LiveStageCenter
-                state={state}
-                displayRemainingMs={displayRemainingMs}
-                suspensePlaying={suspensePlaying}
-                onApproveLifelineRequest={handleApproveLifeline}
-                onDenyLifelineRequest={handleDenyLifeline}
-                onDismissFalseStarts={handleDismissFalseStarts}
-                onArmBuzzer={handleArmBuzzer}
-                onLockBuzzer={handleLockBuzzer}
-                onResetBuzzer={handleResetBuzzer}
-                onPassToNextBuzzer={handlePassToNextBuzzer}
-                onMarkCorrect={handleMarkCorrect}
-                onMarkWrong={handleMarkWrong}
-                onSetHotSeat={handleSetHotSeat}
-                onUpdateAudiencePoll={handleUpdateAudiencePoll}
-                onDismissLifeline={handleDismissLifeline}
-                onTimerSet={handleTimerSet}
-                onTimerStart={handleTimerStart}
-                onTimerPause={handleTimerPause}
-                onTimerReset={handleTimerReset}
-                onTimerAdd={handleTimerAdd}
-                onTriggerSfx={handleTriggerSfx}
-              />
-            </div>
-
-            {/* Right Column — Scoreboard, Connection Monitor & 2 Lifelines */}
-            <div className="xl:col-span-4 min-w-0">
-              <ScoreboardPanel
-                state={state}
-                onUndo={handleUndo}
-                onAdjustScore={handleAdjustScore}
-                onToggleLockout={handleToggleLockout}
-                onUpdateTeam={handleUpdateTeam}
-                onKickDevice={handleKickDevice}
-                onSetLifelineStatus={handleSetLifelineStatus}
-                onActivateLifeline={handleActivateLifeline}
-              />
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'questions' && (
-          <QuestionBankTab
-            state={state}
-            adminToken={adminToken}
-            onAddQuestion={handleAddQuestion}
-            onUpdateQuestion={handleUpdateQuestion}
-            onDeleteQuestion={handleDeleteQuestion}
-            onReorderQuestions={handleReorderQuestions}
-            onPushQuestion={(id) => {
-              handlePushQuestion(id, false);
-              setActiveTab('live');
-            }}
-            onNotify={notify}
-          />
-        )}
-
-        {activeTab === 'settings' && (
-          <SettingsBackupTab
-            state={state}
-            adminToken={adminToken}
-            onUpdateSettings={handleUpdateSettings}
-            onLoadSampleData={handleLoadSampleData}
-            onResetShow={handleResetShow}
-            onNotify={notify}
-          />
-        )}
-      </main>
-
-      {/* Modals */}
-      <LanQrModal
-        open={qrOpen}
-        onClose={() => setQrOpen(false)}
-        roomPin={state.settings.roomPin}
-      />
-      <KeyboardShortcutsModal
-        open={shortcutsOpen}
-        onClose={() => setShortcutsOpen(false)}
-      />
-
-      {/* Toast Notification */}
-      {toast && (
-        <div
-          key={toast.id}
-          className={`fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border px-4 py-3 shadow-broadcast-card flex items-center gap-2.5 text-xs font-bold backdrop-blur-md ${
-            toast.kind === 'success'
-              ? 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100'
-              : 'bg-rose-950/95 border-rose-500/60 text-rose-100'
-          }`}
-        >
-          {toast.kind === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          ) : (
-            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-          )}
-          <span className="flex-1">{toast.text}</span>
-          <button
-            type="button"
-            onClick={() => setToast(null)}
-            className="opacity-70 hover:opacity-100"
-          >
-            <X className="w-3.5 h-3.5" />
+function LifelinePanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+  const hot = s.teams.find((t) => t.id === s.hotSeatTeamId);
+  const requests = s.teams.flatMap((t) => (Object.keys(t.lifelines) as LifelineId[]).filter((k) => t.lifelines[k] === 'requested').map((k) => ({ t, k })));
+  const active = s.overlay === 'poll' || s.overlay === 'friend';
+  return (
+    <div className="panel space-y-3">
+      <div className="panel-title">Hot seat & lifelines</div>
+      <div className="flex flex-wrap gap-1">
+        {s.teams.map((t) => (
+          <button key={t.id} onClick={() => run({ type: 'setHotSeat', teamId: t.id })} className={`rounded-md px-2 py-1 text-xs font-bold ${t.id === s.hotSeatTeamId ? 'text-ink-900' : 'bg-ink-700'}`} style={t.id === s.hotSeatTeamId ? { background: t.color } : {}}>
+            {t.name}
+          </button>
+        ))}
+      </div>
+      {requests.map(({ t, k }) => (
+        <div key={t.id + k} className="flex items-center gap-2 rounded-lg border border-stage-light bg-stage/20 p-2 text-sm animate-pulse">
+          <span className="flex-1">
+            <b>{t.name}</b> requests {k === 'poll' ? 'Audience Poll' : 'Meet a Friend'}
+          </span>
+          <button className="btn-green py-1" onClick={() => run({ type: 'startLifeline', teamId: t.id, lifeline: k })}>
+            Approve
+          </button>
+          <button className="btn-ghost py-1" onClick={() => run({ type: 'setLifeline', teamId: t.id, lifeline: k, status: 'available' })}>
+            Deny
           </button>
         </div>
+      ))}
+      {hot && !active && (
+        <div className="flex gap-2">
+          <button className="btn-primary flex-1" disabled={hot.lifelines.poll === 'used'} onClick={() => run({ type: 'startLifeline', teamId: hot.id, lifeline: 'poll' })}>
+            ✋ Audience Poll ({s.settings.pollSec}s)
+          </button>
+          <button className="btn-primary flex-1" disabled={hot.lifelines.friend === 'used'} onClick={() => run({ type: 'startLifeline', teamId: hot.id, lifeline: 'friend' })}>
+            🤝 Meet a Friend ({fmt(s.settings.friendSec * 1000)})
+          </button>
+        </div>
+      )}
+      {s.overlay === 'poll' && <PollEditor s={s} run={run} />}
+      {active && (
+        <button className="btn-gold w-full" onClick={() => run({ type: 'endLifeline' })}>
+          End lifeline → back to question
+        </button>
       )}
     </div>
   );
 }
+
+function PollEditor({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+  const [pct, setPct] = useState(s.poll.pct);
+  return (
+    <div className="rounded-lg bg-ink-700 p-3">
+      <div className="mb-2 text-xs text-slate-400">Hand count result (%)</div>
+      <div className="grid grid-cols-4 gap-2">
+        {OPTION_KEYS.map((k) => (
+          <label key={k} className="text-center text-xs font-bold text-gold">
+            {k}
+            <input className="input mt-1 text-center" type="number" min={0} max={100} value={pct[k]} onChange={(e) => setPct({ ...pct, [k]: Number(e.target.value) })} />
+          </label>
+        ))}
+      </div>
+      <div className="mt-2 flex gap-2">
+        <button className="btn-primary flex-1" onClick={() => run({ type: 'setPoll', pct, showChart: true })}>
+          Show chart
+        </button>
+        <button className="btn-ghost" onClick={() => run({ type: 'setPoll', showChart: false })}>
+          Hide chart
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function BuzzerPanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+  const b = s.buzzer;
+  const first = b.queue[0];
+  return (
+    <div className="panel space-y-3">
+      <div className="panel-title">Buzzer</div>
+      <div
+        className={`rounded-lg py-3 text-center text-xl font-black uppercase tracking-widest ${b.status === 'armed' ? 'bg-win text-ink-900 animate-pulse' : b.status === 'buzzed' ? 'bg-gold text-ink-900' : 'bg-ink-700 text-slate-400'}`}
+      >
+        {b.status}
+      </div>
+      <div className="flex gap-2">
+        <button className="btn-green flex-1 py-3" onClick={() => run({ type: 'armBuzzer' })}>
+          Arm <kbd className="opacity-60">Space</kbd>
+        </button>
+        <button className="btn-ghost flex-1" onClick={() => run({ type: 'lockBuzzer' })}>
+          Lock
+        </button>
+        <button className="btn-ghost flex-1" onClick={() => run({ type: 'resetBuzzer' })}>
+          Reset
+        </button>
+        <button className="btn-ghost flex-1" disabled={!b.queue.length} onClick={() => run({ type: 'passBuzzer' })}>
+          Pass <kbd className="opacity-60">P</kbd>
+        </button>
+      </div>
+      <div className="space-y-1">
+        {b.queue.map((e, i) => {
+          const t = s.teams.find((x) => x.id === e.teamId);
+          return (
+            <div key={e.teamId} className={`flex items-center gap-2 rounded-md px-2 py-1 text-sm ${i === b.activeIndex && b.status === 'buzzed' ? 'bg-gold/20 ring-1 ring-gold' : 'bg-ink-700'} ${e.passed ? 'opacity-40 line-through' : ''}`}>
+              <span className="h-3 w-3 rounded-full" style={{ background: t?.color }} />
+              <span className="flex-1 font-semibold">
+                {i + 1}. {t?.name} <span className="font-normal text-slate-400">({e.playerName})</span>
+              </span>
+              <span className="tabular text-xs text-slate-400">{i === 0 ? `${(e.deltaMs / 1000).toFixed(2)}s` : `+${((e.deltaMs - first.deltaMs) / 1000).toFixed(2)}s`}</span>
+            </div>
+          );
+        })}
+        {!b.queue.length && <div className="text-xs text-slate-500">No buzzes yet.</div>}
+      </div>
+    </div>
+  );
+}
+
+function Scoreboard({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+  return (
+    <div className="panel">
+      <div className="panel-title flex items-center justify-between">
+        <span>Scoreboard</span>
+        <button className="btn-ghost py-0.5 text-xs" disabled={!s.scoreUndo.length} onClick={() => run({ type: 'undoScore' })}>
+          ↶ Undo
+        </button>
+      </div>
+      <div className="space-y-2">
+        {s.teams.map((t) => (
+          <TeamRow key={t.id} t={t} s={s} run={run} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TeamRow({ t, s, run }: { t: Team; s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+  const cycle = (st: LifelineStatus): LifelineStatus => (st === 'used' ? 'available' : 'used');
+  return (
+    <div className={`rounded-lg border border-ink-600 bg-ink-700/60 p-2 ${t.id === s.hotSeatTeamId ? 'ring-1 ring-gold' : ''}`}>
+      <div className="flex items-center gap-2">
+        <span className="h-8 w-1.5 rounded" style={{ background: t.color }} />
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-sm font-bold">{t.name}</div>
+          <div className="truncate text-[11px] text-slate-400">{t.players.filter(Boolean).join(' & ') || 'no players'}</div>
+        </div>
+        <div className="tabular w-12 text-right text-xl font-bold" style={{ color: t.color }}>
+          {t.score}
+        </div>
+      </div>
+      <div className="mt-1.5 flex flex-wrap items-center gap-1">
+        {[10, 5, -5, -10].map((d) => (
+          <button key={d} className={`btn px-1.5 py-0.5 text-xs ${d > 0 ? 'bg-win/20 text-emerald-300' : 'bg-danger/20 text-red-300'}`} onClick={() => run({ type: 'score', teamId: t.id, delta: d })}>
+            {d > 0 ? '+' : ''}
+            {d}
+          </button>
+        ))}
+        <button className={`btn px-1.5 py-0.5 text-xs ${t.lockedOut ? 'bg-danger text-white' : 'bg-ink-600'}`} onClick={() => run({ type: 'setLockout', teamId: t.id, locked: !t.lockedOut })}>
+          🔒
+        </button>
+        <span className="ml-auto flex gap-1">
+          {(['poll', 'friend'] as const).map((k) => (
+            <button key={k} title="Click to toggle used/available" onClick={() => run({ type: 'setLifeline', teamId: t.id, lifeline: k, status: cycle(t.lifelines[k]) })}>
+              <LifelineBadge kind={k} status={t.lifelines[k]} small />
+            </button>
+          ))}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function FloorInfo({ s }: { s: ShowState }) {
+  const steps: Record<string, string[]> = {
+    standby: ['Display shows the logo slate.', 'Click a round above to begin.'],
+    bomb: ['N → push next question (slate).', 'Enter → show question + options.', 'Space → start bomb timer.', 'Enter → reveal answer. Wrong spots leave the floor.'],
+    tiebreak: ['N → push question (slate).', 'Enter → options only.', 'Enter → show question.', 'Space → timer, then Enter → reveal.'],
+    paper: ['Push the paper question & start timer.', 'Collect papers; type the first 12 correct names in order.', 'Show qualifiers on screen, then pair them into teams.'],
+  };
+  return (
+    <div className="panel">
+      <div className="panel-title">Run sheet — {PHASE_LABELS[s.phase]}</div>
+      <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-300">{(steps[s.phase] ?? []).map((x) => <li key={x}>{x}</li>)}</ol>
+    </div>
+  );
+}
+
+function DevicesPanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+  return (
+    <div className="panel">
+      <div className="panel-title">Contestant phones (room PIN {s.settings.roomPin})</div>
+      <div className="grid grid-cols-2 gap-1.5">
+        {s.teams.map((t) => {
+          const devs = s.devices.filter((d) => d.teamId === t.id);
+          return (
+            <div key={t.id} className="rounded-md bg-ink-700 px-2 py-1 text-xs">
+              <div className="flex items-center justify-between font-semibold">
+                <span style={{ color: t.color }}>{t.name}</span>
+                <span className="text-slate-400">{devs.length}/2</span>
+              </div>
+              {devs.map((d) => (
+                <div key={d.deviceId} className="flex items-center gap-1 text-slate-300">
+                  <span className={`h-1.5 w-1.5 rounded-full ${d.connected ? 'bg-win' : 'bg-danger'}`} />
+                  <span className="flex-1 truncate">{d.playerName}</span>
+                  <button className="text-slate-500 hover:text-danger" onClick={() => run({ type: 'kickDevice', deviceId: d.deviceId })}>
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Shortcuts() {
+  return (
+    <div className="panel text-xs text-slate-400">
+      <div className="panel-title">Keyboard</div>
+      <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
+        <span><kbd className="text-gold">N</kbd> next question</span>
+        <span><kbd className="text-gold">Enter</kbd> next step / reveal</span>
+        <span><kbd className="text-gold">Space</kbd> timer / arm buzzer</span>
+        <span><kbd className="text-gold">C</kbd> / <kbd className="text-gold">W</kbd> correct / wrong</span>
+        <span><kbd className="text-gold">P</kbd> pass buzzer</span>
+        <span><kbd className="text-gold">Esc</kbd> close overlay</span>
+      </div>
+    </div>
+  );
+}
+
+// -------------------------------------------------------------------- teams
+
+function TeamsTab({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+  return (
+    <div className="grid gap-4 p-4 md:grid-cols-2 xl:grid-cols-3">
+      {s.teams.map((t) => (
+        <TeamEditor key={t.id} t={t} run={run} />
+      ))}
+    </div>
+  );
+}
+
+function TeamEditor({ t, run }: { t: Team; run: (c: AdminCommand) => Promise<unknown> }) {
+  const [name, setName] = useState(t.name);
+  const [color, setColor] = useState(t.color);
+  const [p1, setP1] = useState(t.players[0]);
+  const [p2, setP2] = useState(t.players[1]);
+  useEffect(() => {
+    setName(t.name);
+    setColor(t.color);
+    setP1(t.players[0]);
+    setP2(t.players[1]);
+  }, [t]);
+  return (
+    <div className="panel space-y-2">
+      <div className="panel-title" style={{ color: t.color }}>
+        Team {t.id}
+      </div>
+      <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Team name" />
+      <input className="input" value={p1} onChange={(e) => setP1(e.target.value)} placeholder="Player 1" />
+      <input className="input" value={p2} onChange={(e) => setP2(e.target.value)} placeholder="Player 2" />
+      <div className="flex items-center gap-2">
+        <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-9 w-14 rounded bg-transparent" />
+        <button className="btn-primary flex-1" onClick={() => run({ type: 'updateTeam', teamId: t.id, name, color, players: [p1, p2] })}>
+          Save
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// -------------------------------------------------------------------- settings
+
+function SettingsTab({ s, run, secret }: { s: ShowState; run: (c: AdminCommand) => Promise<{ ok?: boolean } | unknown>; secret: string }) {
+  const [form, setForm] = useState(s.settings);
+  const [msg, setMsg] = useState('');
+  const num = (k: keyof typeof form, label: string) => (
+    <label className="text-xs text-slate-400">
+      {label}
+      <input className="input mt-1" type="number" value={form[k] as number} onChange={(e) => setForm({ ...form, [k]: Number(e.target.value) })} />
+    </label>
+  );
+  const txt = (k: keyof typeof form, label: string) => (
+    <label className="text-xs text-slate-400">
+      {label}
+      <input className="input mt-1" value={form[k] as string} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+    </label>
+  );
+  const save = async () => {
+    const r = (await run({ type: 'updateSettings', settings: form })) as { ok: boolean };
+    if (r.ok) {
+      if (form.adminPassword !== secret) sessionStorage.setItem('one-admin-secret', form.adminPassword);
+      setMsg('Saved');
+      setTimeout(() => setMsg(''), 2000);
+    }
+  };
+  const exportBackup = async () => {
+    const r = await fetch('/api/state/export', { headers: { 'x-admin-password': secret } });
+    const blob = await r.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `one-show-backup-${new Date().toISOString().slice(0, 16)}.json`;
+    a.click();
+  };
+  const importBackup = async (f: File) => {
+    const r = await fetch('/api/state/import', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-password': secret }, body: await f.text() });
+    setMsg(r.ok ? 'Backup restored' : 'Import failed');
+  };
+  return (
+    <div className="grid gap-4 p-4 lg:grid-cols-2">
+      <div className="panel space-y-3">
+        <div className="panel-title">Access</div>
+        <div className="grid grid-cols-3 gap-3">
+          {txt('adminPassword', 'Admin password')}
+          {txt('hostPin', 'Host PIN')}
+          {txt('roomPin', 'Room PIN (4 digits)')}
+        </div>
+        <div className="panel-title pt-2">Timers (seconds)</div>
+        <div className="grid grid-cols-3 gap-3">
+          {num('bombTimerSec', 'Bomb question default')}
+          {num('tiebreakOptionsSec', 'Tie-breaker options')}
+          {num('paperTimerSec', 'Paper round')}
+          {num('lifelineTimerSec', 'Lifeline question default')}
+          {num('pollSec', 'Audience Poll')}
+          {num('friendSec', 'Meet a Friend')}
+          {num('answerTimerSec', 'Answer after buzz')}
+        </div>
+        <div className="panel-title pt-2">Points & format</div>
+        <div className="grid grid-cols-3 gap-3">
+          {num('lifelineCorrect', 'Lifeline correct')}
+          {num('lifelineWrong', 'Lifeline wrong')}
+          {num('qualifierCount', 'Stage qualifiers')}
+          {num('buzzerCorrect', 'Buzzer correct')}
+          {num('buzzerWrong', 'Buzzer wrong')}
+        </div>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={form.showQuestionOnPlay} onChange={(e) => setForm({ ...form, showQuestionOnPlay: e.target.checked })} />
+          Show question on contestant phones
+        </label>
+        <div className="flex items-center gap-3">
+          <button className="btn-primary" onClick={save}>
+            Save settings
+          </button>
+          <span className="text-sm text-win">{msg}</span>
+        </div>
+      </div>
+      <div className="space-y-4">
+        <JoinQr />
+        <div className="panel space-y-3">
+          <div className="panel-title">Backup</div>
+          <p className="text-sm text-slate-400">Export before the show and keep it on a USB stick. Import restores questions, teams, scores and settings.</p>
+          <div className="flex gap-2">
+            <button className="btn-primary" onClick={exportBackup}>
+              ⬇ Export JSON
+            </button>
+            <label className="btn-ghost cursor-pointer">
+              ⬆ Import JSON
+              <input type="file" accept=".json" className="hidden" onChange={(e) => e.target.files?.[0] && importBackup(e.target.files[0])} />
+            </label>
+          </div>
+        </div>
+        <div className="panel space-y-2 border-danger/40">
+          <div className="panel-title text-danger">Danger zone</div>
+          <p className="text-sm text-slate-400">Reset scores, lifelines, qualifiers and phase. Questions, team names and settings are kept.</p>
+          <button className="btn-red" onClick={() => confirm('Reset the whole show? Scores and lifelines will be cleared.') && run({ type: 'resetShow' })}>
+            Reset show
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function JoinQr() {
+  const [info, setInfo] = useState<{ url: string; qr: string } | null>(null);
+  useEffect(() => {
+    fetch('/api/join-info')
+      .then((r) => r.json())
+      .then(setInfo)
+      .catch(() => undefined);
+  }, []);
+  return (
+    <div className="panel flex items-center gap-4">
+      {info && <img src={info.qr} className="h-32 w-32 rounded-lg bg-white p-1" />}
+      <div>
+        <div className="panel-title">Contestant join</div>
+        <div className="break-all font-mono text-sm text-stage-light">{info?.url ?? '…'}</div>
+      </div>
+    </div>
+  );
+}
+
+// re-export so other pages can reuse the countdown text
+export { useCountdown };

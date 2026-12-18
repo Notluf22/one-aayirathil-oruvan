@@ -1,21 +1,16 @@
-# Render Blueprint for ONE | Aayirathil Oruvan Live Quiz Show (Free Tier — No Card Required)
-# Keep numInstances: 1 so all Socket.IO clients share a single authoritative GameEngine.
-# Note: Free tier uses ephemeral container storage (/data); export a JSON backup from
-# /admin -> Settings & Backup after editing questions. To persist files across redeploys,
-# upgrade to plan: starter and attach a disk mounted at /var/data (with DATA_DIR=/var/data).
 services:
   - type: web
     name: one-aayirathil-oruvan
     runtime: docker
-    dockerfilePath: ./Dockerfile
     plan: free
     numInstances: 1
     healthCheckPath: /api/health
     envVars:
-      - key: NODE_ENV
-        value: production
-      - key: ROOM_PIN
-        value: "1000"
-      # Change anytime in /admin -> Settings or in Render Dashboard -> Environment
       - key: ADMIN_PASSWORD
         value: one2026
+      - key: HOST_PIN
+        value: "2026"
+      - key: ROOM_PIN
+        value: "1000"
+      - key: DATA_DIR
+        value: /tmp/data
