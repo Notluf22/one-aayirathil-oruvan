@@ -4,7 +4,7 @@ import { OPTION_KEYS, PHASE_LABELS } from '../../../shared/types';
 import { cmd, useFullState } from '../lib/socket';
 import ChatBox from '../components/Chat';
 import { LifelineBadge, Logo, TimerRing } from '../components/Common';
-import { BuzzerPanel, ClipsPanel, LifelinePanel, LockRow, LoginGate, ScoresButton, TimerPanel, useStaffLogin } from './AdminPage';
+import { BuzzerPanel, ClipsPanel, LifelinePanel, LockRow, LoginGate, MarkButtons, ScoresButton, TimerPanel, useStaffLogin } from './AdminPage';
 
 /** Host teleprompter: everything the presenter needs, nothing to click by mistake. */
 export default function HostPage() {
@@ -170,16 +170,7 @@ function HostControls({ s, run }: { s: ShowState; run: (c: AdminCommand) => Prom
             </button>
           </div>
         )}
-        {onstage && (
-          <div className="grid grid-cols-2 gap-2">
-            <button className="btn-green py-3 text-base" onClick={() => run({ type: 'markCorrect' })}>
-              ✓ Correct
-            </button>
-            <button className="btn-red py-3 text-base" onClick={() => run({ type: 'markWrong' })}>
-              ✗ Wrong
-            </button>
-          </div>
-        )}
+        {onstage && <MarkButtons s={s} run={run} />}
       </div>
       {(onstage || s.phase === 'results') && <ScoresButton s={s} run={run} />}
       <TimerPanel s={s} run={run} />

@@ -248,13 +248,8 @@ function LiveControl({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promi
           </div>
         )}
         {onstage && (
-          <div className="panel flex gap-2">
-            <button className="btn-green flex-1 py-3 text-base" onClick={() => run({ type: 'markCorrect' })}>
-              ✓ Correct <kbd className="opacity-60">C</kbd>
-            </button>
-            <button className="btn-red flex-1 py-3 text-base" onClick={() => run({ type: 'markWrong' })}>
-              ✗ Wrong <kbd className="opacity-60">W</kbd>
-            </button>
+          <div className="panel">
+            <MarkButtons s={s} run={run} keys />
           </div>
         )}
         {s.phase === 'results' && (
@@ -939,6 +934,42 @@ function SoundsPanel({ s, run, secret }: { s: ShowState; run: (c: AdminCommand) 
           )}
         </div>
       ))}
+    </div>
+  );
+}
+
+/** ✓ / ✗ can be pressed once per answer; Correction takes the mark back. */
+export function MarkButtons({ s, run, keys }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown>; keys?: boolean }) {
+  const buzzer = s.phase === 'buzzer';
+  const answering = buzzer ? s.buzzer.status === 'buzzed' ? s.teams.find((t) => t.id === s.buzzer.queue[s.buzzer.activeIndex]?.teamId) : undefined : s.teams.find((t) => t.id === s.hotSeatTeamId);
+  const marked = !buzzer && !!s.currentQuestionId && s.markedQuestionId === s.currentQuestionId;
+  const canMark = !!s.currentQuestionId && !!answering && !marked;
+  const last = s.lastMark && s.lastMark.questionId === s.currentQuestionId ? s.lastMark : null;
+  const lastTeam = last && s.teams.find((t) => t.id === last.teamId);
+  return (
+    <div className="space-y-2">
+      <div className="text-xs text-slate-400">
+        {canMark ? <>Answering: <b style={{ color: answering!.color }}>{answering!.name}</b></> : marked ? 'Marked for this question' : buzzer ? 'Waiting for a buzz' : 'No team on the hot seat'}
+      </div>
+      <div className="flex gap-2">
+        <button className="btn-green flex-1 py-3 text-base disabled:opacity-30" disabled={!canMark} onClick={() => run({ type: 'markCorrect' })}>
+          ✓ Correct {keys && <kbd className="opacity-60">C</kbd>}
+        </button>
+        <button className="btn-red flex-1 py-3 text-base disabled:opacity-30" disabled={!canMark} onClick={() => run({ type: 'markWrong' })}>
+          ✗ Wrong {keys && <kbd className="opacity-60">W</kbd>}
+        </button>
+      </div>
+      {last && (
+        <div className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-sm ${last.result === 'correct' ? 'bg-win/20 text-emerald-300' : 'bg-danger/20 text-red-300'}`}>
+          <span className="flex-1">
+            {last.result === 'correct' ? '✓ Correct' : '✗ Wrong'}: <b>{lastTeam?.name}</b> ({last.points >= 0 ? '+' : ''}
+            {last.points})
+          </span>
+          <button className="btn-ghost py-0.5 text-xs" onClick={() => confirm(`Take back "${last.result === 'correct' ? 'Correct' : 'Wrong'}" for ${lastTeam?.name}? Their score goes back to before.`) && run({ type: 'correctMark' })}>
+            ↺ Correction
+          </button>
+        </div>
+      )}
     </div>
   );
 }

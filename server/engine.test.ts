@@ -199,4 +199,34 @@ describe('timer', () => {
     e.command({ type: 'nextQuestion' });
     expect(e.command({ type: 'markCorrect' }).ok).toBe(false); // nobody buzzed
   });
+
+  it('Correction takes back a mark exactly (lifeline and buzzer)', () => {
+    e.command({ type: 'setPhase', phase: 'lifeline' });
+    e.command({ type: 'nextQuestion' });
+    const hot = e.state.hotSeatTeamId!;
+    e.command({ type: 'markWrong' });
+    expect(e.command({ type: 'markCorrect' }).ok).toBe(false);
+    expect(e.command({ type: 'correctMark' }).ok).toBe(true);
+    expect(e.command({ type: 'markCorrect' }).ok).toBe(true);
+    expect(e.team(hot)!.score).toBe(10);
+    e.command({ type: 'setPhase', phase: 'buzzer' });
+    e.command({ type: 'nextQuestion' });
+    e.command({ type: 'armBuzzer' });
+    e.join('d1', 1, 'A', '1001');
+    e.join('d2', 2, 'B', '1002');
+    const base = e.team(1)!.score;
+    e.buzz('d1');
+    e.buzz('d2');
+    e.command({ type: 'markWrong' }); // team 1 -5, locked out, team 2 answering
+    expect(e.team(1)!.lockedOut).toBe(true);
+    e.command({ type: 'correctMark' });
+    expect(e.team(1)!.lockedOut).toBe(false);
+    expect(e.team(1)!.score).toBe(base);
+    expect(e.state.buzzer.queue[e.state.buzzer.activeIndex].teamId).toBe(1);
+    e.command({ type: 'markCorrect' });
+    expect(e.team(1)!.score).toBe(base + 10);
+    e.command({ type: 'correctMark' });
+    expect(e.team(1)!.score).toBe(base);
+    expect(e.state.buzzer.status).toBe('buzzed');
+  });
 });
