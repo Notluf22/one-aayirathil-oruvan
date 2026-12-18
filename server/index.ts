@@ -76,7 +76,8 @@ io.on('connection', (socket) => {
     // chat: the sender is whoever is logged in, never what the client claims
     if (cmd?.type === 'hostMessage') cmd = { ...cmd, from: socket.data.role === 'host' ? 'host' : 'admin' };
     try {
-      ack?.(engine.command(cmd));
+      const r = engine.command(cmd);
+      ack?.(r);
     } catch (e) {
       console.error(e);
       ack?.({ ok: false, error: 'Server error' });
@@ -101,13 +102,16 @@ io.on('connection', (socket) => {
 
   socket.on('play:buzz', (ack?: (r: object) => void) => {
     if (!socket.data.deviceId) return ack?.({ ok: false, error: 'Not joined' });
-    ack?.(engine.buzz(socket.data.deviceId));
+    // NB: compute first: `ack?.(fn())` would skip fn() entirely when the phone sends no ack
+    const r = engine.buzz(socket.data.deviceId);
+    ack?.(r);
   });
 
   socket.on('play:lifeline', (lifeline: LifelineId, ack?: (r: object) => void) => {
     if (!socket.data.deviceId) return ack?.({ ok: false, error: 'Not joined' });
     if (lifeline !== 'poll' && lifeline !== 'friend') return ack?.({ ok: false });
-    ack?.(engine.requestLifeline(socket.data.deviceId, lifeline));
+    const r = engine.requestLifeline(socket.data.deviceId, lifeline);
+    ack?.(r);
   });
 
   // stage display tells us a clip finished so it can close itself

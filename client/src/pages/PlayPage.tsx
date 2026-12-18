@@ -236,7 +236,7 @@ function Buzzer({ s, team }: { s: PublicState; team: Team }) {
   const press = () => {
     if (!canBuzz) return;
     navigator.vibrate?.(60);
-    socket.emit('play:buzz');
+    socket.emit('play:buzz', () => undefined);
   };
 
   return (
