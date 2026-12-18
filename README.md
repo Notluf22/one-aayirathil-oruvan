@@ -61,9 +61,32 @@ Click the round name in the top bar, then:
 
 **Undo** on the scoreboard reverts the last score change. Lifeline badges on the scoreboard toggle between used and available if someone clicks by mistake.
 
+## Stage extras
+
+- **Logo animation**: the **▶ Logo animation** button in the admin top bar plays it full-screen on /display (the file is `client/public/logo-animation.mp4`). It closes itself when the video ends.
+- **Stage clips**: in Admin → Live Control → *Stage clips*, upload any other video, audio or image (stings, sponsor slides) and play it on screen. The host tablet can play and stop clips too.
+- **Team's answer**: in the lifeline round, tap A–D to show the team's choice as a gold **LOCKED** card, including during the Audience Poll. Then **Reveal**: the correct card flashes green, and a wrong pick turns red and shakes.
+- **Scores** are hidden on the stage. Use **Show scores on screen** for a full-screen scoreboard.
+- **Message the host**: the control room can type or pick quick messages that pop up on /host, with a "seen" receipt.
+- **Timer**: the floor timer only starts when admin or host presses Start (or Space). The answer is still revealed automatically at zero.
+- **Option images**: each option can have a picture (e.g. four logos). Upload it in the question editor, or use the `A_image`–`D_image` sheet columns.
+
 ## Questions
 
 ### Google Sheet sync (recommended)
+**From your show sheet as it is:** share it as *Anyone with the link → Viewer*, then go to Admin → Questions → **Sync from show sheet**. The app reads these tabs:
+
+| Tab | Goes to |
+| --- | --- |
+| Round 1 | Bomb in the Question (first question = Mock) |
+| Tiebraker1, Tiebraker2 | Tie-Breaker |
+| Round 2 | Lifeline Round (the Team 1–6 columns set the hot seat) |
+| Buzzer | Buzzer Round (question, then the answer on the next line) |
+| Questions | Reserve |
+
+Options are read from `A) …` / `A. …` lines in the question cell, and Malayalam cells are skipped. **The sheet doesn't mark correct answers**, so the app keeps any answer it already has for a matching question. For new questions, add a last line `Answer: B` in the cell, or set it in the app. Questions without an answer are flagged **NO ANSWER** in red. The paper question is managed in the app.
+
+**Or use the app's own column format:**
 1. In the Google Sheet, add a tab named **`App`**. In row 1, put the column names listed below (or paste in `questions-for-google-sheet.csv`, which already has every current question in the right format).
 2. Share the sheet: *Anyone with the link → Viewer*.
 3. Admin → Questions → **Sync from Google Sheet**. The server laptop needs internet only for the sync, because questions are saved locally afterwards.

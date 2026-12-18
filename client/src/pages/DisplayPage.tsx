@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PublicState, SfxCue } from '../../../shared/types';
 import { OPTION_KEYS, PHASE_LABELS } from '../../../shared/types';
-import { usePublicState, useSfx } from '../lib/socket';
+import { socket, usePublicState, useSfx } from '../lib/socket';
 import { audioReady, playSfx, unlockAudio } from '../lib/sfx';
 import { BombTimer, Logo, Media, OptionsGrid, QuestionText, TeamStrip, TimerRing } from '../components/Common';
 import { fmt, useCountdown } from '../lib/useCountdown';
@@ -48,11 +48,12 @@ export default function DisplayPage() {
 
       {onstage && (
         <div className="absolute inset-x-[2vw] bottom-[2vh] h-[14vh]">
-          <TeamStrip teams={s.teams} hotSeatTeamId={s.phase === 'lifeline' ? s.hotSeatTeamId : null} activeTeamId={s.buzzer.status === 'buzzed' ? s.buzzer.queue[s.buzzer.activeIndex]?.teamId : null} />
+          <TeamStrip showScores={false} teams={s.teams} hotSeatTeamId={s.phase === 'lifeline' ? s.hotSeatTeamId : null} activeTeamId={s.buzzer.status === 'buzzed' ? s.buzzer.queue[s.buzzer.activeIndex]?.teamId : null} />
         </div>
       )}
 
       <Overlay s={s} />
+      <ClipOverlay s={s} />
 
       {!audioOn && (
         <button className="absolute bottom-3 right-3 rounded-full bg-ink-700/80 px-3 py-1 text-xs text-slate-300" onClick={() => setAudioOn(unlockAudio())}>
@@ -139,7 +140,7 @@ function Main({ s }: { s: PublicState }) {
         </div>
       )}
       {q.media?.type === 'audio' && <Media media={q.media} control={s.media} />}
-      {q.options && <OptionsGrid options={q.options} optionsMl={q.optionsMl} answer={q.answer} big />}
+      {q.options && <OptionsGrid options={q.options} optionsMl={q.optionsMl} images={q.optionImages} answer={q.answer} locked={s.lockedOption} big />}
       {q.openEnded && q.answerText && (
         <div className="pop mx-auto rounded-2xl border-2 border-win bg-emerald-900/40 px-10 py-5 text-center text-[2.4vw] font-bold text-emerald-200 shadow-[0_0_50px_-5px_rgba(16,185,129,.7)]">
           {q.answerText}
@@ -291,7 +292,7 @@ function Overlay({ s }: { s: PublicState }) {
             <div className="mb-6 text-[2vw] text-slate-200">Audience — raise your hands for your answer!</div>
             {q?.options && (
               <div className="w-full">
-                <OptionsGrid options={q.options} optionsMl={q.optionsMl} big />
+                <OptionsGrid options={q.options} optionsMl={q.optionsMl} images={q.optionImages} locked={s.lockedOption} big />
               </div>
             )}
             <div className="mt-6">
@@ -314,6 +315,34 @@ function Overlay({ s }: { s: PublicState }) {
     );
   }
 
+  if (s.overlay === 'scores') {
+    const ranked = [...s.teams].sort((a, b) => b.score - a.score);
+    const max = Math.max(1, ...ranked.map((t) => t.score));
+    return shell(
+      <div className="pop flex w-[70vw] flex-col items-center">
+        <div className="font-display text-[4vw] font-black gold-text">SCOREBOARD</div>
+        <div className="gold-line my-4 w-[40vw]" />
+        <div className="w-full space-y-3">
+          {ranked.map((t, i) => (
+            <div key={t.id} className="glass fade-up flex items-center gap-4 rounded-2xl px-6 py-3" style={{ animationDelay: `${i * 0.1}s` }}>
+              <div className="w-[3vw] font-display text-[2.4vw] font-black text-gold">{i + 1}</div>
+              <div className="w-[22vw]">
+                <div className="text-[1.8vw] font-bold">{t.name}</div>
+                <div className="text-[1vw] text-slate-400">{t.players.filter(Boolean).join(' & ')}</div>
+              </div>
+              <div className="h-[2.4vh] flex-1 overflow-hidden rounded-full bg-ink-700">
+                <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${Math.max(2, (t.score / max) * 100)}%`, background: t.color }} />
+              </div>
+              <div className="tabular w-[7vw] text-right text-[2.6vw] font-bold" style={{ color: t.color }}>
+                {t.score}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>,
+    );
+  }
+
   if (s.overlay === 'qualifiers') {
     return shell(
       <div className="pop flex w-[86vw] flex-col items-center">
@@ -331,4 +360,23 @@ function Overlay({ s }: { s: PublicState }) {
     );
   }
   return null;
+}
+
+/** Full-screen stage clip: logo animation, stings, images. Closes itself when a video/audio ends. */
+function ClipOverlay({ s }: { s: PublicState }) {
+  const c = s.playingClip;
+  if (!c) return null;
+  const ended = () => socket.emit('display:clipEnded', c.nonce);
+  return (
+    <div key={c.nonce} className="absolute inset-0 z-40 flex items-center justify-center bg-black">
+      {c.type === 'video' && <video src={c.url} autoPlay playsInline onEnded={ended} className="h-full w-full object-contain" />}
+      {c.type === 'image' && <img src={c.url} className="pop max-h-full max-w-full object-contain" />}
+      {c.type === 'audio' && (
+        <>
+          <Logo className="pop w-[50vw]" />
+          <audio src={c.url} autoPlay onEnded={ended} />
+        </>
+      )}
+    </div>
+  );
 }

@@ -59,6 +59,8 @@ export interface Question {
   /** Omit for open-ended questions (buzzer round, paper round). */
   options?: Options;
   optionsMl?: Options;
+  /** optional picture per option, e.g. four logos */
+  optionImages?: Partial<Record<OptionKey, string>>;
   answer?: OptionKey;
   /** Open-ended answer, or explanation shown on reveal. */
   answerText?: string;
@@ -133,7 +135,7 @@ export interface PollState {
   pct: Record<OptionKey, number>;
 }
 
-export type Overlay = 'none' | 'buzz' | 'poll' | 'friend' | 'elimination' | 'qualifiers' | 'podium';
+export type Overlay = 'none' | 'buzz' | 'poll' | 'friend' | 'elimination' | 'qualifiers' | 'podium' | 'scores';
 
 export interface FloorRecord {
   questionId: string;
@@ -186,6 +188,8 @@ export interface ShowState {
   questions: Question[];
   currentQuestionId: string | null;
   stage: QuestionStage;
+  /** option the hot-seat team has locked in (highlighted on screen) */
+  lockedOption: OptionKey | null;
   hotSeatTeamId: number | null;
   floor: FloorState;
   qualifiers: string[];
@@ -200,6 +204,25 @@ export interface ShowState {
   /** snapshots of team scores for undo */
   scoreUndo: { id: number; score: number }[][];
   media: MediaControl;
+  /** producer → host messages shown on /host */
+  hostMessages: HostMessage[];
+  /** stand-alone stage clips: logo animation, stings, images */
+  clips: Clip[];
+  playingClip: { id: string; nonce: number } | null;
+}
+
+export interface Clip {
+  id: string;
+  name: string;
+  url: string;
+  type: 'image' | 'audio' | 'video';
+}
+
+export interface HostMessage {
+  id: string;
+  text: string;
+  at: number;
+  seen: boolean;
 }
 
 export interface MediaControl {
@@ -216,6 +239,7 @@ export interface PublicQuestion {
   textMl: string | null;
   options: Options | null;
   optionsMl: Options | null;
+  optionImages: Partial<Record<OptionKey, string>> | null;
   answer: OptionKey | null; // only after reveal
   answerText: string | null; // only after reveal
   media: QuestionMedia | null;
@@ -228,6 +252,7 @@ export interface PublicState {
   title: string;
   question: PublicQuestion | null;
   stage: QuestionStage;
+  lockedOption: OptionKey | null;
   questionNumber: number;
   questionTotal: number;
   hotSeatTeamId: number | null;
@@ -242,6 +267,7 @@ export interface PublicState {
   showQuestionOnPlay: boolean;
   media: MediaControl;
   showMalayalam: boolean;
+  playingClip: (Clip & { nonce: number }) | null;
   serverNow: number;
 }
 
@@ -251,6 +277,13 @@ export type AdminCommand =
   | { type: 'pushQuestion'; questionId: string }
   | { type: 'setStage'; stage: QuestionStage }
   | { type: 'clearQuestion' }
+  | { type: 'lockOption'; option: OptionKey | null }
+  | { type: 'hostMessage'; text: string }
+  | { type: 'hostSeen'; id: string }
+  | { type: 'addClip'; name: string; url: string; clipType: Clip['type'] }
+  | { type: 'deleteClip'; id: string }
+  | { type: 'playClip'; id: string }
+  | { type: 'stopClip' }
   | { type: 'nextQuestion' }
   | { type: 'timerStart'; kind?: TimerKind; seconds?: number }
   | { type: 'timerPause' }
@@ -291,6 +324,10 @@ export const HOST_COMMANDS: AdminCommand['type'][] = [
   'nextQuestion',
   'setStage',
   'clearQuestion',
+  'lockOption',
+  'hostSeen',
+  'playClip',
+  'stopClip',
   'timerStart',
   'timerPause',
   'timerReset',

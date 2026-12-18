@@ -59,6 +59,8 @@ export function LoginGate({ title, onLogin, error }: { title: string; onLogin: (
   );
 }
 
+const s0 = (s: ShowState) => s.playingClip?.id === 'logo-animation';
+
 export default function AdminPage() {
   const { secret, login, error } = useStaffLogin('admin');
   const state = useFullState();
@@ -101,6 +103,12 @@ export default function AdminPage() {
             ))}
           </div>
           <div className="ml-auto flex items-center gap-2 text-xs">
+            <button
+              className={`btn py-1 text-xs ${s0(state) ? 'bg-danger text-white' : 'bg-stage text-white hover:bg-stage-light'}`}
+              onClick={() => run(s0(state) ? { type: 'stopClip' } : { type: 'playClip', id: 'logo-animation' })}
+            >
+              {s0(state) ? '■ Stop logo' : '▶ Logo animation'}
+            </button>
             <span className={`h-2 w-2 rounded-full ${connected ? 'bg-win' : 'bg-danger animate-pulse'}`} />
             <button className={`btn-ghost py-1 text-xs ${sound ? 'border-win text-win' : ''}`} onClick={() => (unlockAudio(), setSound(!sound))}>
               {sound ? '🔊 Sound on' : '🔈 Sound off'}
@@ -172,8 +180,11 @@ function nextStage(s: ShowState) {
 // -------------------------------------------------------------------- live
 
 function LiveControl({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
-  const bank = PHASE_BANK[s.phase];
-  const list = useMemo(() => (bank ? s.questions.filter((q) => q.bank === bank).sort((a, b) => a.order - b.order) : []), [s.questions, bank]);
+  const phaseBank = PHASE_BANK[s.phase];
+  const [picked, setPicked] = useState<Bank | null>(null);
+  useEffect(() => setPicked(null), [s.phase]);
+  const bank: Bank = picked ?? phaseBank ?? 'bomb';
+  const list = useMemo(() => s.questions.filter((q) => q.bank === bank).sort((a, b) => a.order - b.order), [s.questions, bank]);
   const cur = s.questions.find((q) => q.id === s.currentQuestionId) ?? null;
   const onstage = s.phase === 'lifeline' || s.phase === 'buzzer';
 
@@ -182,14 +193,25 @@ function LiveControl({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promi
       {/* LEFT: questions */}
       <div className="space-y-4">
         <div className="panel">
+          <div className="mb-2 flex flex-wrap gap-1">
+            {(['bomb', 'tiebreak', 'paper', 'lifeline', 'buzzer', 'reserve'] as Bank[]).map((b) => (
+              <button key={b} onClick={() => setPicked(b)} className={`rounded px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${b === bank ? 'bg-stage text-white' : 'bg-ink-700 text-slate-400 hover:text-white'}`}>
+                {BANK_LABELS[b]} ({s.questions.filter((q) => q.bank === b).length})
+              </button>
+            ))}
+          </div>
           <div className="panel-title flex items-center justify-between">
-            <span>{bank ? `${BANK_LABELS[bank]} — ${list.length} questions` : 'No questions in this phase'}</span>
-            {bank && (
+            <span>
+              {BANK_LABELS[bank]} — {list.length} questions
+            </span>
+            {phaseBank && (
               <button className="btn-primary py-1 text-xs" onClick={() => run({ type: 'nextQuestion' })}>
                 Next question ▶ <kbd className="opacity-60">N</kbd>
               </button>
             )}
           </div>
+          {!phaseBank && <div className="mb-2 rounded-md bg-gold/15 px-2 py-1 text-xs text-gold">You're on {PHASE_LABELS[s.phase]}. Click a round in the top bar (e.g. Bomb in the Question) to start; N then plays that round's questions in order.</div>}
+          {!list.length && <div className="text-sm text-slate-500">No questions in this bank. Add or sync them in the Questions tab.</div>}
           <div className="flex flex-wrap gap-1.5">
             {list.map((q, i) => (
               <button
@@ -213,9 +235,15 @@ function LiveControl({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promi
       {/* CENTER: phase controls */}
       <div className="space-y-4">
         <TimerPanel s={s} run={run} />
+        <ClipsPanel s={s} run={run} />
         {s.phase === 'paper' && <QualifiersPanel s={s} run={run} />}
         {s.phase === 'lifeline' && <LifelinePanel s={s} run={run} />}
         {s.phase === 'buzzer' && <BuzzerPanel s={s} run={run} />}
+        {(onstage || s.phase === 'results') && (
+          <div className="panel">
+            <ScoresButton s={s} run={run} />
+          </div>
+        )}
         {onstage && (
           <div className="panel flex gap-2">
             <button className="btn-green flex-1 py-3 text-base" onClick={() => run({ type: 'markCorrect' })}>
@@ -239,6 +267,7 @@ function LiveControl({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promi
 
       {/* RIGHT: teams */}
       <div className="space-y-4">
+        <HostMessagePanel s={s} run={run} />
         {onstage || s.phase === 'results' ? <Scoreboard s={s} run={run} /> : <FloorInfo s={s} />}
         <DevicesPanel s={s} run={run} />
         <div className="panel max-h-64 overflow-auto">
@@ -276,7 +305,9 @@ export function CurrentQuestion({ s, q, run }: { s: ShowState; q: Question; run:
           ))}
         </div>
       )}
+      {q.options && <LockRow s={s} run={run} />}
       {q.answerText && <div className="mt-2 rounded-md bg-win/15 px-2 py-1 text-sm text-emerald-300">Answer: {q.answerText}</div>}
+      {(q.options ? !q.answer : !q.answerText) && <div className="mt-2 rounded-md bg-danger/20 px-2 py-1 text-sm font-semibold text-red-300">⚠ No answer set — edit it in the Questions tab before revealing</div>}
       {q.hostNotes && <div className="mt-2 rounded-md bg-stage/10 px-2 py-1 text-xs text-stage-light">🎤 {q.hostNotes}</div>}
       {q.cueNotes && <div className="mt-1 rounded-md bg-gold/10 px-2 py-1 text-xs text-gold">🎬 {q.cueNotes}</div>}
       <div className="mt-3 flex flex-wrap gap-2">
@@ -301,6 +332,34 @@ export function CurrentQuestion({ s, q, run }: { s: ShowState; q: Question; run:
       )}
       <div className="mt-1 text-[11px] text-slate-500">Enter = next step ({s.phase === 'tiebreak' ? 'slate → options → question → reveal' : 'slate → question → reveal'})</div>
     </div>
+  );
+}
+
+export function LockRow({ s, run, big }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown>; big?: boolean }) {
+  return (
+    <div className="mt-2 flex items-center gap-1.5">
+      <span className="mr-1 text-xs text-slate-400">Team's answer:</span>
+      {OPTION_KEYS.map((k) => (
+        <button
+          key={k}
+          disabled={s.stage === 'revealed'}
+          onClick={() => run({ type: 'lockOption', option: s.lockedOption === k ? null : k })}
+          className={`btn font-display ${big ? 'h-12 w-12 text-xl' : 'h-8 w-8'} ${s.lockedOption === k ? 'bg-gold text-ink-900 ring-2 ring-gold-light' : 'bg-ink-700 text-gold hover:bg-ink-600'}`}
+        >
+          {k}
+        </button>
+      ))}
+      {s.lockedOption && <span className="ml-1 text-xs text-gold">locked on screen → then Reveal</span>}
+    </div>
+  );
+}
+
+export function ScoresButton({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+  const on = s.overlay === 'scores';
+  return (
+    <button className={`${on ? 'btn-gold' : 'btn-ghost'} w-full`} onClick={() => run({ type: 'setOverlay', overlay: on ? 'none' : 'scores' })}>
+      {on ? '✕ Hide scores' : '📊 Show scores on screen'}
+    </button>
   );
 }
 
@@ -544,11 +603,102 @@ function TeamRow({ t, s, run }: { t: Team; s: ShowState; run: (c: AdminCommand) 
   );
 }
 
+export function ClipsPanel({ s, run, host }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown>; host?: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const upload = async (file: File) => {
+    setBusy(true);
+    const fd = new FormData();
+    fd.append('file', file);
+    const r = await fetch('/api/media', { method: 'POST', body: fd, headers: { 'x-admin-password': sessionStorage.getItem('one-admin-secret') ?? '' } });
+    const j = await r.json().catch(() => ({ error: `Upload failed (${r.status})` }));
+    if (r.ok) await run({ type: 'addClip', name: file.name.replace(/\.[^.]+$/, ''), url: j.url, clipType: j.type });
+    else alert(j.error ?? 'Upload failed');
+    setBusy(false);
+  };
+  return (
+    <div className="panel">
+      <div className="panel-title flex items-center justify-between">
+        <span>Stage clips (logo animation, stings)</span>
+        {s.playingClip && (
+          <button className="btn-red py-0.5 text-xs" onClick={() => run({ type: 'stopClip' })}>
+            ■ Stop
+          </button>
+        )}
+      </div>
+      <div className="space-y-1">
+        {s.clips.map((c) => {
+          const on = s.playingClip?.id === c.id;
+          return (
+            <div key={c.id} className={`flex items-center gap-2 rounded-md px-2 py-1 text-sm ${on ? 'bg-danger/20 ring-1 ring-danger' : 'bg-ink-700'}`}>
+              <span>{c.type === 'video' ? '🎬' : c.type === 'audio' ? '🎵' : '🖼'}</span>
+              <span className="flex-1 truncate">{c.name}</span>
+              <button className={on ? 'btn-red py-0.5' : 'btn-primary py-0.5'} onClick={() => run(on ? { type: 'stopClip' } : { type: 'playClip', id: c.id })}>
+                {on ? '■ Stop' : '▶ Play on screen'}
+              </button>
+              {!host && (
+                <button className="text-slate-500 hover:text-danger" onClick={() => confirm(`Delete ${c.name}?`) && run({ type: 'deleteClip', id: c.id })}>
+                  ✕
+                </button>
+              )}
+            </div>
+          );
+        })}
+        {!s.clips.length && <div className="text-xs text-slate-500">No clips yet.</div>}
+      </div>
+      {!host && (
+        <label className="btn-ghost mt-2 w-full cursor-pointer">
+          {busy ? 'Uploading…' : '+ Upload video / audio / image'}
+          <input type="file" accept="video/*,audio/*,image/*,.mp3,.mp4,.m4a,.wav,.mov,.webm" className="hidden" disabled={busy} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+        </label>
+      )}
+    </div>
+  );
+}
+
+const QUICK_MSGS = ['Wrap up', 'Stretch 30 seconds', 'Slow down', 'Speed up', 'Go to next question', 'Announce the break', 'Check the mic', 'Lifeline coming'];
+
+function HostMessagePanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+  const [text, setText] = useState('');
+  const send = async (t: string) => {
+    if (!t.trim()) return;
+    await run({ type: 'hostMessage', text: t });
+    setText('');
+  };
+  const last = s.hostMessages[0];
+  return (
+    <div className="panel">
+      <div className="panel-title">Message the host (shows on /host)</div>
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void send(text);
+        }}
+      >
+        <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a message…" />
+        <button className="btn-gold">Send</button>
+      </form>
+      <div className="mt-2 flex flex-wrap gap-1">
+        {QUICK_MSGS.map((m) => (
+          <button key={m} className="rounded bg-ink-700 px-2 py-0.5 text-[11px] hover:bg-ink-600" onClick={() => send(m)}>
+            {m}
+          </button>
+        ))}
+      </div>
+      {last && (
+        <div className="mt-2 text-xs text-slate-400">
+          Last: “{last.text}” — <span className={last.seen ? 'text-win' : 'text-gold'}>{last.seen ? '✓ seen by host' : 'not seen yet'}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function FloorInfo({ s }: { s: ShowState }) {
   const steps: Record<string, string[]> = {
     standby: ['Display shows the logo slate.', 'Click a round above to begin.'],
-    bomb: ['N → push next question (slate).', 'Enter → show question + options. The bomb timer starts automatically.', 'When time runs out the answer is revealed automatically. Wrong spots leave the floor.', 'Space pauses the timer if needed.'],
-    tiebreak: ['N → push question (slate).', 'Enter → options only.', 'Enter → show question. The timer starts automatically.', 'The answer is revealed when time runs out.'],
+    bomb: ['N → push next question (slate).', 'Enter → show question + options.', 'Space (or ▶ Start) → start the 30s bomb timer when you are ready.', 'At zero the answer is revealed automatically. Wrong spots leave the floor.'],
+    tiebreak: ['N → push question (slate).', 'Enter → options only.', 'Enter → show question.', 'Space → start timer; the answer is revealed when time runs out.'],
     paper: ['Push the paper question & start timer.', 'Collect papers; type the first 12 correct names in order.', 'Show qualifiers on screen, then pair them into teams.'],
   };
   return (
