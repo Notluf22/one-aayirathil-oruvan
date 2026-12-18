@@ -2,7 +2,7 @@ import { io, Socket } from 'socket.io-client';
 import { useEffect, useState } from 'react';
 import type { AdminCommand, CommandResult, PublicState, Role, SfxCue, ShowState } from '../../../shared/types';
 
-export const socket: Socket = io({ transports: ['websocket', 'polling'] });
+export const socket: Socket = io({ transports: ['websocket', 'polling'], upgrade: true });
 
 /** server clock − local clock, so every screen counts down in sync */
 let clockOffset = 0;

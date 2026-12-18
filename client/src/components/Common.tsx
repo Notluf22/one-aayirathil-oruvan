@@ -4,7 +4,7 @@ import { OPTION_KEYS } from '../../../shared/types';
 import { fmt, useCountdown } from '../lib/useCountdown';
 
 export function Logo({ className = '' }: { className?: string }) {
-  return <img src="/logo.png" alt="One in Thousand — ആയിരത്തിൽ ഒരുവൻ" className={`select-none ${className}`} draggable={false} />;
+  return <img src="/logo.webp" srcSet="/logo-sm.webp 560w, /logo.webp 1400w" sizes="(max-width: 700px) 260px, 60vw" alt="One in Thousand — ആയിരത്തിൽ ഒരുവൻ" className={`select-none ${className}`} draggable={false} />;
 }
 
 export function TimerRing({ timer, size = 160, onSecond }: { timer: TimerState | null; size?: number; onSecond?: (s: number) => void }) {
