@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  AlertCircle,
   Bell,
   Check,
   CheckCircle2,
@@ -8,8 +9,11 @@ import {
   FileAudio,
   FileImage,
   FileVideo,
+  Film,
   Music,
+  PhoneCall,
   Play,
+  Radio,
   RotateCcw,
   Sparkles,
   Square,
@@ -18,7 +22,7 @@ import {
   VolumeX,
   XCircle,
 } from 'lucide-react';
-import type { Question, SfxCue } from '@shared/types';
+import type { Question, QuestionBank, SfxCue } from '@shared/types';
 import { soundEngine } from '../../lib/soundEngine';
 
 interface StageAudioSectionProps {
@@ -84,6 +88,139 @@ const SFX_MATRIX: SfxMatrixRow[] = [
     triggerType: 'Manual Only',
     triggerRule: 'Manual trigger on Results / Podium champion reveal',
     stageRole: 'Triumphant Grand Finale chord progression for winners',
+  },
+];
+
+interface ShowMediaRequirement {
+  id: string;
+  slot: string;
+  kind: 'stage' | 'image' | 'audio' | 'video' | 'call';
+  kindLabel: string;
+  title: string;
+  detail: string;
+  questionId?: string;
+  matchBank?: QuestionBank;
+  matchTeamLabel?: string;
+  needsUpload: boolean;
+}
+
+const SHOW_MEDIA_REQUIREMENTS: ShowMediaRequirement[] = [
+  {
+    id: 'req-opening',
+    slot: 'Opening & Round 1',
+    kind: 'stage',
+    kindLabel: 'Stage / Audio',
+    title: 'Opening Countdown, Logo Reveal, ABCD Install & 30s Bomb Timer',
+    detail:
+      'Opening Countdown Track, Logo Reveal, ABCD Install, 30s "Bomb in the Question" Timer Audio. Auditorium checklist: Resource Profile ready, no chairs in auditorium.',
+    questionId: 'q-r1-mock',
+    matchBank: 'round1',
+    matchTeamLabel: 'Mock',
+    needsUpload: false,
+  },
+  {
+    id: 'req-r1-q2',
+    slot: 'Round 1 • Q2',
+    kind: 'image',
+    kindLabel: 'Image + Call',
+    title: '4 Jesus Youth Logo Emblems (A–D, Official Logo at C)',
+    detail:
+      'Display 4 JY logo emblem graphic on LED screen (Option C is the official JY logo) + Guest Call / Host Note: Jose Jacob (Logo meaning).',
+    questionId: 'q-r1-2',
+    matchBank: 'round1',
+    matchTeamLabel: 'Q2',
+    needsUpload: true,
+  },
+  {
+    id: 'req-r1-q3',
+    slot: 'Round 1 • Q3',
+    kind: 'audio',
+    kindLabel: 'Audio Clip',
+    title: 'Jubilee Conference Theme Song',
+    detail:
+      'Play the Jubilee Conference theme song audio clip over main auditorium PA before/during Question 3.',
+    questionId: 'q-r1-3',
+    matchBank: 'round1',
+    matchTeamLabel: 'Q3',
+    needsUpload: true,
+  },
+  {
+    id: 'req-r1-q4',
+    slot: 'Round 1 • Q4',
+    kind: 'call',
+    kindLabel: 'Host / Call',
+    title: 'Guest Call / Note: Charles Chettan (Canonical Approval 2016)',
+    detail:
+      'Cue live call or host segment with Charles Chettan if scheduled (Canonical Approval 2016 — JY way of life).',
+    questionId: 'q-r1-4',
+    matchBank: 'round1',
+    matchTeamLabel: 'Q4',
+    needsUpload: false,
+  },
+  {
+    id: 'req-r1-q5',
+    slot: 'Round 1 • Q5',
+    kind: 'audio',
+    kindLabel: 'Audio Clip',
+    title: 'Voice Clip of Bishop Alex Joseph Vadakumthala',
+    detail:
+      'Play audio voice clip of Bishop Alex Joseph Vadakumthala (Ecclesiastical Advisor / Palli Achan) clearly through PA.',
+    questionId: 'q-r1-5',
+    matchBank: 'round1',
+    matchTeamLabel: 'Q5',
+    needsUpload: true,
+  },
+  {
+    id: 'req-r1-q6',
+    slot: 'Round 1 • Q6',
+    kind: 'video',
+    kindLabel: 'Video + Audio',
+    title: 'Video by Eddie Chettan (Story of 5 Prayer Groups, 1978)',
+    detail:
+      'Play "Video by Eddie chettan" recounting the beginning of Jesus Youth (5 prayer groups, 1978) with full auditorium audio.',
+    questionId: 'q-r1-6',
+    matchBank: 'round1',
+    matchTeamLabel: 'Q6',
+    needsUpload: true,
+  },
+  {
+    id: 'req-r2-music',
+    slot: 'Round 2 (Lifeline) • Opening',
+    kind: 'audio',
+    kindLabel: 'Music Bed',
+    title: 'On-Stage Lifeline Round Background Music Bed',
+    detail:
+      'Subtle background music bed ("Music" per On-stage sheet) for Round 2 contestant intros, Hot Seat transitions, and thinking time.',
+    questionId: 'q-life-1',
+    matchBank: 'lifeline',
+    matchTeamLabel: 'Team 1 • Q1',
+    needsUpload: false,
+  },
+  {
+    id: 'req-r2-t2q1',
+    slot: 'Round 2 (Lifeline) • Team 2 Q1',
+    kind: 'video',
+    kindLabel: 'Video + Audio',
+    title: 'Rexband World Youth Day (Rio de Janeiro, 2013) Clip',
+    detail:
+      'Play Rexband WYD Rio 2013 performance video clip on LED screen with full PA audio (Team 2 Question 1).',
+    questionId: 'q-life-2',
+    matchBank: 'lifeline',
+    matchTeamLabel: 'Team 2 • Q1',
+    needsUpload: true,
+  },
+  {
+    id: 'req-buzzer-b2',
+    slot: 'Buzzer Round • B2 & Bonus',
+    kind: 'video',
+    kindLabel: 'Video + Music',
+    title: '"go vlog" Video Clip + Music Sting / JY Bands Intro',
+    detail:
+      'Play "go vlog" video clip on B2 (JY priesthood — all achanmar) and cue music sting / JY bands intro on On-Stage Bonus 1.',
+    questionId: 'q-buzz-2',
+    matchBank: 'buzzer',
+    matchTeamLabel: 'B2',
+    needsUpload: true,
   },
 ];
 
@@ -164,6 +301,7 @@ export function StageAudioSection({ questions }: StageAudioSectionProps) {
   }, []);
 
   const stats = useMemo(() => {
+    let round1 = 0;
     let lifeline = 0;
     let buzzer = 0;
     let tiebreaker = 0;
@@ -173,7 +311,8 @@ export function StageAudioSection({ questions }: StageAudioSectionProps) {
     let mediaVideo = 0;
 
     for (const q of questions) {
-      if (q.bank === 'lifeline') lifeline++;
+      if (q.bank === 'round1') round1++;
+      else if (q.bank === 'lifeline') lifeline++;
       else if (q.bank === 'buzzer') buzzer++;
       else if (q.bank === 'tiebreaker') tiebreaker++;
 
@@ -187,6 +326,7 @@ export function StageAudioSection({ questions }: StageAudioSectionProps) {
 
     return {
       total: questions.length,
+      round1,
       lifeline,
       buzzer,
       tiebreaker,
@@ -197,6 +337,31 @@ export function StageAudioSection({ questions }: StageAudioSectionProps) {
       mediaVideo,
     };
   }, [questions]);
+
+  const requirementStatuses = useMemo(() => {
+    return SHOW_MEDIA_REQUIREMENTS.map((req) => {
+      const matchedQuestion = questions.find(
+        (q) =>
+          (req.questionId && q.id === req.questionId) ||
+          (req.matchBank &&
+            req.matchTeamLabel &&
+            q.bank === req.matchBank &&
+            q.teamLabel === req.matchTeamLabel)
+      );
+      return {
+        req,
+        matchedQuestion,
+        hasMedia: Boolean(matchedQuestion?.media),
+      };
+    });
+  }, [questions]);
+
+  const uploadedReqCount = requirementStatuses.filter(
+    (item) => item.req.needsUpload && item.hasMedia
+  ).length;
+  const totalUploadReqs = requirementStatuses.filter(
+    (item) => item.req.needsUpload
+  ).length;
 
   const completedChecklistCount = CHECKLIST_ITEMS.filter(
     (item) => checkedMap[item.id]
@@ -263,6 +428,21 @@ export function StageAudioSection({ questions }: StageAudioSectionProps) {
     }
   }
 
+  function renderReqKindIcon(kind: ShowMediaRequirement['kind']) {
+    switch (kind) {
+      case 'image':
+        return <FileImage className="w-4 h-4 text-sky-400" />;
+      case 'audio':
+        return <FileAudio className="w-4 h-4 text-amber-400" />;
+      case 'video':
+        return <FileVideo className="w-4 h-4 text-purple-400" />;
+      case 'call':
+        return <PhoneCall className="w-4 h-4 text-emerald-400" />;
+      case 'stage':
+        return <Radio className="w-4 h-4 text-cyan-300" />;
+    }
+  }
+
   return (
     <section className="space-y-4">
       {/* 1. Summary KPI Cards */}
@@ -275,14 +455,17 @@ export function StageAudioSection({ questions }: StageAudioSectionProps) {
             {stats.total}
           </div>
           <div className="flex flex-wrap items-center gap-1.5 mt-2 text-[10px] font-bold">
-            <span className="px-2 py-0.5 rounded bg-broadcast-gold/15 text-broadcast-gold-light border border-broadcast-gold/30 print:bg-slate-100 print:text-slate-800 print:border-slate-300">
+            <span className="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 border border-cyan-400/35 print:bg-slate-100 print:text-slate-800 print:border-slate-300">
+              R1: {stats.round1}
+            </span>
+            <span className="px-1.5 py-0.5 rounded bg-broadcast-gold/15 text-broadcast-gold-light border border-broadcast-gold/30 print:bg-slate-100 print:text-slate-800 print:border-slate-300">
               Lifeline: {stats.lifeline}
             </span>
-            <span className="px-2 py-0.5 rounded bg-broadcast-electric/15 text-broadcast-electric-light border border-broadcast-electric/30 print:bg-slate-100 print:text-slate-800 print:border-slate-300">
+            <span className="px-1.5 py-0.5 rounded bg-broadcast-electric/15 text-broadcast-electric-light border border-broadcast-electric/30 print:bg-slate-100 print:text-slate-800 print:border-slate-300">
               Buzzer: {stats.buzzer}
             </span>
-            <span className="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 print:bg-slate-100 print:text-slate-800 print:border-slate-300">
-              Tie-Break: {stats.tiebreaker}
+            <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 print:bg-slate-100 print:text-slate-800 print:border-slate-300">
+              Tie/Res: {stats.tiebreaker}
             </span>
           </div>
         </div>
@@ -335,7 +518,95 @@ export function StageAudioSection({ questions }: StageAudioSectionProps) {
         </div>
       </div>
 
-      {/* 2. Built-in Stage SFX Matrix & Pre-Show Checklist */}
+      {/* 2. Show-Specific Audio, Video & Stage Media Requirements (Aayirathil Oruvan) */}
+      <div className="rounded-2xl border border-amber-500/45 bg-broadcast-navy/95 overflow-hidden shadow-broadcast-card print:bg-white print:border-slate-400 print:shadow-none cue-print-card">
+        <div className="px-4 py-3 border-b border-amber-500/30 bg-gradient-to-r from-amber-500/15 via-broadcast-surface/90 to-broadcast-surface/90 flex flex-wrap items-center justify-between gap-2 print:bg-slate-100 print:border-slate-300">
+          <div className="flex items-center gap-2.5">
+            <Film className="w-5 h-5 text-amber-300 print:text-slate-900 shrink-0" />
+            <div>
+              <h2 className="text-sm sm:text-base font-extrabold text-white print:text-black">
+                Show Audio, Video &amp; Stage Media Requirements (Aayirathil Oruvan)
+              </h2>
+              <p className="text-[11px] text-amber-100/80 print:text-slate-600">
+                Complete AV &amp; Sound desk reference extracted from the official show script
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 text-[11px] font-bold">
+            <span className="px-2.5 py-1 rounded-full bg-broadcast-obsidian border border-amber-400/40 text-amber-200 print:bg-white print:text-black print:border-slate-400">
+              Media Clips Attached: {uploadedReqCount} / {totalUploadReqs}
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 p-3.5 print:grid-cols-2">
+          {requirementStatuses.map(({ req, matchedQuestion, hasMedia }) => (
+            <div
+              key={req.id}
+              className={`rounded-xl border p-3 flex flex-col justify-between gap-2.5 print:bg-white print:border-slate-300 ${
+                req.needsUpload && hasMedia
+                  ? 'bg-emerald-500/10 border-emerald-500/45'
+                  : req.needsUpload
+                    ? 'bg-broadcast-obsidian/80 border-amber-500/35'
+                    : 'bg-broadcast-obsidian/70 border-broadcast-border/80'
+              }`}
+            >
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-broadcast-surface border border-broadcast-border text-broadcast-gold-light print:bg-slate-100 print:text-black print:border-slate-300">
+                    {req.slot}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-slate-300 print:text-slate-700">
+                    <span className="print:hidden">{renderReqKindIcon(req.kind)}</span>
+                    {req.kindLabel}
+                  </span>
+                </div>
+
+                <div className="text-xs sm:text-sm font-extrabold text-white leading-snug print:text-black">
+                  {req.title}
+                </div>
+                <p className="text-[11px] text-slate-300 leading-relaxed print:text-slate-700">
+                  {req.detail}
+                </p>
+              </div>
+
+              {/* Live Status Pill */}
+              <div className="pt-2 border-t border-white/10 print:border-slate-200">
+                {req.needsUpload ? (
+                  hasMedia && matchedQuestion?.media ? (
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[10px] font-extrabold max-w-full print:bg-emerald-50 print:text-emerald-900 print:border-emerald-700">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">
+                        Upload Attached: {matchedQuestion.media.filename}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/45 text-amber-200 text-[10px] font-bold print:bg-amber-50 print:text-amber-900 print:border-amber-600">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>Upload Needed in /admin → Question Bank</span>
+                    </div>
+                  )
+                ) : hasMedia && matchedQuestion?.media ? (
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[10px] font-extrabold max-w-full print:bg-emerald-50 print:text-emerald-900">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">
+                      Upload Attached: {matchedQuestion.media.filename}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-broadcast-electric/15 border border-broadcast-electric/40 text-broadcast-electric-light text-[10px] font-bold print:bg-slate-100 print:text-slate-800 print:border-slate-400">
+                    <Radio className="w-3.5 h-3.5 shrink-0" />
+                    <span>Live Cue (Stage / Sound Desk)</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 3. Built-in Stage SFX Matrix & Pre-Show Checklist */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 print:block print:space-y-4">
         {/* Built-in Stage SFX Matrix & Audition Bar (7 cols) */}
         <div className="xl:col-span-7 rounded-2xl border border-broadcast-border bg-broadcast-navy/95 overflow-hidden shadow-broadcast-card print:bg-white print:border-slate-300 print:shadow-none cue-print-card">
@@ -344,7 +615,7 @@ export function StageAudioSection({ questions }: StageAudioSectionProps) {
               <Volume2 className="w-4 h-4 text-broadcast-gold-light print:text-slate-800" />
               <div>
                 <h2 className="text-sm font-extrabold text-white print:text-black">
-                  Built-In Stage SFX Matrix & Audition Bar
+                  Built-In Stage SFX Matrix &amp; Audition Bar
                 </h2>
                 <p className="text-[11px] text-slate-400 print:text-slate-600">
                   All 7 synthesized broadcast cues — audition directly on your sound desk

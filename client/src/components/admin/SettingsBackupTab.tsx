@@ -396,8 +396,9 @@ export function SettingsBackupTab({
                 Load Sample Question Bank
               </div>
               <div className="text-[11px] text-slate-400">
-                Replaces current questions with the built-in 20-question Malayalam
-                & English sample pack (8 Lifeline, 8 Buzzer, 4 Tie-Breaker).
+                Replaces current questions with the official 73-question
+                Aayirathil Oruvan pack (7 Round 1, 12 Lifeline, 6 Buzzer, 48
+                Tie-Breaker &amp; Reserve).
               </div>
             </div>
             {!confirmSample ? (

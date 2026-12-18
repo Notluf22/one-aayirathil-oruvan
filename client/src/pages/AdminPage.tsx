@@ -629,7 +629,7 @@ function AdminStudioConsole({
   const handleLoadSampleData = useCallback(() => {
     socket.emit(
       'admin:load_sample_data',
-      handleAck('Sample questions loaded (20 questions)')
+      handleAck('Official show questions loaded (73 questions)')
     );
   }, [socket, handleAck]);
 

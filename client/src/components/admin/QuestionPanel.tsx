@@ -7,6 +7,7 @@ import {
   FileImage,
   FileVideo,
   Lock,
+  MessageSquare,
   Mic,
   Pause,
   Play,
@@ -26,7 +27,11 @@ import type {
   Question,
   QuestionBank,
 } from '@shared/types';
-import { BANK_META } from './adminUtils';
+import {
+  BANK_META,
+  getDistinctMalayalamOption,
+  hasQuestionOptions,
+} from './adminUtils';
 
 interface QuestionPanelProps {
   state: AdminGameState;
@@ -41,7 +46,7 @@ interface QuestionPanelProps {
   ) => void;
 }
 
-const BANKS: QuestionBank[] = ['lifeline', 'buzzer', 'tiebreaker'];
+const BANKS: QuestionBank[] = ['round1', 'lifeline', 'buzzer', 'tiebreaker'];
 const OPTION_KEYS: OptionKey[] = ['A', 'B', 'C', 'D'];
 
 export function QuestionPanel({
@@ -52,7 +57,7 @@ export function QuestionPanel({
   onToggleMirrorOnPlay,
   onMediaControl,
 }: QuestionPanelProps) {
-  const [selectedBank, setSelectedBank] = useState<QuestionBank>('lifeline');
+  const [selectedBank, setSelectedBank] = useState<QuestionBank>('round1');
   const [previewQuestionId, setPreviewQuestionId] = useState<string | null>(null);
 
   const bankQuestions = useMemo(() => {
@@ -63,6 +68,7 @@ export function QuestionPanel({
 
   const countsByBank = useMemo(() => {
     const counts: Record<QuestionBank, number> = {
+      round1: 0,
       lifeline: 0,
       buzzer: 0,
       tiebreaker: 0,
@@ -85,6 +91,7 @@ export function QuestionPanel({
   // Show Active Live Question when present, otherwise show selected preview question
   const displayedQ = activeQ ?? previewQ;
   const isLive = Boolean(activeQ && displayedQ && activeQ.id === displayedQ.id);
+  const displayedHasOptions = displayedQ ? hasQuestionOptions(displayedQ) : false;
 
   function renderMediaIcon(type?: 'image' | 'audio' | 'video') {
     if (type === 'image') return <FileImage className="w-3.5 h-3.5 text-sky-400" />;
@@ -124,8 +131,8 @@ export function QuestionPanel({
           </label>
         </div>
 
-        {/* 3 Bank Pills */}
-        <div className="grid grid-cols-3 gap-1.5">
+        {/* 4 Bank Pills */}
+        <div className="grid grid-cols-2 gap-1.5">
           {BANKS.map((bank) => {
             const meta = BANK_META[bank];
             const active = selectedBank === bank;
@@ -144,7 +151,7 @@ export function QuestionPanel({
                 }`}
               >
                 {meta.hidden && <Lock className="w-3 h-3 shrink-0" />}
-                <span className="truncate">{meta.shortLabel}</span>
+                <span className="truncate">{meta.label}</span>
                 <span className="opacity-70 font-mono text-[10px]">
                   ({countsByBank[bank]})
                 </span>
@@ -192,9 +199,9 @@ export function QuestionPanel({
 
         {displayedQ ? (
           <>
-            {/* Question Header & Text */}
+            {/* Question Header & Bilingual Text */}
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-xs text-slate-400">
+              <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-400">
                 <span
                   className={`px-2 py-0.5 rounded border text-[10px] font-bold uppercase ${
                     BANK_META[displayedQ.bank].badgeClass
@@ -202,6 +209,11 @@ export function QuestionPanel({
                 >
                   {BANK_META[displayedQ.bank].shortLabel} #{displayedQ.order}
                 </span>
+                {displayedQ.teamLabel && (
+                  <span className="px-2 py-0.5 rounded bg-broadcast-obsidian border border-broadcast-gold/40 text-broadcast-gold-light font-mono text-[10px] font-extrabold">
+                    {displayedQ.teamLabel}
+                  </span>
+                )}
                 <span className="font-semibold text-slate-300 truncate">
                   {displayedQ.category}
                 </span>
@@ -209,45 +221,74 @@ export function QuestionPanel({
               <p className="font-malayalam text-base font-bold text-white leading-snug">
                 {displayedQ.questionText}
               </p>
+              {displayedQ.questionMalayalam?.trim() && (
+                <p className="font-malayalam text-sm text-broadcast-gold-light/90 leading-snug pt-0.5">
+                  {displayedQ.questionMalayalam}
+                </p>
+              )}
             </div>
 
-            {/* Options A-D with Admin-Only Correct Highlight */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {OPTION_KEYS.map((key) => {
-                const isCorrect = displayedQ.correctAnswer === key;
-                return (
-                  <div
-                    key={key}
-                    className={`rounded-xl border px-3 py-2 flex items-start gap-2 transition ${
-                      isCorrect
-                        ? 'bg-emerald-500/20 border-emerald-400/70 text-emerald-50 shadow-[0_0_16px_rgba(16,185,129,0.2)]'
-                        : 'bg-broadcast-obsidian/70 border-broadcast-border/80 text-slate-200'
-                    }`}
-                  >
-                    <span
-                      className={`shrink-0 w-6 h-6 rounded-lg flex items-center justify-center font-mono text-xs font-extrabold ${
+            {/* MCQ Options A-D OR Open-Ended Verbal Answer */}
+            {displayedHasOptions ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {OPTION_KEYS.map((key) => {
+                  const isCorrect = displayedQ.correctAnswer === key;
+                  const mlOption = getDistinctMalayalamOption(displayedQ, key);
+                  return (
+                    <div
+                      key={key}
+                      className={`rounded-xl border px-3 py-2 flex items-start gap-2 transition ${
                         isCorrect
-                          ? 'bg-emerald-400 text-broadcast-obsidian'
-                          : 'bg-broadcast-panel text-slate-300'
+                          ? 'bg-emerald-500/20 border-emerald-400/70 text-emerald-50 shadow-[0_0_16px_rgba(16,185,129,0.2)]'
+                          : 'bg-broadcast-obsidian/70 border-broadcast-border/80 text-slate-200'
                       }`}
                     >
-                      {key}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="font-malayalam text-xs sm:text-sm font-semibold leading-snug break-words">
-                        {displayedQ.options[key] || '—'}
-                      </div>
-                      {isCorrect && (
-                        <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300 mt-0.5">
-                          <CheckCircle2 className="w-3 h-3" />
-                          Correct Answer (Admin Only)
+                      <span
+                        className={`shrink-0 w-6 h-6 rounded-lg flex items-center justify-center font-mono text-xs font-extrabold ${
+                          isCorrect
+                            ? 'bg-emerald-400 text-broadcast-obsidian'
+                            : 'bg-broadcast-panel text-slate-300'
+                        }`}
+                      >
+                        {key}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-malayalam text-xs sm:text-sm font-semibold leading-snug break-words">
+                          {displayedQ.options[key] || '—'}
                         </div>
-                      )}
+                        {mlOption && (
+                          <div className="font-malayalam text-[11px] text-slate-300/90 leading-snug mt-0.5 break-words">
+                            {mlOption}
+                          </div>
+                        )}
+                        {isCorrect && (
+                          <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300 mt-0.5">
+                            <CheckCircle2 className="w-3 h-3" />
+                            Correct Answer (Admin Only)
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-emerald-400/60 bg-emerald-500/15 p-3 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-broadcast-electric-light">
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    Open-Ended / Verbal Answer
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+                    <CheckCircle2 className="w-3 h-3" />
+                    Admin Only
+                  </span>
+                </div>
+                <div className="font-malayalam text-sm font-extrabold text-emerald-100">
+                  {displayedQ.answerText?.trim() || 'Host verifies verbal answer'}
+                </div>
+              </div>
+            )}
 
             {/* Media Playback Controls (when attached media exists) */}
             {displayedQ.media && (
@@ -466,7 +507,12 @@ export function QuestionPanel({
                     {q.order}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {q.teamLabel && (
+                        <span className="text-[10px] font-mono font-extrabold px-1.5 py-0.2 rounded bg-broadcast-surface border border-broadcast-gold/35 text-broadcast-gold-light">
+                          {q.teamLabel}
+                        </span>
+                      )}
                       <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">
                         {q.category}
                       </span>

@@ -4,7 +4,7 @@ export type LifelineId = 'audience_poll' | 'meet_a_friend';
 
 export type LifelineStatus = 'available' | 'active' | 'used';
 
-export type QuestionBank = 'lifeline' | 'buzzer' | 'tiebreaker';
+export type QuestionBank = 'round1' | 'lifeline' | 'buzzer' | 'tiebreaker';
 
 export type OptionKey = 'A' | 'B' | 'C' | 'D';
 
@@ -35,14 +35,24 @@ export interface Question {
   bank: QuestionBank;
   order: number;
   category: string;
+  teamLabel?: string;
   questionText: string;
+  questionMalayalam?: string;
   options: {
     A: string;
     B: string;
     C: string;
     D: string;
   };
+  optionsMalayalam?: {
+    A: string;
+    B: string;
+    C: string;
+    D: string;
+  };
   correctAnswer: OptionKey;
+  /** Open-ended answer text for no-option rounds (e.g., Buzzer Round) */
+  answerText?: string;
   cueNotes: string;
   hostNotes: string;
   media?: QuestionMedia;
@@ -56,8 +66,16 @@ export interface PublicQuestion {
   bank: QuestionBank;
   order: number;
   category: string;
+  teamLabel?: string;
   questionText: string;
+  questionMalayalam?: string;
   options: {
+    A: string;
+    B: string;
+    C: string;
+    D: string;
+  };
+  optionsMalayalam?: {
     A: string;
     B: string;
     C: string;
@@ -65,6 +83,8 @@ export interface PublicQuestion {
   };
   /** Only populated once answerRevealed === true */
   correctAnswer?: OptionKey;
+  /** Only populated once answerRevealed === true */
+  answerText?: string;
   media?: QuestionMedia;
   pointsCorrect: number;
   pointsWrong: number;

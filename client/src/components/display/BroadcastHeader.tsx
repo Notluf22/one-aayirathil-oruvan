@@ -74,12 +74,20 @@ export function BroadcastHeader({
 
         {activeQuestion && (roundMode === 'lifeline' || roundMode === 'buzzer') && (
           <div className="flex items-center gap-2.5 rounded-full border border-white/15 bg-broadcast-panel/85 px-4 py-1 text-xs font-semibold text-slate-100 shadow-inner">
-            <span className="flex items-center gap-1.5 text-broadcast-electric-light uppercase tracking-wider">
-              <Tag className="h-3.5 w-3.5" />
-              {activeQuestion.category}
+            {activeQuestion.teamLabel && (
+              <>
+                <span className="rounded bg-broadcast-gold/20 px-2 py-0.5 font-mono text-[11px] font-extrabold uppercase tracking-wider text-broadcast-gold-light border border-broadcast-gold/40">
+                  {activeQuestion.teamLabel}
+                </span>
+                <span className="h-3.5 w-px bg-white/15" />
+              </>
+            )}
+            <span className="flex max-w-[260px] items-center gap-1.5 truncate text-broadcast-electric-light uppercase tracking-wider">
+              <Tag className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{activeQuestion.category}</span>
             </span>
             <span className="h-3.5 w-px bg-white/15" />
-            <span className="font-mono font-bold text-broadcast-gold-light">
+            <span className="shrink-0 font-mono font-bold text-broadcast-gold-light">
               +{activeQuestion.pointsCorrect}
               {activeQuestion.pointsWrong < 0
                 ? ` / ${activeQuestion.pointsWrong}`

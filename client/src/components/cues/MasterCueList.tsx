@@ -8,6 +8,7 @@ import {
   FileVideo,
   Filter,
   Lock,
+  MessageSquare,
   Mic,
   Printer,
   Search,
@@ -15,7 +16,11 @@ import {
   X,
 } from 'lucide-react';
 import type { OptionKey, Question, QuestionBank } from '@shared/types';
-import { BANK_META } from '../admin/adminUtils';
+import {
+  BANK_META,
+  getDistinctMalayalamOption,
+  hasQuestionOptions,
+} from '../admin/adminUtils';
 
 export type BankFilter = 'all' | QuestionBank;
 
@@ -35,11 +40,13 @@ interface MasterCueListProps {
 
 const OPTION_KEYS: OptionKey[] = ['A', 'B', 'C', 'D'];
 const BANK_ORDER: Record<QuestionBank, number> = {
-  lifeline: 0,
-  buzzer: 1,
-  tiebreaker: 2,
+  round1: 0,
+  lifeline: 1,
+  buzzer: 2,
+  tiebreaker: 3,
 };
 const BANK_PREFIX: Record<QuestionBank, string> = {
+  round1: 'R1-',
   lifeline: 'L',
   buzzer: 'B',
   tiebreaker: 'T',
@@ -61,6 +68,7 @@ export function MasterCueList({
   const counts = useMemo(() => {
     const map: Record<BankFilter, number> = {
       all: questions.length,
+      round1: 0,
       lifeline: 0,
       buzzer: 0,
       tiebreaker: 0,
@@ -80,11 +88,18 @@ export function MasterCueList({
         if (query) {
           const haystack = [
             q.category,
+            q.teamLabel ?? '',
             q.questionText,
+            q.questionMalayalam ?? '',
             q.options.A,
             q.options.B,
             q.options.C,
             q.options.D,
+            q.optionsMalayalam?.A ?? '',
+            q.optionsMalayalam?.B ?? '',
+            q.optionsMalayalam?.C ?? '',
+            q.optionsMalayalam?.D ?? '',
+            q.answerText ?? '',
             q.cueNotes,
             q.hostNotes,
             q.media?.filename ?? '',
@@ -109,7 +124,7 @@ export function MasterCueList({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-extrabold text-white">
-              Master Question Bank & Audio / Media Cue Sheet
+              Master Question Bank &amp; Audio / Media Cue Sheet
             </h2>
             <p className="text-xs text-slate-400">
               Showing {filteredQuestions.length} of {questions.length} questions
@@ -154,17 +169,18 @@ export function MasterCueList({
           </div>
         </div>
 
-        {/* Filter Row: Bank Tabs + AV Only + Instant Search */}
+        {/* Filter Row: 4 Bank Tabs + All + AV Only + Instant Search */}
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
                 { id: 'all' as BankFilter, label: 'All Banks', hidden: false },
-                { id: 'lifeline' as BankFilter, label: 'Lifeline Round', hidden: false },
+                { id: 'round1' as BankFilter, label: 'Round 1 (Bomb)', hidden: false },
+                { id: 'lifeline' as BankFilter, label: 'Round 2 (Lifeline)', hidden: false },
                 { id: 'buzzer' as BankFilter, label: 'Buzzer Round', hidden: false },
                 {
                   id: 'tiebreaker' as BankFilter,
-                  label: 'Tie-Breaker (Hidden)',
+                  label: 'Tie-Breaker & Reserve',
                   hidden: true,
                 },
               ] as const
@@ -242,6 +258,7 @@ export function MasterCueList({
             const bankMeta = BANK_META[q.bank];
             const isLive = activeQuestionId === q.id;
             const hasCueNotes = q.cueNotes.trim().length > 0;
+            const isMcq = hasQuestionOptions(q);
 
             return (
               <article
@@ -260,6 +277,11 @@ export function MasterCueList({
                     <span className="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-broadcast-obsidian border border-broadcast-gold/45 text-broadcast-gold-light print:bg-slate-900 print:text-white print:border-slate-900">
                       {code}
                     </span>
+                    {q.teamLabel && (
+                      <span className="font-mono text-xs font-extrabold px-2 py-0.5 rounded-md bg-broadcast-gold/15 border border-broadcast-gold/45 text-broadcast-gold-light print:bg-slate-200 print:text-black print:border-slate-500">
+                        {q.teamLabel}
+                      </span>
+                    )}
                     <span
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-bold uppercase ${bankMeta.badgeClass} print:bg-slate-100 print:text-slate-800 print:border-slate-400`}
                     >
@@ -290,48 +312,93 @@ export function MasterCueList({
                   </div>
                 </div>
 
-                {/* Question Text */}
-                <h3 className="font-malayalam text-base sm:text-lg font-bold text-white leading-snug print:text-black print:text-base">
-                  {q.questionText}
-                </h3>
+                {/* Bilingual Question Text */}
+                <div className="space-y-1">
+                  <h3 className="font-malayalam text-base sm:text-lg font-bold text-white leading-snug print:text-black print:text-base">
+                    {q.questionText}
+                  </h3>
+                  {q.questionMalayalam?.trim() && (
+                    <p className="font-malayalam text-sm sm:text-base text-broadcast-gold-light/90 leading-snug print:text-slate-800 print:text-sm">
+                      {q.questionMalayalam}
+                    </p>
+                  )}
+                </div>
 
-                {/* Options A-D Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {OPTION_KEYS.map((key) => {
-                    const isCorrect = showAnswers && q.correctAnswer === key;
-                    return (
-                      <div
-                        key={key}
-                        className={`rounded-xl border px-3 py-2 flex items-start gap-2.5 ${
-                          isCorrect
-                            ? 'bg-emerald-500/20 border-emerald-400/75 text-emerald-50 print:bg-emerald-50 print:border-emerald-700 print:text-black'
-                            : 'bg-broadcast-obsidian/70 border-broadcast-border/80 text-slate-200 print:bg-white print:border-slate-300 print:text-slate-900'
-                        }`}
-                      >
-                        <span
-                          className={`shrink-0 w-6 h-6 rounded-md font-mono text-xs font-black flex items-center justify-center ${
+                {/* MCQ Options A-D OR Open-Ended Verbal Answer */}
+                {isMcq ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {OPTION_KEYS.map((key) => {
+                      const isCorrect = showAnswers && q.correctAnswer === key;
+                      const mlOption = getDistinctMalayalamOption(q, key);
+                      return (
+                        <div
+                          key={key}
+                          className={`rounded-xl border px-3 py-2 flex items-start gap-2.5 ${
                             isCorrect
-                              ? 'bg-emerald-400 text-broadcast-obsidian print:bg-emerald-700 print:text-white'
-                              : 'bg-broadcast-panel text-slate-300 print:bg-slate-200 print:text-slate-900'
+                              ? 'bg-emerald-500/20 border-emerald-400/75 text-emerald-50 print:bg-emerald-50 print:border-emerald-700 print:text-black'
+                              : 'bg-broadcast-obsidian/70 border-broadcast-border/80 text-slate-200 print:bg-white print:border-slate-300 print:text-slate-900'
                           }`}
                         >
-                          {key}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <div className="font-malayalam text-xs sm:text-sm font-semibold leading-snug break-words">
-                            {q.options[key] || '—'}
-                          </div>
-                          {isCorrect && (
-                            <div className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 mt-0.5 print:text-emerald-800">
-                              <CheckCircle2 className="w-3 h-3" />
-                              Correct Answer
+                          <span
+                            className={`shrink-0 w-6 h-6 rounded-md font-mono text-xs font-black flex items-center justify-center ${
+                              isCorrect
+                                ? 'bg-emerald-400 text-broadcast-obsidian print:bg-emerald-700 print:text-white'
+                                : 'bg-broadcast-panel text-slate-300 print:bg-slate-200 print:text-slate-900'
+                            }`}
+                          >
+                            {key}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="font-malayalam text-xs sm:text-sm font-semibold leading-snug break-words">
+                              {q.options[key] || '—'}
                             </div>
-                          )}
+                            {mlOption && (
+                              <div className="font-malayalam text-[11px] text-slate-300/90 leading-snug mt-0.5 break-words print:text-slate-700">
+                                {mlOption}
+                              </div>
+                            )}
+                            {isCorrect && (
+                              <div className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 mt-0.5 print:text-emerald-800">
+                                <CheckCircle2 className="w-3 h-3" />
+                                Correct Answer
+                              </div>
+                            )}
+                          </div>
                         </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div
+                    className={`rounded-xl border p-3 space-y-1.5 ${
+                      showAnswers
+                        ? 'bg-emerald-500/15 border-emerald-400/65 print:bg-emerald-50 print:border-emerald-700'
+                        : 'bg-broadcast-obsidian/70 border-broadcast-border print:bg-slate-50 print:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-broadcast-electric-light print:text-slate-800">
+                        <MessageSquare className="w-3.5 h-3.5" />
+                        Open-Ended / Verbal Answer
+                      </span>
+                      {showAnswers && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 print:text-emerald-800">
+                          <CheckCircle2 className="w-3 h-3" />
+                          Expected Answer
+                        </span>
+                      )}
+                    </div>
+                    {showAnswers ? (
+                      <div className="font-malayalam text-sm sm:text-base font-extrabold text-emerald-100 print:text-black">
+                        {q.answerText?.trim() || 'Host verifies verbal answer'}
                       </div>
-                    );
-                  })}
-                </div>
+                    ) : (
+                      <div className="text-xs italic text-slate-400 print:text-slate-600">
+                        Verbal answer hidden (Spoiler-Free AV Operator Mode)
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Audio / AV Requirement & Host Notes */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">

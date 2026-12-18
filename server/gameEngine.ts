@@ -174,8 +174,13 @@ export class GameEngine {
       bank: q.bank,
       order: q.order,
       category: q.category,
+      teamLabel: q.teamLabel,
       questionText: q.questionText,
+      questionMalayalam: q.questionMalayalam,
       options: { ...q.options },
+      optionsMalayalam: q.optionsMalayalam
+        ? { ...q.optionsMalayalam }
+        : undefined,
       media: q.media ? { ...q.media } : undefined,
       pointsCorrect: q.pointsCorrect,
       pointsWrong: q.pointsWrong,
@@ -183,6 +188,9 @@ export class GameEngine {
     };
     if (this.answerRevealed) {
       pub.correctAnswer = q.correctAnswer;
+      if (q.answerText !== undefined) {
+        pub.answerText = q.answerText;
+      }
     }
     return pub;
   }
@@ -244,12 +252,18 @@ export class GameEngine {
         ? {
             ...activeQ,
             options: { ...activeQ.options },
+            optionsMalayalam: activeQ.optionsMalayalam
+              ? { ...activeQ.optionsMalayalam }
+              : undefined,
             media: activeQ.media ? { ...activeQ.media } : undefined,
           }
         : null,
       questions: this.questions.map((q) => ({
         ...q,
         options: { ...q.options },
+        optionsMalayalam: q.optionsMalayalam
+          ? { ...q.optionsMalayalam }
+          : undefined,
         media: q.media ? { ...q.media } : undefined,
       })),
       undoCount: this.undoStack.length,
@@ -273,6 +287,9 @@ export class GameEngine {
       questions: this.questions.map((q) => ({
         ...q,
         options: { ...q.options },
+        optionsMalayalam: q.optionsMalayalam
+          ? { ...q.optionsMalayalam }
+          : undefined,
         media: q.media ? { ...q.media } : undefined,
       })),
       activeQuestionId: this.activeQuestionId,
@@ -376,14 +393,27 @@ export class GameEngine {
           bank: q.bank ?? 'lifeline',
           order: Number(q.order ?? idx + 1),
           category: String(q.category ?? 'General'),
+          teamLabel: q.teamLabel ? String(q.teamLabel) : undefined,
           questionText: String(q.questionText ?? ''),
+          questionMalayalam: q.questionMalayalam
+            ? String(q.questionMalayalam)
+            : undefined,
           options: {
             A: String(q.options?.A ?? ''),
             B: String(q.options?.B ?? ''),
             C: String(q.options?.C ?? ''),
             D: String(q.options?.D ?? ''),
           },
+          optionsMalayalam: q.optionsMalayalam
+            ? {
+                A: String(q.optionsMalayalam.A ?? ''),
+                B: String(q.optionsMalayalam.B ?? ''),
+                C: String(q.optionsMalayalam.C ?? ''),
+                D: String(q.optionsMalayalam.D ?? ''),
+              }
+            : undefined,
           correctAnswer: q.correctAnswer ?? 'A',
+          answerText: q.answerText ? String(q.answerText) : undefined,
           cueNotes: String(q.cueNotes ?? ''),
           hostNotes: String(q.hostNotes ?? ''),
           pointsCorrect: Number(
@@ -1500,14 +1530,25 @@ export class GameEngine {
       id: `q-${payload.bank}-${crypto.randomBytes(4).toString('hex')}`,
       order: payload.order || maxOrder + 1,
       category: payload.category?.trim() || 'General',
+      teamLabel: payload.teamLabel?.trim() || undefined,
       questionText: payload.questionText.trim(),
+      questionMalayalam: payload.questionMalayalam?.trim() || undefined,
       options: {
         A: String(payload.options?.A ?? '').trim(),
         B: String(payload.options?.B ?? '').trim(),
         C: String(payload.options?.C ?? '').trim(),
         D: String(payload.options?.D ?? '').trim(),
       },
+      optionsMalayalam: payload.optionsMalayalam
+        ? {
+            A: String(payload.optionsMalayalam.A ?? '').trim(),
+            B: String(payload.optionsMalayalam.B ?? '').trim(),
+            C: String(payload.optionsMalayalam.C ?? '').trim(),
+            D: String(payload.optionsMalayalam.D ?? '').trim(),
+          }
+        : undefined,
       correctAnswer: payload.correctAnswer || 'A',
+      answerText: payload.answerText?.trim() || undefined,
       cueNotes: String(payload.cueNotes ?? ''),
       hostNotes: String(payload.hostNotes ?? ''),
       pointsCorrect: Number(
@@ -1539,6 +1580,16 @@ export class GameEngine {
         C: String(payload.options?.C ?? this.questions[idx].options.C),
         D: String(payload.options?.D ?? this.questions[idx].options.D),
       },
+      optionsMalayalam: payload.optionsMalayalam
+        ? {
+            A: String(payload.optionsMalayalam.A ?? ''),
+            B: String(payload.optionsMalayalam.B ?? ''),
+            C: String(payload.optionsMalayalam.C ?? ''),
+            D: String(payload.optionsMalayalam.D ?? ''),
+          }
+        : payload.optionsMalayalam === undefined
+          ? this.questions[idx].optionsMalayalam
+          : undefined,
     };
     this.questions[idx] = updated;
     this.emitChange('question_update', true);

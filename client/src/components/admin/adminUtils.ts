@@ -1,4 +1,4 @@
-import type { QuestionBank, RoundMode } from '@shared/types';
+import type { OptionKey, Question, QuestionBank, RoundMode } from '@shared/types';
 
 export function formatTimerDigital(remainingMs: number): string {
   const clamped = Math.max(0, remainingMs);
@@ -25,6 +25,25 @@ export function formatClockTime(timestamp: number): string {
   } catch {
     return '';
   }
+}
+
+export function hasQuestionOptions(q: Pick<Question, 'options'>): boolean {
+  return Boolean(
+    q.options.A.trim() ||
+      q.options.B.trim() ||
+      q.options.C.trim() ||
+      q.options.D.trim()
+  );
+}
+
+export function getDistinctMalayalamOption(
+  q: Pick<Question, 'options' | 'optionsMalayalam'>,
+  key: OptionKey
+): string | null {
+  const ml = q.optionsMalayalam?.[key]?.trim();
+  if (!ml) return null;
+  if (ml.toLowerCase() === q.options[key].trim().toLowerCase()) return null;
+  return ml;
 }
 
 export const ROUND_MODE_META: Record<
@@ -57,19 +76,24 @@ export const BANK_META: Record<
   QuestionBank,
   { label: string; shortLabel: string; badgeClass: string; hidden?: boolean }
 > = {
+  round1: {
+    label: 'Round 1 (Bomb)',
+    shortLabel: 'Round 1',
+    badgeClass: 'bg-cyan-500/15 text-cyan-200 border-cyan-400/45',
+  },
   lifeline: {
-    label: 'Lifeline',
+    label: 'Round 2 (Lifeline)',
     shortLabel: 'Lifeline',
     badgeClass: 'bg-broadcast-gold/15 text-broadcast-gold-light border-broadcast-gold/40',
   },
   buzzer: {
-    label: 'Buzzer',
+    label: 'Buzzer Round',
     shortLabel: 'Buzzer',
     badgeClass: 'bg-broadcast-electric/15 text-broadcast-electric-light border-broadcast-electric/40',
   },
   tiebreaker: {
-    label: 'Tie-Breaker (Hidden)',
-    shortLabel: 'Tie-Breaker',
+    label: 'Tie-Breaker & Reserve',
+    shortLabel: 'Tie / Reserve',
     badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
     hidden: true,
   },

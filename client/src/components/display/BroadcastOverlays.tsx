@@ -51,6 +51,18 @@ export function BroadcastOverlays({
       percentages.D,
       1
     );
+    const activeQ = state.activeQuestion;
+    const hasOptions = Boolean(
+      activeQ &&
+        (activeQ.options.A.trim() ||
+          activeQ.options.B.trim() ||
+          activeQ.options.C.trim() ||
+          activeQ.options.D.trim())
+    );
+    const malayalamPrompt = activeQ?.questionMalayalam?.trim() ?? '';
+    const hasMalayalamPrompt =
+      Boolean(malayalamPrompt) &&
+      malayalamPrompt !== (activeQ?.questionText.trim() ?? '');
 
     return (
       <div className="fixed inset-0 z-40 flex flex-col justify-between overflow-hidden bg-broadcast-obsidian/95 px-10 pt-14 pb-7 backdrop-blur-xl display-overlay-in select-none">
@@ -111,28 +123,48 @@ export function BroadcastOverlays({
         </div>
 
         {/* Active Question Prompt */}
-        {state.activeQuestion && (
-          <div className="relative z-10 my-3 rounded-2xl border border-white/15 bg-broadcast-navy/90 px-7 py-4 shadow-lg">
-            <p className="font-sans text-2xl xl:text-3xl font-bold leading-snug text-white">
-              {state.activeQuestion.questionText}
-            </p>
+        {activeQ && (
+          <div className="relative z-10 my-2.5 rounded-2xl border border-white/15 bg-broadcast-navy/90 px-7 py-3.5 shadow-lg">
+            <div className="flex items-start gap-3">
+              {activeQ.teamLabel && (
+                <span className="mt-1 shrink-0 rounded-md border border-broadcast-gold/40 bg-broadcast-gold/15 px-2.5 py-0.5 font-mono text-xs font-extrabold uppercase tracking-widest text-broadcast-gold-light">
+                  {activeQ.teamLabel}
+                </span>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="font-sans text-xl xl:text-2xl font-bold leading-snug text-white">
+                  {activeQ.questionText}
+                </p>
+                {hasMalayalamPrompt && (
+                  <p className="mt-1.5 font-malayalam text-lg xl:text-xl font-semibold leading-relaxed text-broadcast-gold-light/90">
+                    {malayalamPrompt}
+                  </p>
+                )}
+              </div>
+            </div>
           </div>
         )}
 
         {/* Centerpiece: Either Animated Vertical Percentage Bars OR Auditorium Show-of-Hands Options */}
         <div className="relative z-10 flex flex-1 min-h-0 flex-col justify-center">
           {showChart ? (
-            <div className="flex h-full max-h-[400px] flex-col justify-end rounded-3xl border border-broadcast-gold/30 bg-broadcast-navy/85 px-10 py-6 shadow-broadcast-card">
+            <div className="flex h-full max-h-[380px] flex-col justify-end rounded-3xl border border-broadcast-gold/30 bg-broadcast-navy/85 px-10 py-5 shadow-broadcast-card">
               <div className="mb-3 flex items-center justify-center gap-2 text-xs font-extrabold uppercase tracking-[0.26em] text-broadcast-gold-light">
                 <BarChart3 className="h-4 w-4 text-broadcast-gold" />
                 <span>Audience Poll Results</span>
               </div>
 
-              <div className="grid flex-1 grid-cols-4 items-end gap-8 pt-4">
+              <div className="grid flex-1 grid-cols-4 items-end gap-8 pt-3">
                 {OPTION_KEYS.map((key) => {
                   const pct = Math.max(0, Math.min(100, percentages[key] ?? 0));
                   const isLeading = pct > 0 && pct === maxPct;
-                  const optionText = state.activeQuestion?.options[key] ?? '';
+                  const optionText = activeQ?.options[key]?.trim() ?? '';
+                  const optionMl = activeQ?.optionsMalayalam?.[key]?.trim() ?? '';
+                  const distinctMl =
+                    optionMl &&
+                    optionMl.toLowerCase() !== optionText.toLowerCase()
+                      ? optionMl
+                      : null;
 
                   return (
                     <div
@@ -173,8 +205,51 @@ export function BroadcastOverlays({
                           {key}
                         </div>
                         {optionText && (
-                          <div className="mt-1.5 line-clamp-2 text-sm font-semibold text-slate-200 leading-tight">
+                          <div className="mt-1.5 line-clamp-1 text-sm font-semibold text-slate-200 leading-tight">
                             {optionText}
+                          </div>
+                        )}
+                        {distinctMl && (
+                          <div className="line-clamp-1 font-malayalam text-xs font-medium text-broadcast-gold-light/80 leading-tight">
+                            {distinctMl}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : hasOptions ? (
+            <div className="space-y-3.5">
+              <div className="text-center text-sm font-bold uppercase tracking-[0.28em] text-broadcast-electric-light">
+                Raise Your Hands for Option A, B, C, or D
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                {OPTION_KEYS.map((key) => {
+                  const optionText = activeQ?.options[key]?.trim() ?? `Option ${key}`;
+                  const optionMl = activeQ?.optionsMalayalam?.[key]?.trim() ?? '';
+                  const distinctMl =
+                    optionMl &&
+                    optionMl.toLowerCase() !== optionText.toLowerCase()
+                      ? optionMl
+                      : null;
+
+                  return (
+                    <div
+                      key={key}
+                      className="flex items-center gap-4 rounded-2xl border border-broadcast-gold/30 bg-broadcast-panel/90 px-6 py-4 shadow-broadcast-card"
+                    >
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-broadcast-gold-light via-broadcast-gold to-broadcast-gold-dark font-display text-3xl font-extrabold text-broadcast-obsidian shadow-gold-glow">
+                        {key}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-sans text-xl xl:text-2xl font-bold text-white leading-snug">
+                          {optionText}
+                        </div>
+                        {distinctMl && (
+                          <div className="mt-0.5 font-malayalam text-base xl:text-lg font-medium text-broadcast-gold-light/85 leading-snug">
+                            {distinctMl}
                           </div>
                         )}
                       </div>
@@ -184,25 +259,13 @@ export function BroadcastOverlays({
               </div>
             </div>
           ) : (
-            <div className="space-y-4">
-              <div className="text-center text-sm font-bold uppercase tracking-[0.28em] text-broadcast-electric-light">
-                Raise Your Hands for Option A, B, C, or D
+            <div className="mx-auto max-w-3xl rounded-3xl border border-broadcast-gold/35 bg-broadcast-navy/85 px-10 py-8 text-center shadow-broadcast-card">
+              <div className="text-sm font-extrabold uppercase tracking-[0.28em] text-broadcast-gold-light">
+                Open Question • Audience Consultation
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                {OPTION_KEYS.map((key) => (
-                  <div
-                    key={key}
-                    className="flex items-center gap-4 rounded-2xl border border-broadcast-gold/30 bg-broadcast-panel/90 px-6 py-5 shadow-broadcast-card"
-                  >
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-broadcast-gold-light via-broadcast-gold to-broadcast-gold-dark font-display text-3xl font-extrabold text-broadcast-obsidian shadow-gold-glow">
-                      {key}
-                    </div>
-                    <div className="font-sans text-2xl xl:text-3xl font-bold text-white leading-snug">
-                      {state.activeQuestion?.options[key] ?? `Option ${key}`}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <p className="mt-3 font-sans text-2xl xl:text-3xl font-bold text-white">
+                Share your answer suggestion with {teamName}!
+              </p>
             </div>
           )}
         </div>
@@ -273,12 +336,24 @@ export function BroadcastOverlays({
         <div className="relative z-10 w-full max-w-5xl">
           {state.activeQuestion ? (
             <div className="rounded-2xl border border-white/15 bg-broadcast-navy/90 px-7 py-4 text-center shadow-lg">
-              <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.26em] text-broadcast-gold-light/80">
-                Active Question
+              <div className="mb-1 flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-[0.26em] text-broadcast-gold-light/80">
+                {state.activeQuestion.teamLabel && (
+                  <span className="rounded bg-broadcast-gold/20 px-2 py-0.5 font-mono text-[10px] text-broadcast-gold-light">
+                    {state.activeQuestion.teamLabel}
+                  </span>
+                )}
+                <span>Active Question</span>
               </div>
               <p className="font-sans text-xl xl:text-2xl font-bold leading-snug text-slate-100">
                 {state.activeQuestion.questionText}
               </p>
+              {state.activeQuestion.questionMalayalam &&
+                state.activeQuestion.questionMalayalam.trim() !==
+                  state.activeQuestion.questionText.trim() && (
+                  <p className="mt-1.5 font-malayalam text-base xl:text-lg font-semibold leading-relaxed text-broadcast-gold-light/90">
+                    {state.activeQuestion.questionMalayalam}
+                  </p>
+                )}
             </div>
           ) : (
             <div className="text-center text-sm font-semibold uppercase tracking-[0.24em] text-slate-400">

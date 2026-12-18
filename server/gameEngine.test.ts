@@ -417,14 +417,47 @@ describe('GameEngine', () => {
 
     // Admin state has full spoilers and tiebreaker bank
     const admin = engine.getAdminState();
-    expect(admin.activeQuestionFull?.correctAnswer).toBe('C');
+    expect(admin.activeQuestionFull?.correctAnswer).toBe('B');
     expect(admin.questions.some((q) => q.bank === 'tiebreaker')).toBe(true);
 
     // After revealAnswer(), PublicQuestion includes correctAnswer
     engine.revealAnswer();
     const pubAfterReveal = engine.getPublicState();
     expect(pubAfterReveal.answerRevealed).toBe(true);
-    expect(pubAfterReveal.activeQuestion?.correctAnswer).toBe('C');
+    expect(pubAfterReveal.activeQuestion?.correctAnswer).toBe('B');
+  });
+
+  it('loads real bilingual Round 1, Lifeline, open-ended Buzzer, and Tie-Breaker banks and hides answerText before reveal', () => {
+    const { engine } = createTestHarness();
+    const questions = engine.getAdminState().questions;
+
+    const round1 = questions.filter((q) => q.bank === 'round1');
+    const lifeline = questions.filter((q) => q.bank === 'lifeline');
+    const buzzer = questions.filter((q) => q.bank === 'buzzer');
+    const tiebreaker = questions.filter((q) => q.bank === 'tiebreaker');
+
+    expect(round1).toHaveLength(7);
+    expect(lifeline).toHaveLength(12);
+    expect(buzzer).toHaveLength(6);
+    expect(tiebreaker).toHaveLength(48);
+    expect(round1[0].questionMalayalam).toBeTruthy();
+    expect(round1[0].optionsMalayalam?.C).toBe('മിഥുൻ പോൾ');
+    expect(round1[0].teamLabel).toBe('Mock');
+
+    // Push open-ended Buzzer question -> answerText must be hidden before reveal
+    engine.pushQuestion('q-buzz-1', true);
+    const pubBefore = engine.getPublicState();
+    expect(pubBefore.activeQuestion?.id).toBe('q-buzz-1');
+    expect(pubBefore.activeQuestion?.answerText).toBeUndefined();
+    expect(JSON.stringify(pubBefore.activeQuestion)).not.toContain('Abode');
+
+    // Admin always sees answerText
+    expect(engine.getAdminState().activeQuestionFull?.answerText).toBe('Abode');
+
+    // After revealAnswer(), PublicQuestion exposes answerText
+    engine.revealAnswer();
+    const pubAfter = engine.getPublicState();
+    expect(pubAfter.activeQuestion?.answerText).toBe('Abode');
   });
 
   it('exports and imports full show state cleanly', () => {
@@ -450,6 +483,6 @@ describe('GameEngine', () => {
       restored.teams.find((t) => t.id === 1)?.lifelines.meet_a_friend
     ).toBe('used');
     expect(restored.activeQuestionFull?.id).toBe('q-buzz-2');
-    expect(restored.questions).toHaveLength(20);
+    expect(restored.questions).toHaveLength(73);
   });
 });
