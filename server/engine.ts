@@ -414,8 +414,8 @@ export class GameEngine {
       case 'hostMessage': {
         const text = cmd.text.trim().slice(0, 300);
         if (!text) return { ok: false, error: 'Empty message' };
-        s.hostMessages.unshift({ id: `m${this.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, text, at: this.now(), seen: false });
-        s.hostMessages = s.hostMessages.slice(0, 30);
+        s.hostMessages.unshift({ id: `m${this.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, text, at: this.now(), seen: false, from: cmd.from === 'host' ? 'host' : 'admin' });
+        s.hostMessages = s.hostMessages.slice(0, 100);
         return { ok: true };
       }
       case 'addClip': {

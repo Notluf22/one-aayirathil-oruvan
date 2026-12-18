@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { AdminCommand, ShowState } from '../../../shared/types';
 import { OPTION_KEYS, PHASE_LABELS } from '../../../shared/types';
 import { cmd, useFullState } from '../lib/socket';
+import ChatBox from '../components/Chat';
 import { LifelineBadge, Logo, TimerRing } from '../components/Common';
 import { BuzzerPanel, ClipsPanel, LifelinePanel, LockRow, LoginGate, ScoresButton, TimerPanel, useStaffLogin } from './AdminPage';
 
@@ -96,6 +97,7 @@ function Host({ s }: { s: ShowState }) {
         </div>
 
         <div className="space-y-4">
+          <ChatBox s={s} run={run} me="host" />
           <HostControls s={s} run={run} />
           {s.timer && (
             <div className="glass flex justify-center rounded-2xl p-4">
@@ -189,7 +191,7 @@ function HostControls({ s, run }: { s: ShowState; run: (c: AdminCommand) => Prom
 }
 
 function HostMessages({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
-  const unseen = s.hostMessages.filter((m) => !m.seen);
+  const unseen = s.hostMessages.filter((m) => !m.seen && m.from === 'admin');
   const m = unseen[unseen.length - 1]; // oldest unseen first
   if (!m) return null;
   return (
