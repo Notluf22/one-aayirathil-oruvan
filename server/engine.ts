@@ -371,8 +371,10 @@ export class GameEngine {
         const r = this.apply({ type: 'pushQuestion', questionId: next.id });
         // lifeline round: hot seat rotates through teams in order
         if (r.ok && s.phase === 'lifeline' && s.teams.length) {
-          const pos = idx + 1;
-          s.hotSeatTeamId = s.teams[pos % s.teams.length].id;
+          // "Team 3 • Q2" labels pick the hot seat; otherwise rotate in order
+          const m = next.label.match(/team\s*(\d+)/i);
+          const byLabel = m ? this.team(Number(m[1])) : undefined;
+          s.hotSeatTeamId = byLabel ? byLabel.id : s.teams[(idx + 1) % s.teams.length].id;
         }
         return r;
       }

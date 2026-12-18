@@ -12,7 +12,8 @@ import { GameEngine, createInitialState } from './engine.js';
 import { loadState, saveStateSoon, saveStateNow } from './storage.js';
 import type { AdminCommand, LifelineId, Role, ShowState } from '../shared/types.js';
 import { HOST_COMMANDS } from '../shared/types.js';
-import { parseCsv, rowToQuestion, sheetCsvUrl } from '../shared/sheet.js';
+import { SHOW_SHEET_TABS, normText, parseCsv, parseShowTab, rowToQuestion, sheetCsvUrl } from '../shared/sheet.js';
+import type { Question } from '../shared/types.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -161,6 +162,61 @@ app.post('/api/state/import', (req, res) => {
   saveStateNow(DATA_DIR, engine.state);
   broadcast();
   res.json({ ok: true });
+});
+
+/**
+ * Sync from the organisers' own show sheet (tabs Round 1, Tiebraker1/2, Round 2, Buzzer, Questions).
+ * Banks found in the sheet are replaced; answers, media and notes already in the app are kept
+ * for any question whose text matches, because the sheet itself does not mark answers.
+ */
+app.post('/api/sheet-sync-show', async (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: 'unauthorised' });
+  const url = String((req.body as { url?: string })?.url ?? '');
+  if (!sheetCsvUrl(url, 'x')) return res.status(400).json({ error: 'That is not a Google Sheets link' });
+  const found: Question[] = [];
+  const report: Record<string, number> = {};
+  const failed: string[] = [];
+  try {
+    for (const { tab, bank, openEnded } of SHOW_SHEET_TABS) {
+      const r = await fetch(sheetCsvUrl(url, tab)!);
+      const text = await r.text();
+      if (!r.ok || text.trimStart().startsWith('<')) {
+        failed.push(tab);
+        continue;
+      }
+      const qs = parseShowTab(text, bank, openEnded);
+      report[tab] = qs.length;
+      // continue numbering when two tabs feed the same bank (Tiebraker1 + Tiebraker2)
+      const offset = found.filter((q) => q.bank === bank).length;
+      qs.forEach((q, i) => found.push({ ...(q as Question), id: `sheet-${bank}-${offset + i + 1}`, order: offset + i + 1, label: bank === 'tiebreak' ? `TB${offset + i + 1}` : q.label! }));
+    }
+  } catch (e) {
+    return res.status(502).json({ error: 'No internet connection to Google from the server: ' + (e as Error).message });
+  }
+  if (!found.length) return res.status(400).json({ error: 'No questions found. Is the sheet shared as "Anyone with the link can view"?' });
+
+  const old = new Map(engine.state.questions.map((q) => [normText(q.text), q]));
+  let noAnswer = 0;
+  for (const q of found) {
+    const prev = old.get(normText(q.text));
+    if (prev) {
+      if (!q.answer && prev.answer && prev.options && q.options && normText(prev.options[prev.answer]) === normText(q.options[prev.answer])) q.answer = prev.answer;
+      if (!q.answerText && prev.answerText) q.answerText = prev.answerText;
+      q.media ??= prev.media;
+      q.hostNotes ??= prev.hostNotes;
+      q.cueNotes ??= prev.cueNotes;
+      q.textMl ??= prev.textMl;
+      q.optionsMl ??= prev.optionsMl;
+      if (!q.timerSec) q.timerSec = prev.timerSec;
+    }
+    if (q.options ? !q.answer : !q.answerText) noAnswer++;
+  }
+  const syncedBanks = new Set(found.map((q) => q.bank));
+  const kept = engine.state.questions.filter((q) => !syncedBanks.has(q.bank));
+  const result = engine.command({ type: 'replaceQuestions', questions: [...kept, ...found], mode: 'replace' });
+  if (!result.ok) return res.status(400).json({ error: result.error });
+  engine.command({ type: 'updateSettings', settings: { sheetUrl: url } });
+  res.json({ ok: true, count: found.length, tabs: report, failed, noAnswer });
 });
 
 app.post('/api/sheet-sync', async (req, res) => {

@@ -64,6 +64,19 @@ Click the round name in the top bar, then:
 ## Questions
 
 ### Google Sheet sync (recommended)
+**From your show sheet as it is:** share it as *Anyone with the link → Viewer*, then go to Admin → Questions → **Sync from show sheet**. The app reads these tabs:
+
+| Tab | Goes to |
+| --- | --- |
+| Round 1 | Bomb in the Question (first question = Mock) |
+| Tiebraker1, Tiebraker2 | Tie-Breaker |
+| Round 2 | Lifeline Round (the Team 1–6 columns set the hot seat) |
+| Buzzer | Buzzer Round (question, then the answer on the next line) |
+| Questions | Reserve |
+
+Options are read from `A) …` / `A. …` lines in the question cell, and Malayalam cells are skipped. **The sheet doesn't mark correct answers**, so the app keeps any answer it already has for a matching question. For new questions, add a last line `Answer: B` in the cell, or set it in the app. Questions without an answer are flagged **NO ANSWER** in red. The paper question is managed in the app.
+
+**Or use the app's own column format:**
 1. In the Google Sheet, add a tab named **`App`**. In row 1, put the column names listed below (or paste in `questions-for-google-sheet.csv`, which already has every current question in the right format).
 2. Share the sheet: *Anyone with the link → Viewer*.
 3. Admin → Questions → **Sync from Google Sheet**. The server laptop needs internet only for the sync, because questions are saved locally afterwards.

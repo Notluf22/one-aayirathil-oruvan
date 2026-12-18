@@ -65,6 +65,7 @@ export default function QuestionBank({ s, run, secret }: { s: ShowState; run: (c
             {BANKS.map((b) => (
               <button key={b} onClick={() => setBank(b)} className={`rounded-md px-2.5 py-1 text-xs font-semibold ${b === bank ? 'bg-gold text-ink-900' : 'bg-ink-700'}`}>
                 {BANK_LABELS[b]} ({s.questions.filter((q) => q.bank === b).length})
+                {b !== 'reserve' && s.questions.some((q) => q.bank === b && (q.options ? !q.answer : !q.answerText)) && ' ⚠'}
               </button>
             ))}
           </div>
@@ -76,6 +77,7 @@ export default function QuestionBank({ s, run, secret }: { s: ShowState; run: (c
                 </span>
                 {q.text.slice(0, 110)}
                 {q.media && <span className="ml-1">📎</span>}
+                {(q.options ? !q.answer : !q.answerText) && q.bank !== 'reserve' && <span className="ml-2 rounded bg-danger/30 px-1.5 text-[10px] font-bold text-red-300">NO ANSWER</span>}
               </button>
             ))}
           </div>
@@ -212,6 +214,24 @@ function SheetSync({ s, secret }: { s: ShowState; secret: string }) {
   const [tab, setTab] = useState(s.settings.sheetTab);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; err?: boolean } | null>(null);
+  const syncShow = async () => {
+    if (!confirm('Load questions from the show sheet tabs (Round 1, Tiebraker1, Tiebraker2, Round 2, Buzzer, Questions)? Answers already set in the app are kept for matching questions.')) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await fetch('/api/sheet-sync-show', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-password': secret }, body: JSON.stringify({ url }) });
+      const j = await r.json();
+      if (!r.ok) setMsg({ text: j.error, err: true });
+      else
+        setMsg({
+          text: `Loaded ${j.count} questions (${Object.entries(j.tabs).map(([t, n]) => `${t}: ${n}`).join(', ')})${j.failed.length ? `. Could not read: ${j.failed.join(', ')}` : ''}${j.noAnswer ? `. ⚠ ${j.noAnswer} questions have no answer yet: set them below or add "Answer: B" as the last line of the cell in the sheet.` : ''}`,
+          err: j.noAnswer > 0,
+        });
+    } catch {
+      setMsg({ text: 'Server not reachable', err: true });
+    }
+    setBusy(false);
+  };
   const sync = async () => {
     if (!confirm(`Replace all questions with tab "${tab}" of the Google Sheet?`)) return;
     setBusy(true);
@@ -229,15 +249,21 @@ function SheetSync({ s, secret }: { s: ShowState; secret: string }) {
     <div className="panel">
       <div className="panel-title">Google Sheet sync</div>
       <p className="mb-2 text-xs text-slate-400">
-        Share the sheet as <b>Anyone with the link → Viewer</b>. Add a tab (default name <b>App</b>) whose row 1 has the column names below. The server laptop needs internet only while syncing, and the questions are saved locally afterwards.
+        Share the sheet as <b>Anyone with the link → Viewer</b>. The server laptop needs internet only while syncing, and the questions are saved locally afterwards. To mark an answer in the sheet, end the question cell with a line like <b>Answer: B</b>. Buzzer tab: the question, then the answer on the next line.
       </p>
       <input className="input mb-2" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://docs.google.com/spreadsheets/d/…" />
-      <div className="flex gap-2">
-        <input className="input w-40" value={tab} onChange={(e) => setTab(e.target.value)} placeholder="Tab name" />
-        <button className="btn-gold flex-1" disabled={busy || !url} onClick={sync}>
-          {busy ? 'Syncing…' : '⟳ Sync from Google Sheet'}
-        </button>
-      </div>
+      <button className="btn-gold mb-2 w-full py-2.5" disabled={busy || !url} onClick={syncShow}>
+        {busy ? 'Syncing…' : '⟳ Sync from show sheet (Round 1, Tiebraker1/2, Round 2, Buzzer, Questions)'}
+      </button>
+      <details className="text-xs text-slate-400">
+        <summary className="cursor-pointer">Or sync a tab in the app's column format</summary>
+        <div className="mt-2 flex gap-2">
+          <input className="input w-40" value={tab} onChange={(e) => setTab(e.target.value)} placeholder="Tab name" />
+          <button className="btn-ghost flex-1" disabled={busy || !url} onClick={sync}>
+            Sync tab "{tab}"
+          </button>
+        </div>
+      </details>
       {msg && <div className={`mt-2 text-sm ${msg.err ? 'text-danger' : 'text-win'}`}>{msg.text}</div>}
     </div>
   );

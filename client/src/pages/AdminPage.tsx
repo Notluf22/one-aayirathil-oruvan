@@ -277,6 +277,7 @@ export function CurrentQuestion({ s, q, run }: { s: ShowState; q: Question; run:
         </div>
       )}
       {q.answerText && <div className="mt-2 rounded-md bg-win/15 px-2 py-1 text-sm text-emerald-300">Answer: {q.answerText}</div>}
+      {(q.options ? !q.answer : !q.answerText) && <div className="mt-2 rounded-md bg-danger/20 px-2 py-1 text-sm font-semibold text-red-300">⚠ No answer set — edit it in the Questions tab before revealing</div>}
       {q.hostNotes && <div className="mt-2 rounded-md bg-stage/10 px-2 py-1 text-xs text-stage-light">🎤 {q.hostNotes}</div>}
       {q.cueNotes && <div className="mt-1 rounded-md bg-gold/10 px-2 py-1 text-xs text-gold">🎬 {q.cueNotes}</div>}
       <div className="mt-3 flex flex-wrap gap-2">
