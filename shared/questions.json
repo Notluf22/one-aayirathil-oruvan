@@ -188,7 +188,7 @@
   "answer": "B",
   "hostNotes": "Team 1 — Question 1 (Vatican Dicastery)",
   "cueNotes": "AUDIO CUE: On-stage Lifeline Round background music bed (per On stage sheet).",
-  "timerSec": 45
+  "timerSec": 0
  },
  {
   "id": "q-life-2",
@@ -212,7 +212,7 @@
   "answer": "B",
   "hostNotes": "Team 2 — Question 1 (Rexband WYD performance clip)",
   "cueNotes": "VIDEO + AUDIO CUE: Play Rexband World Youth Day performance clip (Rio de Janeiro, 2013) on screen with full auditorium audio.",
-  "timerSec": 45
+  "timerSec": 0
  },
  {
   "id": "q-life-3",
@@ -235,7 +235,7 @@
   },
   "answer": "A",
   "hostNotes": "Team 3 — Question 1 (December 2026 Monthly Scripture Theme)",
-  "timerSec": 45
+  "timerSec": 0
  },
  {
   "id": "q-life-4",
@@ -258,7 +258,7 @@
   },
   "answer": "D",
   "hostNotes": "Team 4 — Question 1 (Meaning of Kairos)",
-  "timerSec": 45
+  "timerSec": 0
  },
  {
   "id": "q-life-5",
@@ -281,7 +281,7 @@
   },
   "answer": "B",
   "hostNotes": "Team 5 — Question 1 (JY Women's Network monthly gathering)",
-  "timerSec": 45
+  "timerSec": 0
  },
  {
   "id": "q-life-6",
@@ -304,7 +304,7 @@
   },
   "answer": "C",
   "hostNotes": "Team 6 — Question 1 (Five phases of JY Formation)",
-  "timerSec": 45
+  "timerSec": 0
  },
  {
   "id": "q-life-7",
@@ -327,7 +327,7 @@
   },
   "answer": "B",
   "hostNotes": "Team 1 — Question 2 (CBCI National Recognition)",
-  "timerSec": 45
+  "timerSec": 0
  },
  {
   "id": "q-life-8",
@@ -350,7 +350,7 @@
   },
   "answer": "D",
   "hostNotes": "Team 2 — Question 2 (Kairos founded in 1997)",
-  "timerSec": 45
+  "timerSec": 0
  },
  {
   "id": "q-life-9",
@@ -373,7 +373,7 @@
   },
   "answer": "C",
   "hostNotes": "Team 3 — Question 2 (Definition of Regular Member)",
-  "timerSec": 45
+  "timerSec": 0
  },
  {
   "id": "q-life-10",
@@ -396,7 +396,7 @@
   },
   "answer": "A",
   "hostNotes": "Team 4 — Question 2 (JY Kerala Office — Emmaus, Kalamassery)",
-  "timerSec": 45
+  "timerSec": 0
  },
  {
   "id": "q-life-11",
@@ -412,7 +412,7 @@
   },
   "answer": "B",
   "hostNotes": "Added from On-stage sheet note ('Cell Question') since Team 5 Q2 cell was blank in Round 2 sheet — edit freely in Question Bank.",
-  "timerSec": 45
+  "timerSec": 0
  },
  {
   "id": "q-life-12",
@@ -435,7 +435,7 @@
   },
   "answer": "B",
   "hostNotes": "Team 6 — Question 2 (Jaago 2027 dates)",
-  "timerSec": 45
+  "timerSec": 0
  },
  {
   "id": "q-buzz-1",
@@ -445,7 +445,7 @@
   "text": "Serving as a home of hospitality and mission, what is the official name of the Jesus Youth House?",
   "answerText": "Abode",
   "hostNotes": "Open-ended Buzzer Question 1 — Official answer: Abode",
-  "timerSec": 30
+  "timerSec": 0
  },
  {
   "id": "q-buzz-2",
@@ -456,7 +456,7 @@
   "answerText": "Any two Jesus Youth priests (Host verifies)",
   "hostNotes": "Input: JY priesthood — all achanmar",
   "cueNotes": "VIDEO + AUDIO CUE: Play 'go vlog' clip (per Buzzer sheet).",
-  "timerSec": 30
+  "timerSec": 0
  },
  {
   "id": "q-buzz-3",
@@ -466,7 +466,7 @@
   "text": "Name the small group of members who meet regularly for prayer, fellowship, sharing, and spiritual growth in Jesus Youth.",
   "answerText": "Cell",
   "hostNotes": "Input: Cell, eldering, pastoring",
-  "timerSec": 30
+  "timerSec": 0
  },
  {
   "id": "q-buzz-4",
@@ -476,7 +476,7 @@
   "text": "Which two formation courses are to be attended during the Companion Phase of the Jesus Youth Formation Journey?",
   "answerText": "Emmaus Course and Stewardship Course",
   "hostNotes": "Open-ended Buzzer Question 4 — Companion Phase courses",
-  "timerSec": 30
+  "timerSec": 0
  },
  {
   "id": "q-buzz-5",
@@ -487,7 +487,7 @@
   "answerText": "Any 3 Jesus Youth bands (e.g., Rexband, etc. — Host verifies)",
   "hostNotes": "From On stage sheet: '3 bands names'",
   "cueNotes": "AUDIO / MUSIC CUE: Music sting / band intro (per On stage sheet).",
-  "timerSec": 30
+  "timerSec": 0
  },
  {
   "id": "q-buzz-6",
@@ -497,7 +497,7 @@
   "text": "Which Jesus Youth Fulltimers batch is currently running?",
   "answerText": "Currently running Fulltimers batch (Host verifies)",
   "hostNotes": "From On stage sheet: 'currently running Batch fulltimer'",
-  "timerSec": 30
+  "timerSec": 0
  },
  {
   "id": "q-tie-1",
@@ -521,7 +521,7 @@
   "answer": "C",
   "hostNotes": "Official Tie-Breaker #1 from Tiebraker sheet.",
   "cueNotes": "TIE-BREAKER #1 — Sudden-death decider.",
-  "timerSec": 20
+  "timerSec": 30
  },
  {
   "id": "q-tie-2",
@@ -545,7 +545,7 @@
   "answer": "B",
   "hostNotes": "Official Tie-Breaker #2 from Tiebraker sheet (duplicate A option typo cleaned up).",
   "cueNotes": "TIE-BREAKER #2 — Sudden-death decider.",
-  "timerSec": 20
+  "timerSec": 30
  },
  {
   "id": "q-res-1",

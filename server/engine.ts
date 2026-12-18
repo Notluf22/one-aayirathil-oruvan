@@ -46,6 +46,7 @@ export function createInitialState(overrides: Partial<Settings> = {}): ShowState
     settings: { ...createDefaultSettings(), ...overrides },
     log: [],
     scoreUndo: [],
+    media: { playing: false, restart: 0 },
   };
 }
 
@@ -151,7 +152,13 @@ export class GameEngine {
     t.running = false;
     t.remainingMs = 0;
     t.endsAt = null;
-    this.sfx(this.state.phase === 'bomb' && t.kind === 'question' ? 'boom' : 'wrong');
+    const floor = this.state.phase === 'bomb' || this.state.phase === 'tiebreak';
+    this.sfx(floor && t.kind === 'question' ? 'boom' : 'wrong');
+    if (floor && t.kind === 'question' && this.state.settings.autoRevealFloor && this.currentQuestion() && this.state.stage !== 'revealed') {
+      this.state.stage = 'revealed';
+      this.log('Time up — answer revealed');
+      setTimeout(() => this.sfx('reveal'), 1200);
+    }
     this.changed();
   }
 
@@ -208,14 +215,15 @@ export class GameEngine {
       const showText = s.stage === 'full' || s.stage === 'revealed';
       const showOptions = s.stage !== 'hidden';
       const revealed = s.stage === 'revealed';
+      const ml = s.settings.showMalayalam;
       pq = {
         id: q.id,
         bank: q.bank,
         label: q.label,
         text: showText ? q.text : null,
-        textMl: showText ? (q.textMl ?? null) : null,
+        textMl: showText && ml ? (q.textMl ?? null) : null,
         options: showOptions ? (q.options ?? null) : null,
-        optionsMl: showOptions ? (q.optionsMl ?? null) : null,
+        optionsMl: showOptions && ml ? (q.optionsMl ?? null) : null,
         answer: revealed ? (q.answer ?? null) : null,
         answerText: revealed ? (q.answerText ?? null) : null,
         media: showText ? (q.media ?? null) : null,
@@ -240,6 +248,8 @@ export class GameEngine {
       poll: s.poll,
       overlay: s.overlay,
       showQuestionOnPlay: s.settings.showQuestionOnPlay,
+      media: s.media,
+      showMalayalam: s.settings.showMalayalam,
       serverNow: this.now(),
     };
   }
@@ -247,9 +257,9 @@ export class GameEngine {
   // ---------------------------------------------------------------- players
 
   join(deviceId: string, teamId: number, playerName: string, pin: string): CommandResult {
-    if (pin !== this.state.settings.roomPin) return { ok: false, error: 'Wrong room PIN' };
     const team = this.team(teamId);
     if (!team) return { ok: false, error: 'Unknown team' };
+    if (pin !== team.pin) return { ok: false, error: `Wrong PIN for ${team.name}` };
     const existing = this.state.devices.find((d) => d.deviceId === deviceId);
     const onTeam = this.state.devices.filter((d) => d.teamId === teamId && d.deviceId !== deviceId);
     if (onTeam.length >= 2) return { ok: false, error: `${team.name} already has 2 devices` };
@@ -293,7 +303,8 @@ export class GameEngine {
       b.status = 'buzzed';
       b.activeIndex = b.queue.length - 1;
       this.state.overlay = 'buzz';
-      this.startTimer('answer');
+      if (this.state.settings.answerTimerSec > 0) this.startTimer('answer');
+      else this.clearTimer();
       this.sfx('buzz');
       this.log(`${team.name} buzzed (${d.playerName})`);
     }
@@ -375,6 +386,11 @@ export class GameEngine {
           if (s.overlay === 'poll' || s.overlay === 'friend') s.overlay = 'none';
         } else if (cmd.stage === 'full' || cmd.stage === 'options') {
           this.sfx('whoosh');
+          s.media = { playing: true, restart: s.media.restart + 1 };
+          // floor rounds: the 30s to walk to an option starts as soon as the question is shown
+          if (cmd.stage === 'full' && prev !== 'full' && (s.phase === 'bomb' || s.phase === 'tiebreak') && !s.timer?.running) {
+            this.startTimer('question');
+          }
         }
         return { ok: true };
       }
@@ -446,6 +462,10 @@ export class GameEngine {
         if (cmd.name !== undefined) t.name = cmd.name.slice(0, 40);
         if (cmd.color !== undefined) t.color = cmd.color;
         if (cmd.players !== undefined) t.players = [cmd.players[0] ?? '', cmd.players[1] ?? ''];
+        if (cmd.pin !== undefined) {
+          if (!/^\d{4}$/.test(cmd.pin)) return { ok: false, error: 'Team PIN must be 4 digits' };
+          t.pin = cmd.pin;
+        }
         return { ok: true };
       }
       case 'setHotSeat':
@@ -620,6 +640,10 @@ export class GameEngine {
         s.settings = next;
         return { ok: true };
       }
+      case 'media':
+        if (cmd.action === 'restart') s.media = { playing: true, restart: s.media.restart + 1 };
+        else s.media = { ...s.media, playing: cmd.action === 'play' };
+        return { ok: true };
       case 'resetShow': {
         const fresh = createInitialState();
         fresh.questions = s.questions;
@@ -628,6 +652,8 @@ export class GameEngine {
           ...createDefaultTeams()[i],
           name: t.name,
           color: t.color,
+          pin: t.pin,
+          players: t.players,
         }));
         fresh.devices = s.devices;
         this.state = fresh;
@@ -645,8 +671,8 @@ export class GameEngine {
       b.activeIndex = nextIdx;
       b.status = 'buzzed';
       this.state.overlay = 'buzz';
-      this.startTimer('answer', undefined);
-      this.state.timer!.remainingMs = this.state.timer!.durationMs;
+      if (this.state.settings.answerTimerSec > 0) this.startTimer('answer', 0 + this.state.settings.answerTimerSec);
+      else this.clearTimer();
     } else {
       // nobody waiting: re-arm for remaining teams, keep original armedAt for fair deltas
       b.status = 'armed';

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { LifelineStatus, OptionKey, Options, PublicQuestion, Team, TimerState } from '../../../shared/types';
 import { OPTION_KEYS } from '../../../shared/types';
 import { fmt, useCountdown } from '../lib/useCountdown';
@@ -181,9 +182,19 @@ export function TeamStrip({ teams, hotSeatTeamId, activeTeamId }: { teams: Team[
   );
 }
 
-export function Media({ media, className = '' }: { media: { type: string; url: string } | null | undefined; className?: string }) {
+export function Media({ media, className = '', control }: { media: { type: string; url: string } | null | undefined; className?: string; control?: { playing: boolean; restart: number } }) {
+  const ref = useRef<HTMLVideoElement & HTMLAudioElement>(null);
+  const lastRestart = useRef<number | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !control) return;
+    if (lastRestart.current !== null && lastRestart.current !== control.restart) el.currentTime = 0;
+    lastRestart.current = control.restart;
+    if (control.playing) void el.play().catch(() => undefined);
+    else el.pause();
+  }, [control?.playing, control?.restart, media?.url]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!media) return null;
   if (media.type === 'image') return <img src={media.url} className={`max-h-full rounded-xl object-contain ${className}`} />;
-  if (media.type === 'video') return <video src={media.url} className={`max-h-full rounded-xl ${className}`} autoPlay controls={false} playsInline />;
-  return <audio src={media.url} autoPlay />;
+  if (media.type === 'video') return <video ref={ref} src={media.url} className={`max-h-full rounded-xl ${className}`} playsInline preload="auto" />;
+  return <audio ref={ref} src={media.url} preload="auto" />;
 }

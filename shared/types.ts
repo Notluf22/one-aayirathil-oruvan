@@ -85,6 +85,8 @@ export interface Team {
   name: string;
   color: string;
   players: [string, string];
+  /** 4-digit login PIN for this team's phones */
+  pin: string;
   score: number;
   lockedOut: boolean;
   lifelines: Record<LifelineId, LifelineStatus>;
@@ -163,6 +165,14 @@ export interface Settings {
   buzzerCorrect: number;
   buzzerWrong: number;
   showQuestionOnPlay: boolean;
+  /** English + Malayalam on screens when true */
+  showMalayalam: boolean;
+  /** Floor rounds: reveal the answer automatically when the timer ends */
+  autoRevealFloor: boolean;
+  /** Google Sheet link used by 'Sync from Google Sheet' */
+  sheetUrl: string;
+  /** Tab name inside the Google Sheet that holds the app questions */
+  sheetTab: string;
 }
 
 export interface LogEntry {
@@ -189,6 +199,13 @@ export interface ShowState {
   log: LogEntry[];
   /** snapshots of team scores for undo */
   scoreUndo: { id: number; score: number }[][];
+  media: MediaControl;
+}
+
+export interface MediaControl {
+  playing: boolean;
+  /** bumps to restart from the beginning */
+  restart: number;
 }
 
 export interface PublicQuestion {
@@ -223,6 +240,8 @@ export interface PublicState {
   poll: PollState;
   overlay: Overlay;
   showQuestionOnPlay: boolean;
+  media: MediaControl;
+  showMalayalam: boolean;
   serverNow: number;
 }
 
@@ -242,7 +261,7 @@ export type AdminCommand =
   | { type: 'undoFloor' }
   | { type: 'setQualifiers'; names: string[] }
   | { type: 'formTeams' }
-  | { type: 'updateTeam'; teamId: number; name?: string; color?: string; players?: [string, string] }
+  | { type: 'updateTeam'; teamId: number; name?: string; color?: string; players?: [string, string]; pin?: string }
   | { type: 'setHotSeat'; teamId: number | null }
   | { type: 'score'; teamId: number; delta: number }
   | { type: 'markCorrect'; teamId?: number }
@@ -263,7 +282,30 @@ export type AdminCommand =
   | { type: 'deleteQuestion'; questionId: string }
   | { type: 'replaceQuestions'; questions: Question[]; mode: 'replace' | 'append' }
   | { type: 'updateSettings'; settings: Partial<Settings> }
+  | { type: 'media'; action: 'play' | 'pause' | 'restart' }
   | { type: 'resetShow' };
+
+/** Commands the host tablet may send. */
+export const HOST_COMMANDS: AdminCommand['type'][] = [
+  'pushQuestion',
+  'nextQuestion',
+  'setStage',
+  'clearQuestion',
+  'timerStart',
+  'timerPause',
+  'timerReset',
+  'timerClear',
+  'startLifeline',
+  'endLifeline',
+  'armBuzzer',
+  'lockBuzzer',
+  'resetBuzzer',
+  'passBuzzer',
+  'markCorrect',
+  'markWrong',
+  'setOverlay',
+  'media',
+];
 
 export interface CommandResult {
   ok: boolean;

@@ -1,8 +1,9 @@
-import type { ShowState } from '../../../shared/types';
+import { useState } from 'react';
+import type { AdminCommand, ShowState } from '../../../shared/types';
 import { OPTION_KEYS, PHASE_LABELS } from '../../../shared/types';
-import { useFullState } from '../lib/socket';
+import { cmd, useFullState } from '../lib/socket';
 import { LifelineBadge, Logo, TimerRing } from '../components/Common';
-import { LoginGate, useStaffLogin } from './AdminPage';
+import { BuzzerPanel, LifelinePanel, LoginGate, TimerPanel, useStaffLogin } from './AdminPage';
 
 /** Host teleprompter: everything the presenter needs, nothing to click by mistake. */
 export default function HostPage() {
@@ -14,6 +15,16 @@ export default function HostPage() {
 }
 
 function Host({ s }: { s: ShowState }) {
+  const [err, setErr] = useState('');
+  const run = async (c: AdminCommand) => {
+    const r = await cmd(c);
+    if (!r.ok) {
+      setErr(r.error ?? 'Failed');
+      setTimeout(() => setErr(''), 2500);
+    }
+    return r;
+  };
+  const ml = s.settings.showMalayalam;
   const q = s.questions.find((x) => x.id === s.currentQuestionId);
   const bankList = q ? s.questions.filter((x) => x.bank === q.bank).sort((a, b) => a.order - b.order) : [];
   const idx = q ? bankList.findIndex((x) => x.id === q.id) : -1;
@@ -25,6 +36,7 @@ function Host({ s }: { s: ShowState }) {
 
   return (
     <div className="stage-bg min-h-screen p-4 text-slate-100">
+      {err && <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-danger px-4 py-2 text-sm font-semibold">{err}</div>}
       <div className="mb-4 flex items-center gap-4">
         <Logo className="h-12" />
         <div className="rounded-full border border-gold/60 px-4 py-1 font-display font-bold tracking-widest text-gold">{PHASE_LABELS[s.phase]}</div>
@@ -52,14 +64,14 @@ function Host({ s }: { s: ShowState }) {
             {q ? (
               <>
                 <div className="text-3xl font-bold leading-snug">{q.text}</div>
-                {q.textMl && <div className="ml mt-2 text-2xl text-slate-300">{q.textMl}</div>}
+                {ml && q.textMl && <div className="ml mt-2 text-2xl text-slate-300">{q.textMl}</div>}
                 {q.options && (
                   <div className="mt-4 grid grid-cols-2 gap-3">
                     {OPTION_KEYS.map((k) => (
                       <div key={k} className={`rounded-xl px-4 py-3 text-xl ${q.answer === k ? 'bg-win/25 font-bold text-emerald-200 ring-2 ring-win' : 'bg-ink-700'}`}>
                         <span className="mr-2 font-display text-gold">{k}</span>
                         {q.options![k]}
-                        {q.optionsMl && <div className="ml text-base text-slate-400">{q.optionsMl[k]}</div>}
+                        {ml && q.optionsMl && <div className="ml text-base text-slate-400">{q.optionsMl[k]}</div>}
                       </div>
                     ))}
                   </div>
@@ -83,9 +95,12 @@ function Host({ s }: { s: ShowState }) {
         </div>
 
         <div className="space-y-4">
-          <div className="glass flex justify-center rounded-2xl p-4">
-            {s.timer ? <TimerRing timer={s.timer} size={200} /> : <div className="py-16 text-slate-500">No timer</div>}
-          </div>
+          <HostControls s={s} run={run} />
+          {s.timer && (
+            <div className="glass flex justify-center rounded-2xl p-4">
+              <TimerRing timer={s.timer} size={160} />
+            </div>
+          )}
           {onstage && (
             <div className="glass space-y-2 rounded-2xl p-4">
               {[...s.teams]
@@ -109,6 +124,62 @@ function Host({ s }: { s: ShowState }) {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+function HostControls({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+  const q = s.questions.find((x) => x.id === s.currentQuestionId);
+  const onstage = s.phase === 'lifeline' || s.phase === 'buzzer';
+  const hasBank = ['bomb', 'tiebreak', 'paper', 'lifeline', 'buzzer'].includes(s.phase);
+  return (
+    <div className="space-y-3">
+      <div className="panel space-y-2">
+        <div className="panel-title">Controls</div>
+        {hasBank && (
+          <button className="btn-primary w-full py-3 text-base" onClick={() => run({ type: 'nextQuestion' })}>
+            Next question ▶
+          </button>
+        )}
+        {q && (
+          <div className="grid grid-cols-2 gap-2">
+            {s.phase === 'tiebreak' && q.options && (
+              <button className="btn-ghost col-span-2" onClick={() => run({ type: 'setStage', stage: 'options' })}>
+                Show options only
+              </button>
+            )}
+            <button className="btn-primary py-3" onClick={() => run({ type: 'setStage', stage: 'full' })}>
+              Show question
+            </button>
+            <button className="btn-green py-3" onClick={() => run({ type: 'setStage', stage: 'revealed' })}>
+              Reveal answer
+            </button>
+          </div>
+        )}
+        {q?.media && (
+          <div className="grid grid-cols-2 gap-2">
+            <button className="btn-ghost" onClick={() => run({ type: 'media', action: s.media.playing ? 'pause' : 'play' })}>
+              {s.media.playing ? '❚❚ Pause' : '▶ Play'} {q.media.type}
+            </button>
+            <button className="btn-ghost" onClick={() => run({ type: 'media', action: 'restart' })}>
+              ↺ Restart
+            </button>
+          </div>
+        )}
+        {onstage && (
+          <div className="grid grid-cols-2 gap-2">
+            <button className="btn-green py-3 text-base" onClick={() => run({ type: 'markCorrect' })}>
+              ✓ Correct
+            </button>
+            <button className="btn-red py-3 text-base" onClick={() => run({ type: 'markWrong' })}>
+              ✗ Wrong
+            </button>
+          </div>
+        )}
+      </div>
+      <TimerPanel s={s} run={run} />
+      {s.phase === 'lifeline' && <LifelinePanel s={s} run={run} host />}
+      {s.phase === 'buzzer' && <BuzzerPanel s={s} run={run} />}
     </div>
   );
 }

@@ -9,30 +9,40 @@ Live quiz show app for the ONE grand finale (Jesus Youth Kerala). A single Node 
 | `/` | Tech crew | Launcher and contestant join QR code |
 | `/display` | Projector / LED wall (16:9) | Audience screen. Never shows an answer before it is revealed. Double-click for fullscreen; click once to enable sound. |
 | `/admin` | Quizmaster / producer | Runs everything: rounds, questions, timers, lifelines, buzzer, scores, question bank, teams, settings, backup |
-| `/host` | Presenter (tablet) | Read-only teleprompter: question, **answer**, host notes, AV cues, timer, hot seat, buzz winner, scores, next question |
-| `/play` | Onstage contestants (phones) | Join a team (max 2 phones per team), request lifelines when on the hot seat, buzzer |
+| `/host` | Presenter (tablet) | Question with the **answer**, host notes, AV cues, scores, plus show controls: next question, show / reveal, timer, play/pause media, lifelines, buzzer arm, correct / wrong |
+| `/play` | The 12 finalists only (phones) | Log in with the team's own PIN (max 2 phones per team), request lifelines when on the hot seat, buzzer |
 | `/cues` | Crew | Printable cue sheet of every question with answers and notes, plus sound test buttons |
 
 Default logins (change them in Admin → Settings):
 - Admin password: `one2026`
 - Host PIN: `2026` (the admin password also works on /host and /cues)
-- Room PIN for contestant phones: `1000`
+- Team phone PINs: Team 1 = `1001`, Team 2 = `1002` … Team 6 = `1006` (change in Admin → Teams)
+
+The audience on the floor does **not** use the website. Only admin, host and the 12 finalists do.
 
 ## Show format
 
 ### Floor rounds (whole audience, no phones needed)
-1. **Bomb in the Question**: 6 questions (plus a mock question). Show the question and options, start the bomb timer, and people walk to the spot for their option. Reveal the answer, and everyone on a wrong spot is out.
-2. **Tie-Breaker**: 2 questions. Options appear first, then the question, then the same reveal.
+1. **Bomb in the Question**: 6 questions (plus a mock question), about 800 → 200–400 people. When the question is shown, the 30-second bomb timer starts **automatically**. People walk to the spot for their option, and at zero the bomb goes off and the answer is **revealed automatically**. Everyone on a wrong spot is out. No counting is entered in the app.
+2. **Tie-Breaker**: 2 questions to bring it down to about 25 people. Options appear first, then the question, then the same 30-second timer and auto-reveal.
 3. **Final Tie-Breaker (paper)**: show the prompt ("write the formation courses in order") with a timer. Admin types the first 12 correct names in order, shows them on screen, then clicks **Pair into teams**, which makes 6 teams (1+2, 3+4, …).
 
 ### Onstage rounds (6 teams of 2)
 4. **Lifeline Round**: 12 questions, 2 per team. The hot seat rotates automatically as you press Next (Team 1 → 6, twice). Each team has two lifelines, used once each:
-   - **Audience Poll**: a 30-second show of hands. Admin can type the hand-count percentages to show a bar chart.
+   - **Audience Poll**: a 30-second show of hands that the contestant looks at directly. Admin can optionally type percentages to show a bar chart.
    - **Meet a Friend**: a 1:30 countdown while the contestant goes into the audience.
    - The hot seat phone can request a lifeline (admin approves), or admin starts it directly.
-   - Scoring: +10 for a right answer, 0 for a wrong one.
-5. **Buzzer Round**: 4 questions (+2 bonus questions in the bank), answered aloud with no options. Admin arms the buzzer and the phones buzz in. The fastest team is shown with millisecond gaps to the others. Scoring: +10 right, −5 wrong. A wrong answer locks that team out and passes the question to the next team in the queue.
+   - There is no question timer in onstage rounds.
+5. **Buzzer Round**: 4 questions (+2 bonus questions in the bank), answered aloud. Admin or host arms the buzzer and the phones buzz in. The fastest team is shown with millisecond gaps to the others. A wrong answer locks that team out and passes the question to the next team in the queue.
 6. **Grand Finale**: podium with the top 3 teams and the rest of the ranking.
+
+### Scoring
+| | Correct | Wrong |
+| --- | --- | --- |
+| Lifeline Round (hot seat) | +10 | 0 |
+| Buzzer Round | +10 | −5 |
+
+Lifelines don't cost points. The winner is the team with the highest total after the buzzer round. **If teams are tied for first**, play a sudden-death buzzer question from the Reserve bank: push it from Admin → Questions, or move it into the buzzer bank. The first correct answer wins. All points are editable in Settings.
 
 All timers, points and the number of qualifiers can be changed in **Admin → Settings**.
 
@@ -53,10 +63,18 @@ Click the round name in the top bar, then:
 
 ## Questions
 
+### Google Sheet sync (recommended)
+1. In the Google Sheet, add a tab named **`App`**. In row 1, put the column names listed below (or paste in `questions-for-google-sheet.csv`, which already has every current question in the right format).
+2. Share the sheet: *Anyone with the link → Viewer*.
+3. Admin → Questions → **Sync from Google Sheet**. The server laptop needs internet only for the sync, because questions are saved locally afterwards.
+4. Media: put a link in `media_url` (a Google Drive share link works) and `image` / `audio` / `video` in `media_type`. For big videos, **upload the file in the question editor instead**, so it plays from the laptop with no internet.
+
+### In the app
 Admin → **Questions** tab:
+- Screens are English-only by default. Malayalam text can be switched on in Settings.
 - Add or edit questions with English and Malayalam text, options, the correct answer, host notes, AV cue notes, a per-question timer, and an image, audio or video file.
 - **Excel import/export**: download the blank template, fill one row per question, then use *Import & replace all* or *Import & add*.
-  Columns: `bank, order, label, question, question_ml, A, B, C, D, A_ml, B_ml, C_ml, D_ml, answer, answer_text, host_notes, cue_notes, timer_sec`.
+  Columns: `bank, order, label, question, question_ml, A, B, C, D, A_ml, B_ml, C_ml, D_ml, answer, answer_text, host_notes, cue_notes, timer_sec, media_url, media_type`.
   `bank` must be one of `bomb`, `tiebreak`, `paper`, `lifeline`, `buzzer`, `reserve`. Leave A–D empty for open-ended questions.
 - The app ships with the 73 questions from the show sheet: 7 bomb, 2 tie-breaker, 1 paper, 12 lifeline, 6 buzzer and 46 reserve.
 
@@ -71,7 +89,7 @@ npm start            # http://localhost:3000
 1. Connect the laptop and the contestant phones to the same Wi-Fi router.
 2. Open `/display` on the projector (fullscreen, click once for sound).
 3. Open `/admin` on the operator laptop and `/host` on the presenter's tablet.
-4. Contestants scan the QR code (shown on `/` and in Admin → Settings), pick their team and enter PIN `1000`.
+4. The finalists scan the QR code (shown on `/` and in Admin → Settings), pick their team and enter their team PIN.
 5. **Before doors open:** Admin → Settings → **Export JSON** backup to a USB stick.
 
 State is saved to `data/show-state.json` automatically, so a restart or crash resumes where you left off.
@@ -84,7 +102,7 @@ State is saved to `data/show-state.json` automatically, so a restart or crash re
 | --- | --- | --- |
 | `PORT` | `3000` | |
 | `DATA_DIR` | `./data` | where state and uploaded media are stored |
-| `ADMIN_PASSWORD`, `HOST_PIN`, `ROOM_PIN` | `one2026`, `2026`, `1000` | first-boot defaults only |
+| `ADMIN_PASSWORD`, `HOST_PIN` | `one2026`, `2026` | first-boot defaults only |
 | `PUBLIC_URL` | auto | base URL for the join QR code |
 
 ## Development

@@ -77,6 +77,8 @@ function Header({ s }: { s: PublicState }) {
   );
 }
 
+const onstagePhase = (s: PublicState) => s.phase === 'lifeline' || s.phase === 'buzzer';
+
 const bombTick = (sec: number) => {
   if (sec > 0) playSfx('tick');
 };
@@ -95,7 +97,7 @@ function Main({ s }: { s: PublicState }) {
         {info && (
           <>
             <div className="fade-up text-[1.8vw] text-slate-200">{info.en}</div>
-            <div className="ml fade-up mt-2 text-[1.5vw] text-slate-400">{info.ml}</div>
+            {s.showMalayalam && <div className="ml fade-up mt-2 text-[1.5vw] text-slate-400">{info.ml}</div>}
           </>
         )}
       </div>
@@ -117,7 +119,7 @@ function Main({ s }: { s: PublicState }) {
   }
 
   const isBomb = s.phase === 'bomb';
-  const timerEl = isBomb ? <BombTimer timer={s.timer?.kind === 'question' ? s.timer : null} size={Math.round(window.innerHeight * 0.22)} onSecond={bombTick} /> : s.timer && s.overlay === 'none' ? <TimerRing timer={s.timer} size={Math.round(window.innerHeight * 0.15)} /> : null;
+  const timerEl = isBomb ? <BombTimer timer={s.timer?.kind === 'question' ? s.timer : null} size={Math.round(window.innerHeight * 0.22)} onSecond={bombTick} /> : s.timer && s.overlay === 'none' && !(onstagePhase(s) && s.timer.kind === 'question') ? <TimerRing timer={s.timer} size={Math.round(window.innerHeight * 0.15)} /> : null;
 
   return (
     <FitBox deps={[q.id, s.stage, q.text, q.answerText]}>
@@ -132,11 +134,11 @@ function Main({ s }: { s: PublicState }) {
         {timerEl && <div className="shrink-0">{timerEl}</div>}
       </div>
       {q.media && q.media.type !== 'audio' && (
-        <div className="flex h-[30vh] justify-center">
-          <Media media={q.media} />
+        <div className="flex h-[34vh] min-h-0 shrink-0 justify-center">
+          <Media media={q.media} control={s.media} />
         </div>
       )}
-      {q.media?.type === 'audio' && <Media media={q.media} />}
+      {q.media?.type === 'audio' && <Media media={q.media} control={s.media} />}
       {q.options && <OptionsGrid options={q.options} optionsMl={q.optionsMl} answer={q.answer} big />}
       {q.openEnded && q.answerText && (
         <div className="pop mx-auto rounded-2xl border-2 border-win bg-emerald-900/40 px-10 py-5 text-center text-[2.4vw] font-bold text-emerald-200 shadow-[0_0_50px_-5px_rgba(16,185,129,.7)]">

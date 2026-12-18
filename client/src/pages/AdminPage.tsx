@@ -254,7 +254,7 @@ function LiveControl({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promi
   );
 }
 
-function CurrentQuestion({ s, q, run }: { s: ShowState; q: Question; run: (c: AdminCommand) => Promise<unknown> }) {
+export function CurrentQuestion({ s, q, run }: { s: ShowState; q: Question; run: (c: AdminCommand) => Promise<unknown> }) {
   const stageBtn = (stage: ShowState['stage'], label: string, cls = 'btn-ghost') => (
     <button className={`${cls} ${s.stage === stage ? 'ring-2 ring-gold' : ''}`} onClick={() => run({ type: 'setStage', stage })}>
       {label}
@@ -288,14 +288,33 @@ function CurrentQuestion({ s, q, run }: { s: ShowState; q: Question; run: (c: Ad
           Clear
         </button>
       </div>
+      {q.media && (
+        <div className="mt-2 flex items-center gap-2 rounded-md bg-ink-700 px-2 py-1 text-sm">
+          <span className="flex-1">📎 {q.media.type} — {s.media.playing ? 'playing' : 'paused'}</span>
+          <button className="btn-ghost py-0.5" onClick={() => run({ type: 'media', action: s.media.playing ? 'pause' : 'play' })}>
+            {s.media.playing ? '❚❚ Pause' : '▶ Play'}
+          </button>
+          <button className="btn-ghost py-0.5" onClick={() => run({ type: 'media', action: 'restart' })}>
+            ↺ Restart
+          </button>
+        </div>
+      )}
       <div className="mt-1 text-[11px] text-slate-500">Enter = next step ({s.phase === 'tiebreak' ? 'slate → options → question → reveal' : 'slate → question → reveal'})</div>
     </div>
   );
 }
 
-function TimerPanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+export function TimerPanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
   const presets = s.phase === 'tiebreak' ? [s.settings.tiebreakOptionsSec, 20, 30] : s.phase === 'paper' ? [60, 120, 180] : [10, 30, 45, 60];
   const kind = s.phase === 'paper' ? 'paper' : 'question';
+  if ((s.phase === 'lifeline' || s.phase === 'buzzer') && (!s.timer || s.timer.kind === 'question')) {
+    return (
+      <div className="panel text-sm text-slate-400">
+        <div className="panel-title">Timer</div>
+        No question timer in onstage rounds. Lifeline timers start from the lifeline buttons.
+      </div>
+    );
+  }
   return (
     <div className="panel">
       <div className="panel-title">Timer {s.timer && <span className="text-slate-500">({s.timer.kind})</span>}</div>
@@ -353,7 +372,7 @@ function QualifiersPanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => P
   );
 }
 
-function LifelinePanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+export function LifelinePanel({ s, run, host }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown>; host?: boolean }) {
   const hot = s.teams.find((t) => t.id === s.hotSeatTeamId);
   const requests = s.teams.flatMap((t) => (Object.keys(t.lifelines) as LifelineId[]).filter((k) => t.lifelines[k] === 'requested').map((k) => ({ t, k })));
   const active = s.overlay === 'poll' || s.overlay === 'friend';
@@ -362,7 +381,7 @@ function LifelinePanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => Pro
       <div className="panel-title">Hot seat & lifelines</div>
       <div className="flex flex-wrap gap-1">
         {s.teams.map((t) => (
-          <button key={t.id} onClick={() => run({ type: 'setHotSeat', teamId: t.id })} className={`rounded-md px-2 py-1 text-xs font-bold ${t.id === s.hotSeatTeamId ? 'text-ink-900' : 'bg-ink-700'}`} style={t.id === s.hotSeatTeamId ? { background: t.color } : {}}>
+          <button key={t.id} disabled={host} onClick={() => run({ type: 'setHotSeat', teamId: t.id })} className={`rounded-md px-2 py-1 text-xs font-bold ${t.id === s.hotSeatTeamId ? 'text-ink-900' : 'bg-ink-700'}`} style={t.id === s.hotSeatTeamId ? { background: t.color } : {}}>
             {t.name}
           </button>
         ))}
@@ -375,22 +394,24 @@ function LifelinePanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => Pro
           <button className="btn-green py-1" onClick={() => run({ type: 'startLifeline', teamId: t.id, lifeline: k })}>
             Approve
           </button>
-          <button className="btn-ghost py-1" onClick={() => run({ type: 'setLifeline', teamId: t.id, lifeline: k, status: 'available' })}>
-            Deny
-          </button>
+          {!host && (
+            <button className="btn-ghost py-1" onClick={() => run({ type: 'setLifeline', teamId: t.id, lifeline: k, status: 'available' })}>
+              Deny
+            </button>
+          )}
         </div>
       ))}
       {hot && !active && (
         <div className="flex gap-2">
           <button className="btn-primary flex-1" disabled={hot.lifelines.poll === 'used'} onClick={() => run({ type: 'startLifeline', teamId: hot.id, lifeline: 'poll' })}>
-            ✋ Audience Poll ({s.settings.pollSec}s)
+            ✋ Audience Poll ({fmt(s.settings.pollSec * 1000)})
           </button>
           <button className="btn-primary flex-1" disabled={hot.lifelines.friend === 'used'} onClick={() => run({ type: 'startLifeline', teamId: hot.id, lifeline: 'friend' })}>
             🤝 Meet a Friend ({fmt(s.settings.friendSec * 1000)})
           </button>
         </div>
       )}
-      {s.overlay === 'poll' && <PollEditor s={s} run={run} />}
+      {s.overlay === 'poll' && !host && <PollEditor s={s} run={run} />}
       {active && (
         <button className="btn-gold w-full" onClick={() => run({ type: 'endLifeline' })}>
           End lifeline → back to question
@@ -425,7 +446,7 @@ function PollEditor({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promis
   );
 }
 
-function BuzzerPanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+export function BuzzerPanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
   const b = s.buzzer;
   const first = b.queue[0];
   return (
@@ -526,8 +547,8 @@ function TeamRow({ t, s, run }: { t: Team; s: ShowState; run: (c: AdminCommand) 
 function FloorInfo({ s }: { s: ShowState }) {
   const steps: Record<string, string[]> = {
     standby: ['Display shows the logo slate.', 'Click a round above to begin.'],
-    bomb: ['N → push next question (slate).', 'Enter → show question + options.', 'Space → start bomb timer.', 'Enter → reveal answer. Wrong spots leave the floor.'],
-    tiebreak: ['N → push question (slate).', 'Enter → options only.', 'Enter → show question.', 'Space → timer, then Enter → reveal.'],
+    bomb: ['N → push next question (slate).', 'Enter → show question + options. The bomb timer starts automatically.', 'When time runs out the answer is revealed automatically. Wrong spots leave the floor.', 'Space pauses the timer if needed.'],
+    tiebreak: ['N → push question (slate).', 'Enter → options only.', 'Enter → show question. The timer starts automatically.', 'The answer is revealed when time runs out.'],
     paper: ['Push the paper question & start timer.', 'Collect papers; type the first 12 correct names in order.', 'Show qualifiers on screen, then pair them into teams.'],
   };
   return (
@@ -541,7 +562,7 @@ function FloorInfo({ s }: { s: ShowState }) {
 function DevicesPanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
   return (
     <div className="panel">
-      <div className="panel-title">Contestant phones (room PIN {s.settings.roomPin})</div>
+      <div className="panel-title">Contestant phones (team PINs in Teams tab)</div>
       <div className="grid grid-cols-2 gap-1.5">
         {s.teams.map((t) => {
           const devs = s.devices.filter((d) => d.teamId === t.id);
@@ -549,7 +570,7 @@ function DevicesPanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => Prom
             <div key={t.id} className="rounded-md bg-ink-700 px-2 py-1 text-xs">
               <div className="flex items-center justify-between font-semibold">
                 <span style={{ color: t.color }}>{t.name}</span>
-                <span className="text-slate-400">{devs.length}/2</span>
+                <span className="text-slate-400">PIN {t.pin} · {devs.length}/2</span>
               </div>
               {devs.map((d) => (
                 <div key={d.deviceId} className="flex items-center gap-1 text-slate-300">
@@ -601,7 +622,9 @@ function TeamEditor({ t, run }: { t: Team; run: (c: AdminCommand) => Promise<unk
   const [color, setColor] = useState(t.color);
   const [p1, setP1] = useState(t.players[0]);
   const [p2, setP2] = useState(t.players[1]);
+  const [pin, setPin] = useState(t.pin);
   useEffect(() => {
+    setPin(t.pin);
     setName(t.name);
     setColor(t.color);
     setP1(t.players[0]);
@@ -615,9 +638,13 @@ function TeamEditor({ t, run }: { t: Team; run: (c: AdminCommand) => Promise<unk
       <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Team name" />
       <input className="input" value={p1} onChange={(e) => setP1(e.target.value)} placeholder="Player 1" />
       <input className="input" value={p2} onChange={(e) => setP2(e.target.value)} placeholder="Player 2" />
+      <label className="flex items-center gap-2 text-xs text-slate-400">
+        Phone login PIN
+        <input className="input tabular w-24" maxLength={4} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
+      </label>
       <div className="flex items-center gap-2">
         <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-9 w-14 rounded bg-transparent" />
-        <button className="btn-primary flex-1" onClick={() => run({ type: 'updateTeam', teamId: t.id, name, color, players: [p1, p2] })}>
+        <button className="btn-primary flex-1" onClick={() => run({ type: 'updateTeam', teamId: t.id, name, color, players: [p1, p2], pin })}>
           Save
         </button>
       </div>
@@ -666,10 +693,10 @@ function SettingsTab({ s, run, secret }: { s: ShowState; run: (c: AdminCommand) 
     <div className="grid gap-4 p-4 lg:grid-cols-2">
       <div className="panel space-y-3">
         <div className="panel-title">Access</div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3">
           {txt('adminPassword', 'Admin password')}
           {txt('hostPin', 'Host PIN')}
-          {txt('roomPin', 'Room PIN (4 digits)')}
+
         </div>
         <div className="panel-title pt-2">Timers (seconds)</div>
         <div className="grid grid-cols-3 gap-3">
@@ -679,7 +706,7 @@ function SettingsTab({ s, run, secret }: { s: ShowState; run: (c: AdminCommand) 
           {num('lifelineTimerSec', 'Lifeline question default')}
           {num('pollSec', 'Audience Poll')}
           {num('friendSec', 'Meet a Friend')}
-          {num('answerTimerSec', 'Answer after buzz')}
+          {num('answerTimerSec', 'Answer after buzz (0 = none)')}
         </div>
         <div className="panel-title pt-2">Points & format</div>
         <div className="grid grid-cols-3 gap-3">
@@ -689,6 +716,14 @@ function SettingsTab({ s, run, secret }: { s: ShowState; run: (c: AdminCommand) 
           {num('buzzerCorrect', 'Buzzer correct')}
           {num('buzzerWrong', 'Buzzer wrong')}
         </div>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={form.showMalayalam} onChange={(e) => setForm({ ...form, showMalayalam: e.target.checked })} />
+          Show Malayalam text on screens (off = English only)
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={form.autoRevealFloor} onChange={(e) => setForm({ ...form, autoRevealFloor: e.target.checked })} />
+          Floor rounds: auto-reveal the answer when the timer ends
+        </label>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={form.showQuestionOnPlay} onChange={(e) => setForm({ ...form, showQuestionOnPlay: e.target.checked })} />
           Show question on contestant phones

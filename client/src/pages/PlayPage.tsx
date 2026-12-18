@@ -118,7 +118,7 @@ function Join({ s, onJoined }: { s: PublicState; onJoined: (id: number) => void 
         })}
       </div>
       <input className="input mt-4 py-3 text-base" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
-      <input className="input tabular mt-3 py-3 text-center text-2xl tracking-[0.5em]" placeholder="PIN" inputMode="numeric" maxLength={4} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
+      <input className="input tabular mt-3 py-3 text-center text-2xl tracking-[0.3em]" placeholder="Team PIN" inputMode="numeric" maxLength={4} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
       {err && <div className="mt-2 text-center text-sm text-danger">{err}</div>}
       <button className="btn-gold mt-4 w-full py-4 text-lg" onClick={join}>
         Join

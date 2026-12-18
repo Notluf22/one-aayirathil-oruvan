@@ -14,12 +14,16 @@ export function createDefaultSettings(): Settings {
     lifelineTimerSec: 45,
     pollSec: 30,
     friendSec: 90,
-    answerTimerSec: 10,
+    answerTimerSec: 0,
     lifelineCorrect: 10,
     lifelineWrong: 0,
     buzzerCorrect: 10,
     buzzerWrong: -5,
     showQuestionOnPlay: true,
+    showMalayalam: false,
+    autoRevealFloor: true,
+    sheetUrl: 'https://docs.google.com/spreadsheets/d/1NjhgFD1peqngQnFO9E8c3BrfoobZMzFClgdSIbk8wss/edit',
+    sheetTab: 'App',
   };
 }
 
@@ -31,6 +35,7 @@ export function createDefaultTeams(): Team[] {
     name: `Team ${i + 1}`,
     color,
     players: ['', ''],
+    pin: String(1001 + i),
     score: 0,
     lockedOut: false,
     lifelines: { poll: 'available', friend: 'available' },

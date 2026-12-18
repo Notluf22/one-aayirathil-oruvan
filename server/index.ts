@@ -11,6 +11,8 @@ import QRCode from 'qrcode';
 import { GameEngine, createInitialState } from './engine.js';
 import { loadState, saveStateSoon, saveStateNow } from './storage.js';
 import type { AdminCommand, LifelineId, Role, ShowState } from '../shared/types.js';
+import { HOST_COMMANDS } from '../shared/types.js';
+import { parseCsv, rowToQuestion, sheetCsvUrl } from '../shared/sheet.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -23,7 +25,6 @@ const initial =
   loadState(DATA_DIR) ??
   createInitialState({
     ...(process.env.ADMIN_PASSWORD ? { adminPassword: process.env.ADMIN_PASSWORD } : {}),
-    ...(process.env.ROOM_PIN ? { roomPin: process.env.ROOM_PIN } : {}),
     ...(process.env.HOST_PIN ? { hostPin: process.env.HOST_PIN } : {}),
   });
 
@@ -69,7 +70,8 @@ io.on('connection', (socket) => {
   });
 
   socket.on('admin:cmd', (cmd: AdminCommand, ack?: (r: { ok: boolean; error?: string }) => void) => {
-    if (socket.data.role !== 'admin') return ack?.({ ok: false, error: 'Not authorised' });
+    const allowed = socket.data.role === 'admin' || (socket.data.role === 'host' && HOST_COMMANDS.includes(cmd?.type));
+    if (!allowed) return ack?.({ ok: false, error: 'Not authorised' });
     try {
       ack?.(engine.command(cmd));
     } catch (e) {
@@ -159,6 +161,30 @@ app.post('/api/state/import', (req, res) => {
   saveStateNow(DATA_DIR, engine.state);
   broadcast();
   res.json({ ok: true });
+});
+
+app.post('/api/sheet-sync', async (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: 'unauthorised' });
+  const { url, tab, mode } = req.body as { url: string; tab: string; mode?: 'replace' | 'append' };
+  const csvUrl = sheetCsvUrl(String(url ?? ''), String(tab || 'App'));
+  if (!csvUrl) return res.status(400).json({ error: 'That is not a Google Sheets link' });
+  try {
+    const r = await fetch(csvUrl);
+    const text = await r.text();
+    if (!r.ok || text.trimStart().startsWith('<')) {
+      return res.status(400).json({ error: 'Could not read the sheet. Set sharing to "Anyone with the link can view" and check the tab name.' });
+    }
+    const qs = parseCsv(text).map(rowToQuestion).filter((q) => q !== null);
+    if (!qs.length) return res.status(400).json({ error: `No questions found in tab "${tab}". Row 1 must have the column names (bank, question, A, B, C, D, answer, …).` });
+    const result = engine.command({ type: 'replaceQuestions', questions: qs as never, mode: mode === 'append' ? 'append' : 'replace' });
+    if (!result.ok) return res.status(400).json({ error: result.error });
+    engine.command({ type: 'updateSettings', settings: { sheetUrl: url, sheetTab: tab } });
+    const counts: Record<string, number> = {};
+    qs.forEach((q) => (counts[q!.bank!] = (counts[q!.bank!] ?? 0) + 1));
+    res.json({ ok: true, count: qs.length, counts });
+  } catch (e) {
+    res.status(502).json({ error: 'No internet connection to Google from the server: ' + (e as Error).message });
+  }
 });
 
 const upload = multer({

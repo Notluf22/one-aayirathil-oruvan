@@ -1,54 +1,12 @@
 import { useMemo, useState } from 'react';
 import * as XLSX from 'xlsx';
-import type { AdminCommand, Bank, OptionKey, Question, ShowState } from '../../../shared/types';
+import type { AdminCommand, Bank, Question, ShowState } from '../../../shared/types';
+import { SHEET_COLUMNS, questionToRow, rowToQuestion } from '../../../shared/sheet';
 import { BANKS, BANK_LABELS, OPTION_KEYS } from '../../../shared/types';
 
-const COLUMNS = ['bank', 'order', 'label', 'question', 'question_ml', 'A', 'B', 'C', 'D', 'A_ml', 'B_ml', 'C_ml', 'D_ml', 'answer', 'answer_text', 'host_notes', 'cue_notes', 'timer_sec'];
-
-function toRow(q: Question) {
-  return {
-    bank: q.bank,
-    order: q.order,
-    label: q.label,
-    question: q.text,
-    question_ml: q.textMl ?? '',
-    A: q.options?.A ?? '',
-    B: q.options?.B ?? '',
-    C: q.options?.C ?? '',
-    D: q.options?.D ?? '',
-    A_ml: q.optionsMl?.A ?? '',
-    B_ml: q.optionsMl?.B ?? '',
-    C_ml: q.optionsMl?.C ?? '',
-    D_ml: q.optionsMl?.D ?? '',
-    answer: q.answer ?? '',
-    answer_text: q.answerText ?? '',
-    host_notes: q.hostNotes ?? '',
-    cue_notes: q.cueNotes ?? '',
-    timer_sec: q.timerSec,
-  };
-}
-
-function fromRow(r: Record<string, unknown>, i: number): Partial<Question> {
-  const g = (k: string) => String(r[k] ?? '').trim();
-  const bankRaw = g('bank').toLowerCase();
-  const bank = (BANKS.find((b) => b === bankRaw || BANK_LABELS[b].toLowerCase() === bankRaw) ?? 'reserve') as Bank;
-  const hasOpts = OPTION_KEYS.every((k) => g(k));
-  return {
-    id: `imp-${Date.now().toString(36)}-${i}`,
-    bank,
-    order: Number(g('order')) || i + 1,
-    label: g('label') || `Q${i + 1}`,
-    text: g('question'),
-    textMl: g('question_ml') || undefined,
-    options: hasOpts ? { A: g('A'), B: g('B'), C: g('C'), D: g('D') } : undefined,
-    optionsMl: hasOpts && g('A_ml') ? { A: g('A_ml'), B: g('B_ml'), C: g('C_ml'), D: g('D_ml') } : undefined,
-    answer: (g('answer').toUpperCase() as OptionKey) || undefined,
-    answerText: g('answer_text') || undefined,
-    hostNotes: g('host_notes') || undefined,
-    cueNotes: g('cue_notes') || undefined,
-    timerSec: Number(g('timer_sec')) || 0,
-  };
-}
+const COLUMNS = SHEET_COLUMNS;
+const toRow = questionToRow;
+const fromRow = rowToQuestion;
 
 export default function QuestionBank({ s, run, secret }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown>; secret: string }) {
   const [bank, setBank] = useState<Bank>('bomb');
@@ -66,7 +24,7 @@ export default function QuestionBank({ s, run, secret }: { s: ShowState; run: (c
   const importFile = async (f: File, mode: 'replace' | 'append') => {
     const wb = XLSX.read(await f.arrayBuffer());
     const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets[wb.SheetNames[0]], { defval: '' });
-    const qs = rows.map(fromRow).filter((q) => q.text);
+    const qs = rows.map(fromRow).filter((q): q is Partial<Question> => !!q);
     if (mode === 'replace' && !confirm(`Replace ALL ${s.questions.length} questions with ${qs.length} from ${f.name}?`)) return;
     const r = (await run({ type: 'replaceQuestions', questions: qs as Question[], mode })) as { ok: boolean };
     setMsg(r.ok ? `Imported ${qs.length} questions` : 'Import failed — check the bank & question columns');
@@ -77,6 +35,7 @@ export default function QuestionBank({ s, run, secret }: { s: ShowState; run: (c
   return (
     <div className="grid gap-4 p-4 lg:grid-cols-[1fr_1.2fr]">
       <div className="space-y-3">
+        <SheetSync s={s} secret={secret} />
         <div className="panel">
           <div className="panel-title">Excel import / export</div>
           <p className="mb-2 text-xs text-slate-400">
@@ -213,6 +172,14 @@ function QuestionEditor({ q, run, secret, onDone }: { q: Question; run: (c: Admi
           📎 Attach image / audio / video
           <input type="file" accept="image/*,audio/*,video/*" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
         </label>
+        <input className="input flex-1" placeholder="…or paste image/audio/video link" value={f.media?.url ?? ''} onChange={(e) => set('media', e.target.value ? { type: f.media?.type ?? 'image', url: e.target.value } : undefined)} />
+        {f.media && (
+          <select className="input w-24" value={f.media.type} onChange={(e) => set('media', { ...f.media!, type: e.target.value as 'image' })}>
+            <option>image</option>
+            <option>audio</option>
+            <option>video</option>
+          </select>
+        )}
         {f.media && (
           <>
             <a href={f.media.url} target="_blank" className="text-stage-light underline">
@@ -236,6 +203,42 @@ function QuestionEditor({ q, run, secret, onDone }: { q: Question; run: (c: Admi
           Delete
         </button>
       </div>
+    </div>
+  );
+}
+
+function SheetSync({ s, secret }: { s: ShowState; secret: string }) {
+  const [url, setUrl] = useState(s.settings.sheetUrl);
+  const [tab, setTab] = useState(s.settings.sheetTab);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ text: string; err?: boolean } | null>(null);
+  const sync = async () => {
+    if (!confirm(`Replace all questions with tab "${tab}" of the Google Sheet?`)) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await fetch('/api/sheet-sync', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-password': secret }, body: JSON.stringify({ url, tab, mode: 'replace' }) });
+      const j = await r.json();
+      setMsg(r.ok ? { text: `Synced ${j.count} questions: ${Object.entries(j.counts).map(([b, n]) => `${b} ${n}`).join(', ')}` } : { text: j.error, err: true });
+    } catch {
+      setMsg({ text: 'Server not reachable', err: true });
+    }
+    setBusy(false);
+  };
+  return (
+    <div className="panel">
+      <div className="panel-title">Google Sheet sync</div>
+      <p className="mb-2 text-xs text-slate-400">
+        Share the sheet as <b>Anyone with the link → Viewer</b>. Add a tab (default name <b>App</b>) whose row 1 has the column names below. The server laptop needs internet only while syncing, and the questions are saved locally afterwards.
+      </p>
+      <input className="input mb-2" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://docs.google.com/spreadsheets/d/…" />
+      <div className="flex gap-2">
+        <input className="input w-40" value={tab} onChange={(e) => setTab(e.target.value)} placeholder="Tab name" />
+        <button className="btn-gold flex-1" disabled={busy || !url} onClick={sync}>
+          {busy ? 'Syncing…' : '⟳ Sync from Google Sheet'}
+        </button>
+      </div>
+      {msg && <div className={`mt-2 text-sm ${msg.err ? 'text-danger' : 'text-win'}`}>{msg.text}</div>}
     </div>
   );
 }
