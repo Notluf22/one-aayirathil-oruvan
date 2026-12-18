@@ -59,6 +59,8 @@ export function LoginGate({ title, onLogin, error }: { title: string; onLogin: (
   );
 }
 
+const s0 = (s: ShowState) => s.playingClip?.id === 'logo-animation';
+
 export default function AdminPage() {
   const { secret, login, error } = useStaffLogin('admin');
   const state = useFullState();
@@ -101,6 +103,12 @@ export default function AdminPage() {
             ))}
           </div>
           <div className="ml-auto flex items-center gap-2 text-xs">
+            <button
+              className={`btn py-1 text-xs ${s0(state) ? 'bg-danger text-white' : 'bg-stage text-white hover:bg-stage-light'}`}
+              onClick={() => run(s0(state) ? { type: 'stopClip' } : { type: 'playClip', id: 'logo-animation' })}
+            >
+              {s0(state) ? '■ Stop logo' : '▶ Logo animation'}
+            </button>
             <span className={`h-2 w-2 rounded-full ${connected ? 'bg-win' : 'bg-danger animate-pulse'}`} />
             <button className={`btn-ghost py-1 text-xs ${sound ? 'border-win text-win' : ''}`} onClick={() => (unlockAudio(), setSound(!sound))}>
               {sound ? '🔊 Sound on' : '🔈 Sound off'}
@@ -227,6 +235,7 @@ function LiveControl({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promi
       {/* CENTER: phase controls */}
       <div className="space-y-4">
         <TimerPanel s={s} run={run} />
+        <ClipsPanel s={s} run={run} />
         {s.phase === 'paper' && <QualifiersPanel s={s} run={run} />}
         {s.phase === 'lifeline' && <LifelinePanel s={s} run={run} />}
         {s.phase === 'buzzer' && <BuzzerPanel s={s} run={run} />}
@@ -590,6 +599,57 @@ function TeamRow({ t, s, run }: { t: Team; s: ShowState; run: (c: AdminCommand) 
           ))}
         </span>
       </div>
+    </div>
+  );
+}
+
+export function ClipsPanel({ s, run, host }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown>; host?: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const upload = async (file: File) => {
+    setBusy(true);
+    const fd = new FormData();
+    fd.append('file', file);
+    const r = await fetch('/api/media', { method: 'POST', body: fd, headers: { 'x-admin-password': sessionStorage.getItem('one-admin-secret') ?? '' } });
+    const j = await r.json();
+    if (r.ok) await run({ type: 'addClip', name: file.name.replace(/\.[^.]+$/, ''), url: j.url, clipType: j.type });
+    setBusy(false);
+  };
+  return (
+    <div className="panel">
+      <div className="panel-title flex items-center justify-between">
+        <span>Stage clips (logo animation, stings)</span>
+        {s.playingClip && (
+          <button className="btn-red py-0.5 text-xs" onClick={() => run({ type: 'stopClip' })}>
+            ■ Stop
+          </button>
+        )}
+      </div>
+      <div className="space-y-1">
+        {s.clips.map((c) => {
+          const on = s.playingClip?.id === c.id;
+          return (
+            <div key={c.id} className={`flex items-center gap-2 rounded-md px-2 py-1 text-sm ${on ? 'bg-danger/20 ring-1 ring-danger' : 'bg-ink-700'}`}>
+              <span>{c.type === 'video' ? '🎬' : c.type === 'audio' ? '🎵' : '🖼'}</span>
+              <span className="flex-1 truncate">{c.name}</span>
+              <button className={on ? 'btn-red py-0.5' : 'btn-primary py-0.5'} onClick={() => run(on ? { type: 'stopClip' } : { type: 'playClip', id: c.id })}>
+                {on ? '■ Stop' : '▶ Play on screen'}
+              </button>
+              {!host && (
+                <button className="text-slate-500 hover:text-danger" onClick={() => confirm(`Delete ${c.name}?`) && run({ type: 'deleteClip', id: c.id })}>
+                  ✕
+                </button>
+              )}
+            </div>
+          );
+        })}
+        {!s.clips.length && <div className="text-xs text-slate-500">No clips yet.</div>}
+      </div>
+      {!host && (
+        <label className="btn-ghost mt-2 w-full cursor-pointer">
+          {busy ? 'Uploading…' : '+ Upload video / audio / image'}
+          <input type="file" accept="video/*,audio/*,image/*" className="hidden" disabled={busy} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+        </label>
+      )}
     </div>
   );
 }

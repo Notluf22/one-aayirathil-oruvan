@@ -108,6 +108,11 @@ io.on('connection', (socket) => {
     ack?.(engine.requestLifeline(socket.data.deviceId, lifeline));
   });
 
+  // stage display tells us a clip finished so it can close itself
+  socket.on('display:clipEnded', (nonce: number) => {
+    if (engine.state.playingClip?.nonce === nonce) engine.command({ type: 'stopClip' });
+  });
+
   socket.on('time:sync', (ack?: (t: number) => void) => ack?.(Date.now()));
 
   socket.on('disconnect', () => {

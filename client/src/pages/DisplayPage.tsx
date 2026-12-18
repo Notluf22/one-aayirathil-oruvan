@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PublicState, SfxCue } from '../../../shared/types';
 import { OPTION_KEYS, PHASE_LABELS } from '../../../shared/types';
-import { usePublicState, useSfx } from '../lib/socket';
+import { socket, usePublicState, useSfx } from '../lib/socket';
 import { audioReady, playSfx, unlockAudio } from '../lib/sfx';
 import { BombTimer, Logo, Media, OptionsGrid, QuestionText, TeamStrip, TimerRing } from '../components/Common';
 import { fmt, useCountdown } from '../lib/useCountdown';
@@ -53,6 +53,7 @@ export default function DisplayPage() {
       )}
 
       <Overlay s={s} />
+      <ClipOverlay s={s} />
 
       {!audioOn && (
         <button className="absolute bottom-3 right-3 rounded-full bg-ink-700/80 px-3 py-1 text-xs text-slate-300" onClick={() => setAudioOn(unlockAudio())}>
@@ -139,7 +140,7 @@ function Main({ s }: { s: PublicState }) {
         </div>
       )}
       {q.media?.type === 'audio' && <Media media={q.media} control={s.media} />}
-      {q.options && <OptionsGrid options={q.options} optionsMl={q.optionsMl} answer={q.answer} locked={s.lockedOption} big />}
+      {q.options && <OptionsGrid options={q.options} optionsMl={q.optionsMl} images={q.optionImages} answer={q.answer} locked={s.lockedOption} big />}
       {q.openEnded && q.answerText && (
         <div className="pop mx-auto rounded-2xl border-2 border-win bg-emerald-900/40 px-10 py-5 text-center text-[2.4vw] font-bold text-emerald-200 shadow-[0_0_50px_-5px_rgba(16,185,129,.7)]">
           {q.answerText}
@@ -291,7 +292,7 @@ function Overlay({ s }: { s: PublicState }) {
             <div className="mb-6 text-[2vw] text-slate-200">Audience — raise your hands for your answer!</div>
             {q?.options && (
               <div className="w-full">
-                <OptionsGrid options={q.options} optionsMl={q.optionsMl} locked={s.lockedOption} big />
+                <OptionsGrid options={q.options} optionsMl={q.optionsMl} images={q.optionImages} locked={s.lockedOption} big />
               </div>
             )}
             <div className="mt-6">
@@ -359,4 +360,23 @@ function Overlay({ s }: { s: PublicState }) {
     );
   }
   return null;
+}
+
+/** Full-screen stage clip: logo animation, stings, images. Closes itself when a video/audio ends. */
+function ClipOverlay({ s }: { s: PublicState }) {
+  const c = s.playingClip;
+  if (!c) return null;
+  const ended = () => socket.emit('display:clipEnded', c.nonce);
+  return (
+    <div key={c.nonce} className="absolute inset-0 z-40 flex items-center justify-center bg-black">
+      {c.type === 'video' && <video src={c.url} autoPlay playsInline onEnded={ended} className="h-full w-full object-contain" />}
+      {c.type === 'image' && <img src={c.url} className="pop max-h-full max-w-full object-contain" />}
+      {c.type === 'audio' && (
+        <>
+          <Logo className="pop w-[50vw]" />
+          <audio src={c.url} autoPlay onEnded={ended} />
+        </>
+      )}
+    </div>
+  );
 }

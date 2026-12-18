@@ -84,10 +84,12 @@ export function OptionCard({
   textMl,
   state,
   big,
+  image,
 }: {
   k: OptionKey;
   text: string;
   textMl?: string;
+  image?: string;
   state: 'normal' | 'correct' | 'dim' | 'locked' | 'wrong';
   big?: boolean;
 }) {
@@ -107,6 +109,7 @@ export function OptionCard({
       >
         {k}
       </div>
+      {image && <img src={image} className={`shrink-0 rounded-lg bg-white/5 object-contain ${big ? 'h-[calc(13vh*var(--fs,1))] max-w-[14vw]' : 'h-16 max-w-[30vw]'}`} />}
       <div className="min-w-0 flex-1">
         <div className={`font-semibold leading-tight ${big ? 'text-[calc(2.2vw*var(--fs,1))]' : 'text-lg'}`}>{text}</div>
         {textMl && <div className={`ml text-slate-300 ${big ? 'text-[calc(1.6vw*var(--fs,1))]' : 'text-sm'}`}>{textMl}</div>}
@@ -116,7 +119,7 @@ export function OptionCard({
   );
 }
 
-export function OptionsGrid({ options, optionsMl, answer, locked, big }: { options: Options; optionsMl?: Options | null; answer?: OptionKey | null; locked?: OptionKey | null; big?: boolean }) {
+export function OptionsGrid({ options, optionsMl, answer, locked, big, images }: { options: Options; optionsMl?: Options | null; answer?: OptionKey | null; locked?: OptionKey | null; big?: boolean; images?: Partial<Record<OptionKey, string>> | null }) {
   const stateFor = (k: OptionKey) => {
     if (answer) return answer === k ? 'correct' : locked === k ? 'wrong' : 'dim';
     return locked === k ? 'locked' : 'normal';
@@ -124,7 +127,7 @@ export function OptionsGrid({ options, optionsMl, answer, locked, big }: { optio
   return (
     <div className={`grid grid-cols-2 ${big ? 'gap-5' : 'gap-3'}`}>
       {OPTION_KEYS.map((k) => (
-        <OptionCard key={`${k}-${answer ?? ''}`} k={k} text={options[k]} textMl={optionsMl?.[k]} big={big} state={stateFor(k)} />
+        <OptionCard key={`${k}-${answer ?? ''}`} k={k} image={images?.[k]} text={options[k]} textMl={optionsMl?.[k]} big={big} state={stateFor(k)} />
       ))}
     </div>
   );

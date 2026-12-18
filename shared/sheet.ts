@@ -4,7 +4,7 @@ import { BANKS, BANK_LABELS, OPTION_KEYS } from './types.js';
 
 export const SHEET_COLUMNS = [
   'bank', 'order', 'label', 'question', 'question_ml', 'A', 'B', 'C', 'D', 'A_ml', 'B_ml', 'C_ml', 'D_ml',
-  'answer', 'answer_text', 'host_notes', 'cue_notes', 'timer_sec', 'media_url', 'media_type',
+  'answer', 'answer_text', 'host_notes', 'cue_notes', 'timer_sec', 'media_url', 'media_type', 'A_image', 'B_image', 'C_image', 'D_image',
 ];
 
 export function questionToRow(q: Question): Record<string, string | number> {
@@ -14,6 +14,7 @@ export function questionToRow(q: Question): Record<string, string | number> {
     A_ml: q.optionsMl?.A ?? '', B_ml: q.optionsMl?.B ?? '', C_ml: q.optionsMl?.C ?? '', D_ml: q.optionsMl?.D ?? '',
     answer: q.answer ?? '', answer_text: q.answerText ?? '', host_notes: q.hostNotes ?? '', cue_notes: q.cueNotes ?? '',
     timer_sec: q.timerSec, media_url: q.media?.url ?? '', media_type: q.media?.type ?? '',
+    A_image: q.optionImages?.A ?? '', B_image: q.optionImages?.B ?? '', C_image: q.optionImages?.C ?? '', D_image: q.optionImages?.D ?? '',
   };
 }
 
@@ -45,7 +46,12 @@ export function rowToQuestion(raw: Record<string, unknown>, i: number): Partial<
   const bankRaw = g('bank').toLowerCase();
   const bank = (BANKS.find((b) => b === bankRaw || BANK_LABELS[b].toLowerCase() === bankRaw) ?? 'reserve') as Bank;
   const opts = { A: g('A'), B: g('B'), C: g('C'), D: g('D') };
-  const hasOpts = OPTION_KEYS.every((k) => opts[k]);
+  const imgs: Partial<Record<OptionKey, string>> = {};
+  OPTION_KEYS.forEach((k) => {
+    const u = g(`${k}_image`);
+    if (u) imgs[k] = directMediaUrl(u);
+  });
+  const hasOpts = OPTION_KEYS.every((k) => opts[k] || imgs[k]);
   const mediaUrl = g('media_url');
   const mediaType = (g('media_type').toLowerCase() || guessMediaType(mediaUrl) || 'image') as 'image' | 'audio' | 'video';
   return {
@@ -56,6 +62,7 @@ export function rowToQuestion(raw: Record<string, unknown>, i: number): Partial<
     text,
     textMl: g('question_ml') || undefined,
     options: hasOpts ? opts : undefined,
+    optionImages: hasOpts && Object.keys(imgs).length ? imgs : undefined,
     optionsMl: hasOpts && g('A_ml') ? { A: g('A_ml'), B: g('B_ml'), C: g('C_ml'), D: g('D_ml') } : undefined,
     answer: (g('answer').toUpperCase().charAt(0) as OptionKey) || undefined,
     answerText: g('answer_text') || undefined,

@@ -26,6 +26,8 @@ const PHASE_BANK: Partial<Record<Phase, Bank>> = {
   buzzer: 'buzzer',
 };
 
+export const LOGO_CLIP = { id: 'logo-animation', name: 'Logo animation', url: '/logo-animation.mp4', type: 'video' as const };
+
 export const TEAM_COLORS = ['#F5B82E', '#2E8BFF', '#10B981', '#EF4444', '#A855F7', '#F97316'];
 
 export function createInitialState(overrides: Partial<Settings> = {}): ShowState {
@@ -49,6 +51,8 @@ export function createInitialState(overrides: Partial<Settings> = {}): ShowState
     scoreUndo: [],
     media: { playing: false, restart: 0 },
     hostMessages: [],
+    clips: [LOGO_CLIP],
+    playingClip: null,
   };
 }
 
@@ -226,6 +230,7 @@ export class GameEngine {
         textMl: showText && ml ? (q.textMl ?? null) : null,
         options: showOptions ? (q.options ?? null) : null,
         optionsMl: showOptions && ml ? (q.optionsMl ?? null) : null,
+        optionImages: showOptions ? (q.optionImages ?? null) : null,
         answer: revealed ? (q.answer ?? null) : null,
         answerText: revealed ? (q.answerText ?? null) : null,
         media: showText ? (q.media ?? null) : null,
@@ -253,6 +258,10 @@ export class GameEngine {
       showQuestionOnPlay: s.settings.showQuestionOnPlay,
       media: s.media,
       showMalayalam: s.settings.showMalayalam,
+      playingClip: (() => {
+        const c = s.playingClip && s.clips.find((x) => x.id === s.playingClip!.id);
+        return c ? { ...c, nonce: s.playingClip!.nonce } : null;
+      })(),
       serverNow: this.now(),
     };
   }
@@ -409,6 +418,22 @@ export class GameEngine {
         s.hostMessages = s.hostMessages.slice(0, 30);
         return { ok: true };
       }
+      case 'addClip': {
+        if (!cmd.url) return { ok: false, error: 'No file' };
+        s.clips.push({ id: `c${this.now().toString(36)}`, name: cmd.name.slice(0, 60) || 'Clip', url: cmd.url, type: cmd.clipType });
+        return { ok: true };
+      }
+      case 'deleteClip':
+        s.clips = s.clips.filter((c) => c.id !== cmd.id);
+        if (s.playingClip?.id === cmd.id) s.playingClip = null;
+        return { ok: true };
+      case 'playClip':
+        if (!s.clips.some((c) => c.id === cmd.id)) return { ok: false, error: 'Clip not found' };
+        s.playingClip = { id: cmd.id, nonce: this.now() };
+        return { ok: true };
+      case 'stopClip':
+        s.playingClip = null;
+        return { ok: true };
       case 'hostSeen': {
         const m = s.hostMessages.find((x) => x.id === cmd.id);
         if (m) m.seen = true;
@@ -711,7 +736,8 @@ export function sanitizeQuestion(raw: unknown): Question | null {
   const bank = str(r.bank) as Bank;
   if (!text || !['bomb', 'tiebreak', 'paper', 'lifeline', 'buzzer', 'reserve'].includes(bank)) return null;
   const opts = r.options as Record<string, unknown> | undefined;
-  const hasOpts = !!opts && OPTION_KEYS.every((k) => str(opts[k]).trim() !== '');
+  const oiRaw = r.optionImages as Record<string, unknown> | undefined;
+  const hasOpts = !!opts && OPTION_KEYS.every((k) => str(opts[k]).trim() !== '' || (!!oiRaw && typeof oiRaw[k] === 'string' && !!oiRaw[k]));
   const optsMl = r.optionsMl as Record<string, unknown> | undefined;
   const hasMl = !!optsMl && OPTION_KEYS.some((k) => str(optsMl[k]).trim() !== '');
   const answer = str(r.answer).toUpperCase();
@@ -725,6 +751,15 @@ export function sanitizeQuestion(raw: unknown): Question | null {
     textMl: str(r.textMl) || undefined,
     options: hasOpts ? { A: str(opts!.A), B: str(opts!.B), C: str(opts!.C), D: str(opts!.D) } : undefined,
     optionsMl: hasOpts && hasMl ? { A: str(optsMl!.A), B: str(optsMl!.B), C: str(optsMl!.C), D: str(optsMl!.D) } : undefined,
+    optionImages: (() => {
+      const oi = r.optionImages as Record<string, unknown> | undefined;
+      if (!hasOpts || !oi) return undefined;
+      const out: Partial<Record<string, string>> = {};
+      OPTION_KEYS.forEach((k) => {
+        if (typeof oi[k] === 'string' && oi[k]) out[k] = oi[k] as string;
+      });
+      return Object.keys(out).length ? out : undefined;
+    })(),
     answer: hasOpts && OPTION_KEYS.includes(answer as never) ? (answer as Question['answer']) : undefined,
     answerText: str(r.answerText) || undefined,
     hostNotes: str(r.hostNotes) || undefined,

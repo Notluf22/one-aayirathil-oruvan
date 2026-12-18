@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ShowState } from '../shared/types.js';
-import { createInitialState } from './engine.js';
+import { LOGO_CLIP, createInitialState } from './engine.js';
 
 const FILE = 'show-state.json';
 let pending: ReturnType<typeof setTimeout> | null = null;
@@ -18,7 +18,7 @@ export function loadState(dir: string): ShowState | null {
       console.warn('Saved state is from an older app version; starting with the built-in questions.');
       return null;
     }
-    return { ...base, ...raw, settings: { ...base.settings, ...(raw.settings ?? {}) }, media: raw.media ?? base.media, lockedOption: raw.lockedOption ?? null, hostMessages: raw.hostMessages ?? [] } as ShowState;
+    return { ...base, ...raw, settings: { ...base.settings, ...(raw.settings ?? {}) }, media: raw.media ?? base.media, lockedOption: raw.lockedOption ?? null, hostMessages: raw.hostMessages ?? [], clips: [...(raw.clips ?? []).filter((c) => c.id !== LOGO_CLIP.id), LOGO_CLIP].sort((a) => (a.id === LOGO_CLIP.id ? -1 : 0)), playingClip: null } as ShowState;
   } catch (e) {
     console.error('Could not read saved state, starting fresh:', e);
     return null;

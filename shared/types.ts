@@ -59,6 +59,8 @@ export interface Question {
   /** Omit for open-ended questions (buzzer round, paper round). */
   options?: Options;
   optionsMl?: Options;
+  /** optional picture per option, e.g. four logos */
+  optionImages?: Partial<Record<OptionKey, string>>;
   answer?: OptionKey;
   /** Open-ended answer, or explanation shown on reveal. */
   answerText?: string;
@@ -204,6 +206,16 @@ export interface ShowState {
   media: MediaControl;
   /** producer → host messages shown on /host */
   hostMessages: HostMessage[];
+  /** stand-alone stage clips: logo animation, stings, images */
+  clips: Clip[];
+  playingClip: { id: string; nonce: number } | null;
+}
+
+export interface Clip {
+  id: string;
+  name: string;
+  url: string;
+  type: 'image' | 'audio' | 'video';
 }
 
 export interface HostMessage {
@@ -227,6 +239,7 @@ export interface PublicQuestion {
   textMl: string | null;
   options: Options | null;
   optionsMl: Options | null;
+  optionImages: Partial<Record<OptionKey, string>> | null;
   answer: OptionKey | null; // only after reveal
   answerText: string | null; // only after reveal
   media: QuestionMedia | null;
@@ -254,6 +267,7 @@ export interface PublicState {
   showQuestionOnPlay: boolean;
   media: MediaControl;
   showMalayalam: boolean;
+  playingClip: (Clip & { nonce: number }) | null;
   serverNow: number;
 }
 
@@ -266,6 +280,10 @@ export type AdminCommand =
   | { type: 'lockOption'; option: OptionKey | null }
   | { type: 'hostMessage'; text: string }
   | { type: 'hostSeen'; id: string }
+  | { type: 'addClip'; name: string; url: string; clipType: Clip['type'] }
+  | { type: 'deleteClip'; id: string }
+  | { type: 'playClip'; id: string }
+  | { type: 'stopClip' }
   | { type: 'nextQuestion' }
   | { type: 'timerStart'; kind?: TimerKind; seconds?: number }
   | { type: 'timerPause' }
@@ -308,6 +326,8 @@ export const HOST_COMMANDS: AdminCommand['type'][] = [
   'clearQuestion',
   'lockOption',
   'hostSeen',
+  'playClip',
+  'stopClip',
   'timerStart',
   'timerPause',
   'timerReset',

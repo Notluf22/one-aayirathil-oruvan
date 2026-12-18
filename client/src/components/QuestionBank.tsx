@@ -111,9 +111,18 @@ function QuestionEditor({ q, run, secret, onDone }: { q: Question; run: (c: Admi
     else setErr(j.error ?? 'Upload failed');
   };
 
+  const uploadOptionImage = async (k: 'A' | 'B' | 'C' | 'D', file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    const r = await fetch('/api/media', { method: 'POST', body: fd, headers: { 'x-admin-password': secret } });
+    const j = await r.json();
+    if (r.ok) set('optionImages', { ...(f.optionImages ?? {}), [k]: j.url });
+    else setErr(j.error ?? 'Upload failed');
+  };
+
   const save = async () => {
     if (!f.text.trim()) return setErr('Question text is required');
-    if (hasOpts && OPTION_KEYS.some((k) => !f.options![k].trim())) return setErr('Fill all four options (or switch to open-ended)');
+    if (hasOpts && OPTION_KEYS.some((k) => !f.options![k].trim() && !f.optionImages?.[k])) return setErr('Each option needs text or an image');
     if (hasOpts && !f.answer) return setErr('Pick the correct answer');
     const r = (await run({ type: 'upsertQuestion', question: f })) as { ok: boolean; error?: string };
     if (r.ok) onDone();
@@ -160,7 +169,22 @@ function QuestionEditor({ q, run, secret, onDone }: { q: Question; run: (c: Admi
               <label className="mb-1 flex items-center gap-2 text-xs font-bold text-gold">
                 <input type="radio" name="ans" checked={f.answer === k} onChange={() => set('answer', k)} /> {k} {f.answer === k && '(correct)'}
               </label>
-              <input className="input mb-1" value={f.options![k]} onChange={(e) => set('options', { ...f.options!, [k]: e.target.value })} placeholder={`Option ${k}`} />
+              <input className="input mb-1" value={f.options![k]} onChange={(e) => set('options', { ...f.options!, [k]: e.target.value })} placeholder={`Option ${k} text (optional if image)`} />
+              <div className="mb-1 flex items-center gap-2 text-xs">
+                {f.optionImages?.[k] ? (
+                  <>
+                    <img src={f.optionImages[k]} className="h-10 rounded bg-white/5 object-contain" />
+                    <button className="text-danger" onClick={() => set('optionImages', { ...f.optionImages, [k]: undefined })}>
+                      remove image
+                    </button>
+                  </>
+                ) : (
+                  <label className="cursor-pointer text-stage-light underline">
+                    + image (logo)
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && uploadOptionImage(k, e.target.files[0])} />
+                  </label>
+                )}
+              </div>
               <input className="input ml" value={f.optionsMl?.[k] ?? ''} onChange={(e) => set('optionsMl', { ...(f.optionsMl ?? { A: '', B: '', C: '', D: '' }), [k]: e.target.value })} placeholder="Malayalam" />
             </div>
           ))}

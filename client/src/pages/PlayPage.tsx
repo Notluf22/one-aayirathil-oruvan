@@ -155,7 +155,7 @@ function Watching({ s }: { s: PublicState }) {
         </div>
       )}
       <QuestionText q={q} />
-      {q.options && <OptionsGrid options={q.options} optionsMl={q.optionsMl} answer={q.answer} locked={s.lockedOption} />}
+      {q.options && <OptionsGrid options={q.options} optionsMl={q.optionsMl} images={q.optionImages} answer={q.answer} locked={s.lockedOption} />}
       {q.answerText && <div className="text-center text-emerald-300">{q.answerText}</div>}
     </div>
   );

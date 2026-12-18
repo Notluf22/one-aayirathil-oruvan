@@ -3,7 +3,7 @@ import type { AdminCommand, ShowState } from '../../../shared/types';
 import { OPTION_KEYS, PHASE_LABELS } from '../../../shared/types';
 import { cmd, useFullState } from '../lib/socket';
 import { LifelineBadge, Logo, TimerRing } from '../components/Common';
-import { BuzzerPanel, LifelinePanel, LockRow, LoginGate, ScoresButton, TimerPanel, useStaffLogin } from './AdminPage';
+import { BuzzerPanel, ClipsPanel, LifelinePanel, LockRow, LoginGate, ScoresButton, TimerPanel, useStaffLogin } from './AdminPage';
 
 /** Host teleprompter: everything the presenter needs, nothing to click by mistake. */
 export default function HostPage() {
@@ -181,6 +181,7 @@ function HostControls({ s, run }: { s: ShowState; run: (c: AdminCommand) => Prom
       </div>
       {(onstage || s.phase === 'results') && <ScoresButton s={s} run={run} />}
       <TimerPanel s={s} run={run} />
+      {s.clips.length > 0 && <ClipsPanel s={s} run={run} host />}
       {s.phase === 'lifeline' && <LifelinePanel s={s} run={run} host />}
       {s.phase === 'buzzer' && <BuzzerPanel s={s} run={run} />}
     </div>
