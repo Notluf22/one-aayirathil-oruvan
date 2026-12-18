@@ -1,3 +1,4 @@
+import compression from 'compression';
 import express from 'express';
 import http from 'node:http';
 import path from 'node:path';
@@ -30,8 +31,10 @@ const initial =
   });
 
 const app = express();
+app.use(compression());
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: '*' } });
+// compress socket messages (state is JSON) so phones on mobile data use as little as possible
+const io = new Server(server, { cors: { origin: '*' }, perMessageDeflate: { threshold: 512 } });
 
 const engine: GameEngine = new GameEngine(initial, {
   onChange: () => {
@@ -280,12 +283,14 @@ app.post('/api/media', (req, res, next) => (isAdmin(req) ? next() : res.status(4
   res.json({ url: `/media/${req.file.filename}`, type });
 });
 
-app.use('/media', express.static(MEDIA_DIR));
+app.use('/media', express.static(MEDIA_DIR, { maxAge: '7d' }));
 
 const DIST = path.join(ROOT, 'client', 'dist');
 if (fs.existsSync(DIST)) {
-  app.use(express.static(DIST));
-  app.get('*', (_req, res) => res.sendFile(path.join(DIST, 'index.html')));
+  // hashed build files never change: phones cache them for a year and reload nothing on refresh
+  app.use('/assets', express.static(path.join(DIST, 'assets'), { immutable: true, maxAge: '365d' }));
+  app.use(express.static(DIST, { maxAge: '1d', setHeaders: (res, f) => f.endsWith('.html') && res.setHeader('Cache-Control', 'no-cache') }));
+  app.get('*', (_req, res) => res.setHeader('Cache-Control', 'no-cache').sendFile(path.join(DIST, 'index.html')));
 }
 
 server.listen(PORT, () => {

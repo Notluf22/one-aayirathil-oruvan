@@ -44,15 +44,10 @@ export default function DisplayPage() {
 
       {s.phase !== 'standby' && s.phase !== 'results' && <Header s={s} />}
 
-      <div className={`absolute inset-x-0 ${s.phase === 'standby' || s.phase === 'results' ? 'inset-y-0' : 'top-[9vh]'} ${onstage ? 'bottom-[17vh]' : 'bottom-0'} flex flex-col px-[4vw]`}>
+      <div className={`absolute inset-x-0 ${s.phase === 'standby' || s.phase === 'results' ? 'inset-y-0' : 'top-[9vh]'} bottom-[2vh] flex flex-col px-[4vw]`}>
         <Main s={s} />
       </div>
 
-      {onstage && (
-        <div className="absolute inset-x-[2vw] bottom-[2vh] h-[14vh]">
-          <TeamStrip showScores={false} teams={s.teams} hotSeatTeamId={s.phase === 'lifeline' ? s.hotSeatTeamId : null} activeTeamId={s.buzzer.status === 'buzzed' ? s.buzzer.queue[s.buzzer.activeIndex]?.teamId : null} />
-        </div>
-      )}
 
       <Overlay s={s} />
       <ClipOverlay s={s} />
