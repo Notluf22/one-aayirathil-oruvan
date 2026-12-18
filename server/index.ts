@@ -73,6 +73,8 @@ io.on('connection', (socket) => {
   socket.on('admin:cmd', (cmd: AdminCommand, ack?: (r: { ok: boolean; error?: string }) => void) => {
     const allowed = socket.data.role === 'admin' || (socket.data.role === 'host' && HOST_COMMANDS.includes(cmd?.type));
     if (!allowed) return ack?.({ ok: false, error: 'Not authorised' });
+    // chat: the sender is whoever is logged in, never what the client claims
+    if (cmd?.type === 'hostMessage') cmd = { ...cmd, from: socket.data.role === 'host' ? 'host' : 'admin' };
     try {
       ack?.(engine.command(cmd));
     } catch (e) {

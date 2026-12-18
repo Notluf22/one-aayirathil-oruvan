@@ -6,6 +6,7 @@ import { auth, cmd, keepAuthed, useConnected, useFullState, useSfx } from '../li
 import { playSfx, unlockAudio } from '../lib/sfx';
 import { LifelineBadge, Logo, TimerRing } from '../components/Common';
 import QuestionBank from '../components/QuestionBank';
+import ChatBox from '../components/Chat';
 import { useCountdown, fmt } from '../lib/useCountdown';
 
 const PHASE_BANK: Partial<Record<Phase, Bank>> = { bomb: 'bomb', tiebreak: 'tiebreak', paper: 'paper', lifeline: 'lifeline', buzzer: 'buzzer' };
@@ -267,7 +268,7 @@ function LiveControl({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promi
 
       {/* RIGHT: teams */}
       <div className="space-y-4">
-        <HostMessagePanel s={s} run={run} />
+        <ChatBox s={s} run={run} me="admin" />
         {onstage || s.phase === 'results' ? <Scoreboard s={s} run={run} /> : <FloorInfo s={s} />}
         <DevicesPanel s={s} run={run} />
         <div className="panel max-h-64 overflow-auto">
@@ -650,45 +651,6 @@ export function ClipsPanel({ s, run, host }: { s: ShowState; run: (c: AdminComma
           {busy ? 'Uploading…' : '+ Upload video / audio / image'}
           <input type="file" accept="video/*,audio/*,image/*,.mp3,.mp4,.m4a,.wav,.mov,.webm" className="hidden" disabled={busy} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
         </label>
-      )}
-    </div>
-  );
-}
-
-const QUICK_MSGS = ['Wrap up', 'Stretch 30 seconds', 'Slow down', 'Speed up', 'Go to next question', 'Announce the break', 'Check the mic', 'Lifeline coming'];
-
-function HostMessagePanel({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
-  const [text, setText] = useState('');
-  const send = async (t: string) => {
-    if (!t.trim()) return;
-    await run({ type: 'hostMessage', text: t });
-    setText('');
-  };
-  const last = s.hostMessages[0];
-  return (
-    <div className="panel">
-      <div className="panel-title">Message the host (shows on /host)</div>
-      <form
-        className="flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void send(text);
-        }}
-      >
-        <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a message…" />
-        <button className="btn-gold">Send</button>
-      </form>
-      <div className="mt-2 flex flex-wrap gap-1">
-        {QUICK_MSGS.map((m) => (
-          <button key={m} className="rounded bg-ink-700 px-2 py-0.5 text-[11px] hover:bg-ink-600" onClick={() => send(m)}>
-            {m}
-          </button>
-        ))}
-      </div>
-      {last && (
-        <div className="mt-2 text-xs text-slate-400">
-          Last: “{last.text}” — <span className={last.seen ? 'text-win' : 'text-gold'}>{last.seen ? '✓ seen by host' : 'not seen yet'}</span>
-        </div>
       )}
     </div>
   );

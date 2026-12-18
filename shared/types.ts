@@ -223,6 +223,7 @@ export interface HostMessage {
   text: string;
   at: number;
   seen: boolean;
+  from: 'admin' | 'host';
 }
 
 export interface MediaControl {
@@ -278,7 +279,7 @@ export type AdminCommand =
   | { type: 'setStage'; stage: QuestionStage }
   | { type: 'clearQuestion' }
   | { type: 'lockOption'; option: OptionKey | null }
-  | { type: 'hostMessage'; text: string }
+  | { type: 'hostMessage'; text: string; from?: 'admin' | 'host' }
   | { type: 'hostSeen'; id: string }
   | { type: 'addClip'; name: string; url: string; clipType: Clip['type'] }
   | { type: 'deleteClip'; id: string }
@@ -326,6 +327,7 @@ export const HOST_COMMANDS: AdminCommand['type'][] = [
   'clearQuestion',
   'lockOption',
   'hostSeen',
+  'hostMessage',
   'playClip',
   'stopClip',
   'timerStart',
