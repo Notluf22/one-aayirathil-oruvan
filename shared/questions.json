@@ -68,7 +68,13 @@
   "answer": "C",
   "hostNotes": "Logo explanation • Call Jose Jacob if possible; Logo meaning",
   "cueNotes": "IMAGE CUE: Display 4 Jesus Youth logo emblems (A, B, C, D) on LED screen — Option C is the official Jesus Youth logo.",
-  "timerSec": 30
+  "timerSec": 30,
+  "optionImages": {
+   "A": "/show-media/emblem-A.png",
+   "B": "/show-media/emblem-B.png",
+   "C": "/show-media/emblem-C.png",
+   "D": "/show-media/emblem-D.png"
+  }
  },
  {
   "id": "q-r1-3",
@@ -92,7 +98,11 @@
   "answer": "D",
   "hostNotes": "Jubilee Conference Trivia",
   "cueNotes": "AUDIO CUE: Play Jubilee Conference theme song audio clip before/during question.",
-  "timerSec": 30
+  "timerSec": 30,
+  "media": {
+   "type": "audio",
+   "url": "/show-media/theme-song.mp3"
+  }
  },
  {
   "id": "q-r1-4",
@@ -140,7 +150,11 @@
   "answer": "B",
   "hostNotes": "What is Ecclesiastical Advisor; talk about Palli Achan",
   "cueNotes": "AUDIO CUE: Play voice audio clip of Bishop Alex Joseph Vadakumthala.",
-  "timerSec": 30
+  "timerSec": 30,
+  "media": {
+   "type": "audio",
+   "url": "/show-media/bishop-voice.mp3"
+  }
  },
  {
   "id": "q-r1-6",
@@ -212,7 +226,11 @@
   "answer": "B",
   "hostNotes": "Team 2 — Question 1 (Rexband WYD performance clip)",
   "cueNotes": "VIDEO + AUDIO CUE: Play Rexband World Youth Day performance clip (Rio de Janeiro, 2013) on screen with full auditorium audio.",
-  "timerSec": 0
+  "timerSec": 0,
+  "media": {
+   "type": "video",
+   "url": "/show-media/wyd-rexband.mp4"
+  }
  },
  {
   "id": "q-life-3",
