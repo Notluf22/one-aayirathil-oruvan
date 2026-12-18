@@ -219,6 +219,7 @@ app.post('/api/sheet-sync-show', async (req, res) => {
       q.media ??= prev.media;
       q.hostNotes ??= prev.hostNotes;
       q.cueNotes ??= prev.cueNotes;
+      q.afterClip ??= prev.afterClip;
       q.textMl ??= prev.textMl;
       q.optionsMl ??= prev.optionsMl;
       if (!q.timerSec) q.timerSec = prev.timerSec;

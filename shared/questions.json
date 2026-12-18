@@ -74,7 +74,8 @@
    "B": "/show-media/emblem-B.png",
    "C": "/show-media/emblem-C.png",
    "D": "/show-media/emblem-D.png"
-  }
+  },
+  "afterClip": "jy-logo"
  },
  {
   "id": "q-r1-3",
@@ -181,281 +182,6 @@
   "timerSec": 30
  },
  {
-  "id": "q-life-1",
-  "bank": "lifeline",
-  "order": 1,
-  "label": "Team 1 • Q1",
-  "text": "As an International Association of the Faithful approved by the Holy See, under which specific Vatican Dicastery is the Jesus Youth movement officially placed?",
-  "textMl": "പരിശുദ്ധ സിംഹാസനം അംഗീകരിച്ച അന്താരാഷ്ട്ര വിശ്വാസി സമൂഹം എന്ന നിലയിൽ, ജീസസ് യൂത്ത് പ്രസ്ഥാനം വത്തിക്കാനിലെ ഏത് ഡിക്കാസ്റ്ററിയുടെ കീഴിലാണ് ഔദ്യോഗികമായി പ്രവർത്തിക്കുന്നത്?",
-  "options": {
-   "A": "Dicastery for Evangelization",
-   "B": "Dicastery for the Laity, the Family and Life",
-   "C": "Dicastery for Culture and Education",
-   "D": "Dicastery for the Eastern Churches"
-  },
-  "optionsMl": {
-   "A": "ഡിക്കാസ്റ്ററി ഫോർ ഇവാഞ്ചലൈസേഷൻ (Dicastery for Evangelization)",
-   "B": "ഡിക്കാസ്റ്ററി ഫോർ ദി ലെയ്റ്റി, ദി ഫാമിലി ആൻഡ് ലൈഫ് (Dicastery for the Laity, the Family and Life)",
-   "C": "ഡിക്കാസ്റ്ററി ഫോർ കൾച്ചർ ആൻഡ് എജ്യുക്കേഷൻ (Dicastery for Culture and Education)",
-   "D": "ഡിക്കാസ്റ്ററി ഫോർ ദി ഈസ്റ്റേൺ ചർച്ചസ് (Dicastery for the Eastern Churches)"
-  },
-  "answer": "B",
-  "hostNotes": "Team 1 — Question 1 (Vatican Dicastery)",
-  "cueNotes": "AUDIO CUE: On-stage Lifeline Round background music bed (per On stage sheet).",
-  "timerSec": 0
- },
- {
-  "id": "q-life-2",
-  "bank": "lifeline",
-  "order": 2,
-  "label": "Team 2 • Q1",
-  "text": "Watch and listen carefully to this performance clip on the screen. Which specific World Youth Day gathering—including its host city and year—is featured in this video?",
-  "textMl": "സ്ക്രീനിൽ പ്രദർശിപ്പിക്കുന്ന ഈ റെക്സ്‌ബാൻഡ് വീഡിയോ ശ്രദ്ധിക്കുക. ഏത് ലോക യുവജന സംഗമമാണ് (World Youth Day)—നഗരവും വർഷവും ഉൾപ്പെടെ—ഈ ദൃശ്യങ്ങളിൽ കാണിച്ചിരിക്കുന്നത്?",
-  "options": {
-   "A": "Madrid, 2011",
-   "B": "Rio de Janeiro, 2013",
-   "C": "Kraków, 2016",
-   "D": "Panama City, 2019"
-  },
-  "optionsMl": {
-   "A": "മാഡ്രിഡ്, 2011 (Madrid, 2011)",
-   "B": "റിയോ ഡി ജനീറോ, 2013 (Rio de Janeiro, 2013)",
-   "C": "ക്രാക്കോവ്, 2016 (Kraków, 2016)",
-   "D": "പനാമ സിറ്റി, 2019 (Panama City, 2019)"
-  },
-  "answer": "B",
-  "hostNotes": "Team 2 — Question 1 (Rexband WYD performance clip)",
-  "cueNotes": "VIDEO + AUDIO CUE: Play Rexband World Youth Day performance clip (Rio de Janeiro, 2013) on screen with full auditorium audio.",
-  "timerSec": 0,
-  "media": {
-   "type": "video",
-   "url": "/show-media/wyd-rexband.mp4"
-  }
- },
- {
-  "id": "q-life-3",
-  "bank": "lifeline",
-  "order": 3,
-  "label": "Team 3 • Q1",
-  "text": "Each month, the Jesus Youth movement reflects on a chosen passage of Sacred Scripture. Which Bible passage heading has been selected as the scriptural theme for reflection in December 2026?",
-  "textMl": "ഓരോ മാസവും ജീസസ് യൂത്ത് പ്രസ്ഥാനം ഒരു തിരുവചനത്തെ ആധാരമാക്കി വിചിന്തനം നടത്താറുണ്ട്. 2026 ഡിസംബർ മാസത്തെ വിചിന്തനത്തിനായി തിരഞ്ഞെടുത്തിരിക്കുന്ന തിരുവചന ഭാഗത്തിന്റെ തലക്കെട്ട് ഏതാണ്?",
-  "options": {
-   "A": "God Disciplines His Children",
-   "B": "The Example of Jesus",
-   "C": "Marks of the True Christian",
-   "D": "Trial and Temptation"
-  },
-  "optionsMl": {
-   "A": "ദൈവകൃപ നിരസിക്കുന്നതിനെതിരെയുള്ള മുന്നറിയിപ്പുകൾ (Warnings against Rejecting God's Grace)",
-   "B": "യേശുവിന്റെ മാതൃക (The Example of Jesus)",
-   "C": "യഥാർത്ഥ ക്രിസ്ത്യാനിയുടെ അടയാളങ്ങൾ (Marks of the True Christian)",
-   "D": "പരീക്ഷണവും പ്രലോഭനവും (Trial and Temptation)"
-  },
-  "answer": "A",
-  "hostNotes": "Team 3 — Question 1 (December 2026 Monthly Scripture Theme)",
-  "timerSec": 0
- },
- {
-  "id": "q-life-4",
-  "bank": "lifeline",
-  "order": 4,
-  "label": "Team 4 • Q1",
-  "text": "The word \"Kairos\" holds deep significance in Christian spirituality and Jesus Youth ministry. Literally translated from Greek, what does the word \"Kairos\" mean?",
-  "textMl": "ക്രൈസ്തവ ആത്മീയതയിലും ജീസസ് യൂത്ത് ശുശ്രൂഷയിലും \"Kairos\" എന്ന വാക്കിന് വലിയ പ്രാധാന്യമുണ്ട്. ഗ്രീക്ക് പദമായ \"Kairos\" എന്നതിന്റെ അക്ഷരാർത്ഥം എന്താണ്?",
-  "options": {
-   "A": "Chronological or sequential clock time (Chronos)",
-   "B": "Eternal, timeless, and divine existence (Aion)",
-   "C": "A sacred vow or covenant of discipleship",
-   "D": "A special time of Grace"
-  },
-  "optionsMl": {
-   "A": "ഘടികാരസമയം അഥവാ ക്രമാനുഗതമായ സമയം (Chronos)",
-   "B": "നിത്യവും അനന്തവുമായ കാലം (Aion)",
-   "C": "ശിഷ്യത്വത്തിന്റെ വിശുദ്ധ ഉടമ്പടി",
-   "D": "ഉചിതമായ, നിയുക്തമായ അഥവാ ദൈവം നിശ്ചയിച്ച സമയം"
-  },
-  "answer": "D",
-  "hostNotes": "Team 4 — Question 1 (Meaning of Kairos)",
-  "timerSec": 0
- },
- {
-  "id": "q-life-5",
-  "bank": "lifeline",
-  "order": 5,
-  "label": "Team 5 • Q1",
-  "text": "Bringing women together in prayer, fellowship, and encouragement each month, what is the official name of the monthly online gathering hosted by the Jesus Youth Women's Network?",
-  "textMl": "പ്രാർത്ഥനയിലും കൂട്ടായ്മയിലും പ്രോത്സാഹനത്തിലും സ്ത്രീകളെ ഒരുമിപ്പിക്കുന്നതിനായി ജീസസ് യൂത്ത് വിമൻസ് നെറ്റ്വർക്ക് എല്ലാ മാസവും ഓൺലൈനായി സംഘടിപ്പിക്കുന്ന വനിതാ സംഗമത്തിന്റെ ഔദ്യോഗിക പേര് എന്താണ്?",
-  "options": {
-   "A": "Fiat",
-   "B": "Magnificat",
-   "C": "Miriam",
-   "D": "Ruth"
-  },
-  "optionsMl": {
-   "A": "ഫിയാത്ത് (Fiat)",
-   "B": "മഗ്നിഫിക്കറ്റ് (Magnificat)",
-   "C": "മിറിയം (Miriam)",
-   "D": "റൂത്ത് (Ruth)"
-  },
-  "answer": "B",
-  "hostNotes": "Team 5 — Question 1 (JY Women's Network monthly gathering)",
-  "timerSec": 0
- },
- {
-  "id": "q-life-6",
-  "bank": "lifeline",
-  "order": 6,
-  "label": "Team 6 • Q1",
-  "text": "Formation is a lifelong journey of discipleship in Jesus Youth, structured around five progressive stages. Can you name all five phases of formation in the Jesus Youth movement in order?",
-  "textMl": "ജീസസ് യൂത്ത് പ്രസ്ഥാനത്തിൽ ശിഷ്യത്വത്തിലേക്കുള്ള രൂപീകരണം അഞ്ച് ഘട്ടങ്ങളിലായാണ് ക്രമീകരിച്ചിരിക്കുന്നത്. ജീസസ് യൂത്ത് പ്രസ്ഥാനത്തിലെ ആ അഞ്ച് രൂപീകരണ ഘട്ടങ്ങൾ ഏതെല്ലാമാണെന്ന് പറയാമോ?",
-  "options": {
-   "A": "Contact, Connect, Committed, Confirmed, Covenant",
-   "B": "Discovery, Companion, Committed, Commissioned, Covenant",
-   "C": "Contact, Companion, Committed, Confirmed, Covenant",
-   "D": "Call, Companion, Consecrated, Confirmed, Covenant"
-  },
-  "optionsMl": {
-   "A": "കോൺടാക്ട് ഫേസ്, കണക്ട് ഫേസ്, കമ്മിറ്റഡ് ഫേസ്, കൺഫേംഡ് ഫേസ്, കവനന്റ് ഫേസ്",
-   "B": "ഡിസ്കവറി ഫേസ്, കമ്പാനിയൻ ഫേസ്, കമ്മിറ്റഡ് ഫേസ്, കമ്മീഷൻഡ് ഫേസ്, കവനന്റ് ഫേസ്",
-   "C": "കോൺടാക്ട് ഫേസ്, കമ്പാനിയൻ ഫേസ്, കമ്മിറ്റഡ് ഫേസ്, കൺഫേംഡ് ഫേസ്, കവനന്റ് ഫേസ്",
-   "D": "കോൾ ഫേസ്, കമ്പാനിയൻ ഫേസ്, കോൺസെക്രേറ്റഡ് ഫേസ്, കൺഫേംഡ് ഫേസ്, കവനന്റ് ഫേസ്"
-  },
-  "answer": "C",
-  "hostNotes": "Team 6 — Question 1 (Five phases of JY Formation)",
-  "timerSec": 0
- },
- {
-  "id": "q-life-7",
-  "bank": "lifeline",
-  "order": 7,
-  "label": "Team 1 • Q2",
-  "text": "Name the episcopal conference that officially recognized Jesus Youth as a National Association of the Faithful:",
-  "textMl": "ജീസസ് യൂത്തിനെ ഒരു ദേശീയ വിശ്വാസി സമൂഹമായി (National Association of the Faithful) ഔദ്യോഗികമായി അംഗീകരിച്ച മെത്രാൻ സമിതി ഏതാണ്?",
-  "options": {
-   "A": "Conference of Catholic Bishops of India (CCBI)",
-   "B": "Catholic Bishops' Conference of India (CBCI)",
-   "C": "Kerala Catholic Bishops' Council (KCBC)",
-   "D": "United States Conference of Catholic Bishops (USCCB)"
-  },
-  "optionsMl": {
-   "A": "കോൺഫറൻസ് ഓഫ് കാത്തലിക് ബിഷപ്പ്സ് ഓഫ് ഇന്ത്യ (CCBI)",
-   "B": "കാത്തലിക് ബിഷപ്പ്സ് കോൺഫറൻസ് ഓഫ് ഇന്ത്യ (CBCI)",
-   "C": "കേരള കാത്തലിക് ബിഷപ്പ്സ് കൗൺസിൽ (KCBC)",
-   "D": "യുണൈറ്റഡ് സ്റ്റേറ്റ്സ് കോൺഫറൻസ് ഓഫ് കാത്തലിക് ബിഷപ്പ്സ് (USCCB)"
-  },
-  "answer": "B",
-  "hostNotes": "Team 1 — Question 2 (CBCI National Recognition)",
-  "timerSec": 0
- },
- {
-  "id": "q-life-8",
-  "bank": "lifeline",
-  "order": 8,
-  "label": "Team 2 • Q2",
-  "text": "Established in 1997 to reach out to young people creatively, which prominent Jesus Youth ministry was founded in that year?",
-  "textMl": "ക്രൈസ്തവ മാധ്യമങ്ങളിലൂടെയും പ്രസിദ്ധീകരണങ്ങളിലൂടെയും യുവജനങ്ങളെ പ്രചോദിപ്പിക്കുന്നതിനും രൂപപ്പെടുത്തുന്നതിനുമായി 1997-ൽ ആരംഭിച്ച ജീസസ് യൂത്ത് ശുശ്രൂഷ ഏതാണ്?",
-  "options": {
-   "A": "Media",
-   "B": "Rexband",
-   "C": "Audio Visual",
-   "D": "Kairos"
-  },
-  "optionsMl": {
-   "A": "ജീസസ് യൂത്ത് മീഡിയ (Jesus Youth Media)",
-   "B": "റെക്സ്ബാൻഡ് (Rexband)",
-   "C": "ഓഡിയോ വിഷ്വൽ (Audio Visual)",
-   "D": "കൈറോസ് (Kairos)"
-  },
-  "answer": "D",
-  "hostNotes": "Team 2 — Question 2 (Kairos founded in 1997)",
-  "timerSec": 0
- },
- {
-  "id": "q-life-9",
-  "bank": "lifeline",
-  "order": 9,
-  "label": "Team 3 • Q2",
-  "text": "According to the statutes and formation structure of the Jesus Youth movement, how is a \"Regular Member\" officially defined in terms of their ongoing journey?",
-  "textMl": "ജീസസ് യൂത്ത് പ്രസ്ഥാനത്തിന്റെ നിയമാവലിയും രൂപീകരണ ഘടനയും അനുസരിച്ച്, ഒരു \"റെഗുലർ അംഗം\" (Regular Member) എന്നത് അവരുടെ തുടർയാത്രയുടെ അടിസ്ഥാനത്തിൽ എങ്ങനെയാണ് ഔദ്യോഗികമായി നിർവചിക്കപ്പെടുന്നത്?",
-  "options": {
-   "A": "One who attends households monthly",
-   "B": "One who has completed the Contact and Companion Phases as an Associate Member",
-   "C": "One who is in the Committed, Confirmed, or Covenant Phases",
-   "D": "One who attended at least a single Jesus Youth program"
-  },
-  "optionsMl": {
-   "A": "എല്ലാ മാസവും ഹൗസ്ഹോൾഡ് പ്രാർത്ഥനാ കൂട്ടായ്മയിൽ പങ്കെടുക്കുന്ന വ്യക്തി",
-   "B": "അസോസിയേറ്റ് അംഗമായി കോൺടാക്ട്, കമ്പാനിയൻ ഘട്ടങ്ങൾ പൂർത്തിയാക്കിയ വ്യക്തി",
-   "C": "കമ്മിറ്റഡ്, കൺഫേംഡ്, അല്ലെങ്കിൽ കവനന്റ് ഘട്ടങ്ങളിലൂടെ തുടർച്ചയായ പുനഃസമർപ്പണ യാത്രയിൽ (Recommitment journey) ആയിരിക്കുന്ന വ്യക്തി",
-   "D": "കുറഞ്ഞത് ഒരു ജീസസ് യൂത്ത് പ്രോഗ്രാമിലെങ്കിലും പങ്കെടുത്തിട്ടുള്ള വ്യക്തി"
-  },
-  "answer": "C",
-  "hostNotes": "Team 3 — Question 2 (Definition of Regular Member)",
-  "timerSec": 0
- },
- {
-  "id": "q-life-10",
-  "bank": "lifeline",
-  "order": 10,
-  "label": "Team 4 • Q2",
-  "text": "Coordinating the various ministries and outreach across the state, where is the Jesus Youth Kerala office—including the name of the centre and its location—situated?",
-  "textMl": "ജീസസ് യൂത്ത് കേരള ഓഫീസ് (കേന്ദ്രത്തിന്റെ പേരും സ്ഥലവും ഉൾപ്പെടെ) എവിടെയാണ് സ്ഥിതി ചെയ്യുന്നത്?",
-  "options": {
-   "A": "Emmaus, Kalamassery",
-   "B": "Abode, Kakkanad",
-   "C": "Emmaus, Edappally",
-   "D": "Renewal Centre, Kaloor"
-  },
-  "optionsMl": {
-   "A": "എമ്മാവൂസ്, കളമശ്ശേരി (Emmaus, Kalamassery)",
-   "B": "അബോഡ്, കാക്കനാട് (Abode, Kakkanad)",
-   "C": "എമ്മാവൂസ്, ഇടപ്പള്ളി (Emmaus, Edappally)",
-   "D": "റിന്യൂവൽ സെന്റർ, കലൂർ (Renewal Centre, Kaloor)"
-  },
-  "answer": "A",
-  "hostNotes": "Team 4 — Question 2 (JY Kerala Office — Emmaus, Kalamassery)",
-  "timerSec": 0
- },
- {
-  "id": "q-life-11",
-  "bank": "lifeline",
-  "order": 11,
-  "label": "Team 5 • Q2",
-  "text": "A small group that regularly comes together for prayer, fellowship, sharing and spiritual growth",
-  "options": {
-   "A": "Household",
-   "B": "Cell",
-   "C": "Core Team",
-   "D": "Zonal Council"
-  },
-  "answer": "B",
-  "hostNotes": "Added from On-stage sheet note ('Cell Question') since Team 5 Q2 cell was blank in Round 2 sheet — edit freely in Question Bank.",
-  "timerSec": 0
- },
- {
-  "id": "q-life-12",
-  "bank": "lifeline",
-  "order": 12,
-  "label": "Team 6 • Q2",
-  "text": "After more than 12,000 young people came together in Bengaluru for an unforgettable Jaago 2025, on which official dates will Jaago 2027 be conducted?",
-  "textMl": "ബെംഗളൂരുവിൽ 12,000-ത്തിലധികം യുവജനങ്ങൾ ഒരുമിച്ചുകൂടിയ അവിസ്മരണീയമായ ജാഗോ 2025-ന് ശേഷം, വിശ്വാസത്തിന്റെയും സംഗീതത്തിന്റെയും കൂട്ടായ്മയുടെയും അടുത്ത വലിയ സംഗമത്തിനായുള്ള കൗണ്ട്ഡൗൺ ആരംഭിച്ചുകഴിഞ്ഞു! ജീസസ് യൂത്ത് ഇന്ത്യയുടെ ഈ പ്രമുഖ ദേശീയ യുവജന സമ്മേളനമായ ജാഗോ 2027 (Jaago 2027) ഔദ്യോഗികമായി എന്നാണ് നടത്തപ്പെടുന്നത്?",
-  "options": {
-   "A": "October 1–4, 2027",
-   "B": "October 7–10, 2027",
-   "C": "December 23–26, 2027",
-   "D": "December 27–30, 2027"
-  },
-  "optionsMl": {
-   "A": "2027 ഒക്ടോബർ 1–4 (October 1–4, 2027)",
-   "B": "2027 ഒക്ടോബർ 7–10 (October 7–10, 2027)",
-   "C": "2027 ഡിസംബർ 23–26 (December 23–26, 2027)",
-   "D": "2027 ഡിസംബർ 27–30 (December 27–30, 2027)"
-  },
-  "answer": "B",
-  "hostNotes": "Team 6 — Question 2 (Jaago 2027 dates)",
-  "timerSec": 0
- },
- {
   "id": "q-buzz-1",
   "bank": "buzzer",
   "order": 1,
@@ -471,8 +197,8 @@
   "order": 2,
   "label": "B2",
   "text": "The movement is blessed with many Jesus Youth priests. Can you name any two Jesus Youth priests?",
-  "answerText": "Any two Jesus Youth priests (Host verifies)",
-  "hostNotes": "Input: JY priesthood — all achanmar",
+  "answerText": "Any two of: Fr. Ditto, Fr. Das, Fr. Antony Xaviour, Fr. Mathew Jacob, Fr. Chris Collaso",
+  "hostNotes": "Input: JY priesthood — all achanmar Accept any two Jesus Youth priests. Listed names: Fr. Ditto, Fr. Das, Fr. Antony Xaviour, Fr. Mathew Jacob, Fr. Chris Collaso.",
   "cueNotes": "VIDEO + AUDIO CUE: Play 'go vlog' clip (per Buzzer sheet).",
   "timerSec": 0
  },
@@ -1340,5 +1066,263 @@
   "answerText": "(Enter the correct order here in Admin → Questions)",
   "hostNotes": "Hand out paper & pens. First 12 correct answers qualify for the stage.",
   "timerSec": 120
+ },
+ {
+  "id": "q-life-1",
+  "bank": "lifeline",
+  "order": 1,
+  "label": "Team 1 • Q1",
+  "text": "As an International Association of the Faithful approved by the Holy See, under which specific Vatican Dicastery is the Jesus Youth movement officially placed?",
+  "options": {
+   "A": "Dicastery for Evangelization",
+   "B": "Dicastery for the Laity, the Family and Life",
+   "C": "Dicastery for Culture and Education",
+   "D": "Dicastery for the Eastern Churches"
+  },
+  "answer": "B",
+  "timerSec": 0,
+  "cueNotes": "AUDIO CUE: On-stage Lifeline Round background music bed (per On stage sheet)."
+ },
+ {
+  "id": "q-life-2",
+  "bank": "lifeline",
+  "order": 2,
+  "label": "Team 2 • Q1",
+  "text": "Watch and listen carefully to this performance clip on the screen. Which specific World Youth Day gathering—including its host city and year—is featured in this video?",
+  "options": {
+   "A": "Madrid, 2011",
+   "B": "Rio de Janeiro, 2013",
+   "C": "Kraków, 2016",
+   "D": "Panama City, 2019"
+  },
+  "answer": "B",
+  "timerSec": 0,
+  "hostNotes": "About Jesus youth Bands and their involvement in World Youth days.",
+  "media": {
+   "type": "video",
+   "url": "/show-media/wyd-rexband.mp4"
+  },
+  "cueNotes": "VIDEO + AUDIO CUE: Play Rexband World Youth Day performance clip (Rio de Janeiro, 2013) on screen with full auditorium audio."
+ },
+ {
+  "id": "q-life-3",
+  "bank": "lifeline",
+  "order": 3,
+  "label": "Team 3 • Q1",
+  "text": "Bringing women together in prayer, fellowship, and encouragement each month, what is the official name of the monthly online gathering hosted by the Jesus Youth Kerala Women's Network?",
+  "options": {
+   "A": "Feminine Genius",
+   "B": "Magnificat",
+   "C": "Bethany Circle",
+   "D": "Sisters in Christ"
+  },
+  "answer": "B",
+  "timerSec": 0,
+  "hostNotes": "Promote Magnificat"
+ },
+ {
+  "id": "q-life-4",
+  "bank": "lifeline",
+  "order": 4,
+  "label": "Team 4 • Q1",
+  "text": "Formation is a lifelong journey of discipleship in Jesus Youth, structured around five progressive stages. Can you name all five phases of formation in the Jesus Youth movement in order?",
+  "options": {
+   "A": "Contact, Connect, Committed, Confirmed, Covenant",
+   "B": "Discovery, Companion, Committed, Commissioned, Covenant",
+   "C": "Contact, Companion, Committed, Confirmed, Covenant",
+   "D": "Call, Companion, Consecrated, Confirmed, Covenant"
+  },
+  "answer": "C",
+  "timerSec": 0,
+  "hostNotes": "Explain the formation courses of Each phases"
+ },
+ {
+  "id": "q-life-5",
+  "bank": "lifeline",
+  "order": 5,
+  "label": "Team 5 • Q1",
+  "text": "Name the episcopal conference that officially recognized Jesus Youth as a National Association of the Faithful:",
+  "options": {
+   "A": "Conference of Catholic Bishops of India (CCBI)",
+   "B": "Catholic Bishops’ Conference of India (CBCI)",
+   "C": "Kerala Catholic Bishops’ Conference (KCBC)",
+   "D": "United States Conference of Catholic Bishops (USCCB)"
+  },
+  "answer": "B",
+  "timerSec": 0,
+  "hostNotes": "About Bishop Abrahaham Viruthukulangara and How did we reach CBCI"
+ },
+ {
+  "id": "q-life-6",
+  "bank": "lifeline",
+  "order": 6,
+  "label": "Team 6 • Q1",
+  "text": "Which is the first Catholic Band formed in Jesus youth?",
+  "options": {
+   "A": "Rex Band",
+   "B": "Master Plan",
+   "C": "Acts of the Apostles",
+   "D": "Vox Christi"
+  },
+  "answer": "A",
+  "timerSec": 0,
+  "hostNotes": "The contemporary initiatives of Jesus youth Movement. Keep rex band as an example"
+ },
+ {
+  "id": "q-life-7",
+  "bank": "lifeline",
+  "order": 7,
+  "label": "Team 1 • Q2",
+  "text": "Coordinating the various ministries and outreach across the state, where is the Jesus Youth Kerala office—including the name of the centre and its location—situated?",
+  "options": {
+   "A": "Emmaus, Kalamassery",
+   "B": "Abode, Kakkanad",
+   "C": "POC, Palarivattom",
+   "D": "Renewal Centre, Kaloor"
+  },
+  "answer": "A",
+  "timerSec": 0
+ },
+ {
+  "id": "q-life-8",
+  "bank": "lifeline",
+  "order": 8,
+  "label": "Team 2 • Q2",
+  "text": "Who is defined as a Full Member in the Jesus Youth movement?",
+  "options": {
+   "A": "One who attends households monthly",
+   "B": "One who has completed the Contact and Companion Phases as an Associate Member",
+   "C": "One who is on an ongoing recommitment journey through the Committed, Confirmed, or Covenant Phases",
+   "D": "One who attended at least a single Jesus Youth program"
+  },
+  "answer": "C",
+  "timerSec": 0,
+  "hostNotes": "Prompt the Break Tack happening today afternoon 2:00 PM on the topic The Journey oof Becoming"
+ },
+ {
+  "id": "q-life-9",
+  "bank": "lifeline",
+  "order": 9,
+  "label": "Team 3 • Q2",
+  "text": "Each month, the Jesus Youth movement reflects on a chosen passage of Sacred Scripture. Which Bible passage heading has been selected as the scriptural theme for reflection in December 2026?",
+  "options": {
+   "A": "God Disciplines His Children",
+   "B": "God is with us",
+   "C": "Marks of the True Christian",
+   "D": "Good News to others"
+  },
+  "answer": "A",
+  "timerSec": 0,
+  "hostNotes": "Encourage the participants to go through the monthly reflection and Jesus youth apps. The wall paper feature."
+ },
+ {
+  "id": "q-life-10",
+  "bank": "lifeline",
+  "order": 10,
+  "label": "Team 4 • Q2",
+  "text": "After more than 12,000 young people came together in Bengaluru for an unforgettable Jaago 2025, On which official dates will Jaago 2027 be conducted?",
+  "options": {
+   "A": "October 1–4, 2027",
+   "B": "October 7–10, 2027",
+   "C": "December 23–26, 2027",
+   "D": "December 27–30, 2027"
+  },
+  "answer": "B",
+  "timerSec": 0,
+  "hostNotes": "Create a Hype for Jago 2027"
+ },
+ {
+  "id": "q-life-11",
+  "bank": "lifeline",
+  "order": 11,
+  "label": "Team 5 • Q2",
+  "text": "The word \"Kairos\" holds deep significance in Christian spirituality and Jesus Youth ministry. Literally translated from Greek, what does the word \"Kairos\" mean?",
+  "options": {
+   "A": "Chronological or sequential clock time (Chronos)",
+   "B": "Eternal, timeless, and divine existence (Aion)",
+   "C": "A sacred vow or covenant of discipleship",
+   "D": "A special time of Grace"
+  },
+  "answer": "D",
+  "timerSec": 0,
+  "hostNotes": "About Kairos"
+ },
+ {
+  "id": "q-life-12",
+  "bank": "lifeline",
+  "order": 12,
+  "label": "Team 6 • Q2",
+  "text": "Which saint is the Heavenly Patron of Jesus Youth Movement?",
+  "options": {
+   "A": "St. Francis of Assisi",
+   "B": "St. Carlo Acutis",
+   "C": "St. Therese of Lisuex",
+   "D": "St. Don Bosco"
+  },
+  "answer": "A",
+  "timerSec": 0,
+  "hostNotes": "Why do we have St. Francis of Assisi as our patron"
+ },
+ {
+  "id": "q-res-oldlife-8",
+  "bank": "reserve",
+  "order": 49,
+  "label": "Old lifeline: Team 2 • Q2",
+  "text": "Established in 1997 to reach out to young people creatively, which prominent Jesus Youth ministry was founded in that year?",
+  "textMl": "ക്രൈസ്തവ മാധ്യമങ്ങളിലൂടെയും പ്രസിദ്ധീകരണങ്ങളിലൂടെയും യുവജനങ്ങളെ പ്രചോദിപ്പിക്കുന്നതിനും രൂപപ്പെടുത്തുന്നതിനുമായി 1997-ൽ ആരംഭിച്ച ജീസസ് യൂത്ത് ശുശ്രൂഷ ഏതാണ്?",
+  "options": {
+   "A": "Media",
+   "B": "Rexband",
+   "C": "Audio Visual",
+   "D": "Kairos"
+  },
+  "optionsMl": {
+   "A": "ജീസസ് യൂത്ത് മീഡിയ (Jesus Youth Media)",
+   "B": "റെക്സ്ബാൻഡ് (Rexband)",
+   "C": "ഓഡിയോ വിഷ്വൽ (Audio Visual)",
+   "D": "കൈറോസ് (Kairos)"
+  },
+  "answer": "D",
+  "hostNotes": "Team 2 — Question 2 (Kairos founded in 1997)",
+  "timerSec": 0
+ },
+ {
+  "id": "q-res-oldlife-9",
+  "bank": "reserve",
+  "order": 50,
+  "label": "Old lifeline: Team 3 • Q2",
+  "text": "According to the statutes and formation structure of the Jesus Youth movement, how is a \"Regular Member\" officially defined in terms of their ongoing journey?",
+  "textMl": "ജീസസ് യൂത്ത് പ്രസ്ഥാനത്തിന്റെ നിയമാവലിയും രൂപീകരണ ഘടനയും അനുസരിച്ച്, ഒരു \"റെഗുലർ അംഗം\" (Regular Member) എന്നത് അവരുടെ തുടർയാത്രയുടെ അടിസ്ഥാനത്തിൽ എങ്ങനെയാണ് ഔദ്യോഗികമായി നിർവചിക്കപ്പെടുന്നത്?",
+  "options": {
+   "A": "One who attends households monthly",
+   "B": "One who has completed the Contact and Companion Phases as an Associate Member",
+   "C": "One who is in the Committed, Confirmed, or Covenant Phases",
+   "D": "One who attended at least a single Jesus Youth program"
+  },
+  "optionsMl": {
+   "A": "എല്ലാ മാസവും ഹൗസ്ഹോൾഡ് പ്രാർത്ഥനാ കൂട്ടായ്മയിൽ പങ്കെടുക്കുന്ന വ്യക്തി",
+   "B": "അസോസിയേറ്റ് അംഗമായി കോൺടാക്ട്, കമ്പാനിയൻ ഘട്ടങ്ങൾ പൂർത്തിയാക്കിയ വ്യക്തി",
+   "C": "കമ്മിറ്റഡ്, കൺഫേംഡ്, അല്ലെങ്കിൽ കവനന്റ് ഘട്ടങ്ങളിലൂടെ തുടർച്ചയായ പുനഃസമർപ്പണ യാത്രയിൽ (Recommitment journey) ആയിരിക്കുന്ന വ്യക്തി",
+   "D": "കുറഞ്ഞത് ഒരു ജീസസ് യൂത്ത് പ്രോഗ്രാമിലെങ്കിലും പങ്കെടുത്തിട്ടുള്ള വ്യക്തി"
+  },
+  "answer": "C",
+  "hostNotes": "Team 3 — Question 2 (Definition of Regular Member)",
+  "timerSec": 0
+ },
+ {
+  "id": "q-res-oldlife-11",
+  "bank": "reserve",
+  "order": 51,
+  "label": "Old lifeline: Team 5 • Q2",
+  "text": "A small group that regularly comes together for prayer, fellowship, sharing and spiritual growth",
+  "options": {
+   "A": "Household",
+   "B": "Cell",
+   "C": "Core Team",
+   "D": "Zonal Council"
+  },
+  "answer": "B",
+  "hostNotes": "Added from On-stage sheet note ('Cell Question') since Team 5 Q2 cell was blank in Round 2 sheet — edit freely in Question Bank.",
+  "timerSec": 0
  }
 ]

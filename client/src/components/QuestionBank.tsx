@@ -35,6 +35,13 @@ export default function QuestionBank({ s, run, secret }: { s: ShowState; run: (c
   return (
     <div className="grid gap-4 p-4 lg:grid-cols-[1fr_1.2fr]">
       <div className="space-y-3">
+        <div className="panel space-y-2">
+          <div className="panel-title">Built-in questions</div>
+          <p className="text-xs text-slate-400">The final question set that ships with the app (all rounds, answers, host inputs and media). Use this if the live site still shows older questions.</p>
+          <button className="btn-gold w-full" onClick={() => confirm('Replace ALL questions with the built-in final set? Any edits made on this site will be lost.') && run({ type: 'loadBuiltinQuestions' })}>
+            ⟳ Load built-in final questions
+          </button>
+        </div>
         <SheetSync s={s} secret={secret} />
         <div className="panel">
           <div className="panel-title">Excel import / export</div>
