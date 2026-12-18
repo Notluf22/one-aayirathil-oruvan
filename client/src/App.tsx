@@ -8,6 +8,7 @@ const AdminPage = lazy(() => import('./pages/AdminPage'));
 const HostPage = lazy(() => import('./pages/HostPage'));
 const PlayPage = lazy(() => import('./pages/PlayPage'));
 const CuesPage = lazy(() => import('./pages/CuesPage'));
+const WallPage = lazy(() => import('./pages/WallPage'));
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="/host" element={<HostPage />} />
         <Route path="/play" element={<PlayPage />} />
         <Route path="/cues" element={<CuesPage />} />
+        <Route path="/wall" element={<WallPage />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
     </Suspense>

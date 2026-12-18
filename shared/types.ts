@@ -213,6 +213,16 @@ export interface ShowState {
   playingClip: { id: string; nonce: number } | null;
   /** lifeline round: question already marked right/wrong (stops double-scoring on a double click) */
   markedQuestionId?: string | null;
+  /** the last ✓/✗ (shown on the buttons) with what it changed, so Correction can put it back */
+  lastMark?: LastMark | null;
+}
+
+export interface LastMark {
+  questionId: string | null;
+  teamId: number;
+  result: 'correct' | 'wrong';
+  points: number;
+  before: { teams: { id: number; score: number; lockedOut: boolean }[]; buzzer: BuzzerState; overlay: Overlay; markedQuestionId: string | null; scoreUndoLen: number };
 }
 
 export interface Clip {
@@ -306,6 +316,8 @@ export type AdminCommand =
   | { type: 'markCorrect'; teamId?: number }
   | { type: 'markWrong'; teamId?: number }
   | { type: 'undoScore' }
+  /** Correction: take back the last ✓/✗ exactly as if it never happened */
+  | { type: 'correctMark' }
   | { type: 'setLockout'; teamId: number; locked: boolean }
   | { type: 'setLifeline'; teamId: number; lifeline: LifelineId; status: LifelineStatus }
   | { type: 'startLifeline'; teamId: number; lifeline: LifelineId }
@@ -347,6 +359,7 @@ export const HOST_COMMANDS: AdminCommand['type'][] = [
   'passBuzzer',
   'markCorrect',
   'markWrong',
+  'correctMark',
   'setOverlay',
   'media',
 ];

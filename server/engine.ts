@@ -564,6 +564,7 @@ export class GameEngine {
         const id = this.contextTeamId(cmd.teamId);
         if (id === null) return { ok: false, error: 'No team in play' };
         const pts = s.phase === 'buzzer' ? s.settings.buzzerCorrect : s.settings.lifelineCorrect;
+        this.rememberMark(id, 'correct', pts);
         this.addScore(id, pts);
         if (s.phase === 'buzzer') {
           s.buzzer.status = 'locked';
@@ -580,6 +581,7 @@ export class GameEngine {
         const id = this.contextTeamId(cmd.teamId);
         if (id === null) return { ok: false, error: 'No team in play' };
         const pts = s.phase === 'buzzer' ? s.settings.buzzerWrong : s.settings.lifelineWrong;
+        this.rememberMark(id, 'wrong', pts);
         this.addScore(id, pts); // always snapshot, so Undo reverts exactly this mark
         this.sfx('wrong');
         if (s.phase === 'buzzer') {
@@ -594,6 +596,26 @@ export class GameEngine {
         }
         return { ok: true };
       }
+      case 'correctMark': {
+        const m = s.lastMark;
+        if (!m) return { ok: false, error: 'Nothing to correct' };
+        if (m.questionId !== s.currentQuestionId) return { ok: false, error: 'That mark was on an earlier question: fix the score with the +/− buttons' };
+        m.before.teams.forEach(({ id, score, lockedOut }) => {
+          const t = this.team(id);
+          if (t) {
+            t.score = score;
+            t.lockedOut = lockedOut;
+          }
+        });
+        s.buzzer = m.before.buzzer;
+        s.overlay = m.before.overlay;
+        s.markedQuestionId = m.before.markedQuestionId;
+        s.scoreUndo.length = Math.min(s.scoreUndo.length, m.before.scoreUndoLen);
+        this.clearTimer();
+        this.log(`Correction: took back ${m.result === 'correct' ? '✓' : '✗'} for ${this.team(m.teamId)?.name}`);
+        s.lastMark = null;
+        return { ok: true };
+      }
       case 'undoScore': {
         const snap = s.scoreUndo.pop();
         if (!snap) return { ok: false, error: 'Nothing to undo' };
@@ -602,6 +624,7 @@ export class GameEngine {
           if (t) t.score = score;
         });
         s.markedQuestionId = null;
+        s.lastMark = null;
         this.log('Score undo');
         return { ok: true };
       }
@@ -761,6 +784,23 @@ export class GameEngine {
     }
   }
 
+  private rememberMark(teamId: number, result: 'correct' | 'wrong', points: number) {
+    const s = this.state;
+    s.lastMark = {
+      questionId: s.currentQuestionId,
+      teamId,
+      result,
+      points,
+      before: {
+        teams: s.teams.map((t) => ({ id: t.id, score: t.score, lockedOut: t.lockedOut })),
+        buzzer: JSON.parse(JSON.stringify(s.buzzer)),
+        overlay: s.overlay,
+        markedQuestionId: s.markedQuestionId ?? null,
+        scoreUndoLen: s.scoreUndo.length,
+      },
+    };
+  }
+
   /** refuse a second right/wrong for the same answer (double clicks, admin + host both pressing) */
   private markGuard(): CommandResult | null {
     const s = this.state;
@@ -768,7 +808,7 @@ export class GameEngine {
       if (s.buzzer.status !== 'buzzed' || !this.activeBuzz()) return { ok: false, error: 'No team is answering right now' };
       return null;
     }
-    if (s.currentQuestionId && s.markedQuestionId === s.currentQuestionId) return { ok: false, error: 'Already marked for this question (use Undo score to change it)' };
+    if (s.currentQuestionId && s.markedQuestionId === s.currentQuestionId) return { ok: false, error: 'Already marked for this question: press Correction to change it' };
     return null;
   }
 

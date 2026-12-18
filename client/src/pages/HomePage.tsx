@@ -3,7 +3,8 @@ import { Logo } from '../components/Common';
 import { JoinQr } from './AdminPage';
 
 const TILES = [
-  { to: '/display', icon: '📺', title: 'Stage Display', sub: 'Projector / LED wall · 16:9' },
+  { to: '/display', icon: '📺', title: 'Stage Display', sub: 'Projector · fills the screen' },
+  { to: '/wall', icon: '🟦', title: 'LED Wall', sub: 'Keeps 16:9 on any wall size' },
   { to: '/admin', icon: '🎛️', title: 'Admin Console', sub: 'Runs the show · password' },
   { to: '/host', icon: '🎤', title: 'Host View', sub: 'Answers & notes · tablet' },
   { to: '/play', icon: '📱', title: 'Contestant', sub: 'Buzzer & lifelines · phone' },
