@@ -97,6 +97,19 @@ describe('buzzer round', () => {
     expect(e.state.teams[0].score).toBe(0);
   });
 
+  it('reveal after a buzz closes the buzz card so the answer is visible', () => {
+    e.command({ type: 'setPhase', phase: 'buzzer' });
+    e.command({ type: 'nextQuestion' });
+    e.command({ type: 'setStage', stage: 'full' });
+    e.join('dev-r1111111', 1, 'A', '1001');
+    e.command({ type: 'armBuzzer' });
+    e.buzz('dev-r1111111');
+    expect(e.state.overlay).toBe('buzz');
+    e.command({ type: 'setStage', stage: 'revealed' });
+    expect(e.state.overlay).toBe('none');
+    expect(e.publicState().question?.answerText).toBeTruthy();
+  });
+
   it('limits 2 devices per team and checks PIN', () => {
     expect(e.join('dev-x0000000', 1, 'a', '1002').ok).toBe(false); // another team's PIN
     e.join('dev-x1111111', 1, 'a', '1001');

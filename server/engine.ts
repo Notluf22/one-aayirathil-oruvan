@@ -398,7 +398,9 @@ export class GameEngine {
         if (cmd.stage === 'revealed' && prev !== 'revealed') {
           this.pauseTimer();
           this.sfx('reveal');
-          if (s.overlay === 'poll' || s.overlay === 'friend') s.overlay = 'none';
+          // the answer must be visible: close any overlay covering the question (buzz card, lifelines, scores)
+          if (s.overlay === 'poll' || s.overlay === 'friend' || s.overlay === 'buzz' || s.overlay === 'scores') s.overlay = 'none';
+          if (s.phase === 'buzzer') s.buzzer.status = 'locked';
         } else if (cmd.stage === 'full' || cmd.stage === 'options') {
           this.sfx('whoosh');
           s.media = { playing: true, restart: s.media.restart + 1 };
