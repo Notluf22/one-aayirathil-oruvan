@@ -105,8 +105,10 @@ function QuestionEditor({ q, run, secret, onDone }: { q: Question; run: (c: Admi
   const upload = async (file: File) => {
     const fd = new FormData();
     fd.append('file', file);
+    setErr('Uploading…');
     const r = await fetch('/api/media', { method: 'POST', body: fd, headers: { 'x-admin-password': secret } });
-    const j = await r.json();
+    const j = await r.json().catch(() => ({ error: `Upload failed (${r.status})` }));
+    setErr('');
     if (r.ok) set('media', { type: j.type, url: j.url });
     else setErr(j.error ?? 'Upload failed');
   };
@@ -196,7 +198,7 @@ function QuestionEditor({ q, run, secret, onDone }: { q: Question; run: (c: Admi
       <div className="flex items-center gap-2 text-sm">
         <label className="btn-ghost cursor-pointer">
           📎 Attach image / audio / video
-          <input type="file" accept="image/*,audio/*,video/*" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+          <input type="file" accept="image/*,audio/*,video/*,.mp3,.mp4,.m4a,.wav,.mov,.webm" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
         </label>
         <input className="input flex-1" placeholder="…or paste image/audio/video link" value={f.media?.url ?? ''} onChange={(e) => set('media', e.target.value ? { type: f.media?.type ?? 'image', url: e.target.value } : undefined)} />
         {f.media && (

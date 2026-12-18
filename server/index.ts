@@ -253,14 +253,24 @@ const upload = multer({
     destination: MEDIA_DIR,
     filename: (_req, file, cb) => cb(null, `${Date.now()}-${file.originalname.replace(/[^\w.-]+/g, '_')}`),
   }),
-  limits: { fileSize: 200 * 1024 * 1024 },
+  limits: { fileSize: 1024 * 1024 * 1024 },
 });
 
 app.post('/api/media', (req, res, next) => (isAdmin(req) ? next() : res.status(401).json({ error: 'unauthorised' })), upload.single('file'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'no file' });
+  // browsers (esp. on Windows) often send mp3/mp4/mov as application/octet-stream, so trust the extension too
   const mime = req.file.mimetype;
-  const type = mime.startsWith('image/') ? 'image' : mime.startsWith('audio/') ? 'audio' : mime.startsWith('video/') ? 'video' : null;
-  if (!type) return res.status(400).json({ error: 'Only image, audio or video files' });
+  const ext = path.extname(req.file.originalname).toLowerCase();
+  const byExt: Record<string, 'image' | 'audio' | 'video'> = {
+    '.png': 'image', '.jpg': 'image', '.jpeg': 'image', '.gif': 'image', '.webp': 'image', '.svg': 'image',
+    '.mp3': 'audio', '.wav': 'audio', '.m4a': 'audio', '.aac': 'audio', '.ogg': 'audio', '.oga': 'audio', '.flac': 'audio',
+    '.mp4': 'video', '.m4v': 'video', '.mov': 'video', '.webm': 'video', '.mkv': 'video', '.avi': 'video',
+  };
+  const type = mime.startsWith('image/') ? 'image' : mime.startsWith('audio/') ? 'audio' : mime.startsWith('video/') ? 'video' : (byExt[ext] ?? null);
+  if (!type) {
+    fs.rmSync(req.file.path, { force: true });
+    return res.status(400).json({ error: `Unsupported file type (${ext || mime}). Use an image, mp3/wav/m4a audio or mp4/webm/mov video.` });
+  }
   res.json({ url: `/media/${req.file.filename}`, type });
 });
 

@@ -610,8 +610,9 @@ export function ClipsPanel({ s, run, host }: { s: ShowState; run: (c: AdminComma
     const fd = new FormData();
     fd.append('file', file);
     const r = await fetch('/api/media', { method: 'POST', body: fd, headers: { 'x-admin-password': sessionStorage.getItem('one-admin-secret') ?? '' } });
-    const j = await r.json();
+    const j = await r.json().catch(() => ({ error: `Upload failed (${r.status})` }));
     if (r.ok) await run({ type: 'addClip', name: file.name.replace(/\.[^.]+$/, ''), url: j.url, clipType: j.type });
+    else alert(j.error ?? 'Upload failed');
     setBusy(false);
   };
   return (
@@ -647,7 +648,7 @@ export function ClipsPanel({ s, run, host }: { s: ShowState; run: (c: AdminComma
       {!host && (
         <label className="btn-ghost mt-2 w-full cursor-pointer">
           {busy ? 'Uploading…' : '+ Upload video / audio / image'}
-          <input type="file" accept="video/*,audio/*,image/*" className="hidden" disabled={busy} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+          <input type="file" accept="video/*,audio/*,image/*,.mp3,.mp4,.m4a,.wav,.mov,.webm" className="hidden" disabled={busy} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
         </label>
       )}
     </div>
