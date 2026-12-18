@@ -48,19 +48,23 @@ Runs identically **offline on a local stage Wi-Fi router** or **permanently depl
 
 > **Single-Instance Requirement:** Because buzzer timestamps (`process.hrtime.bigint()`), timers, and connected device slots live in one authoritative Node.js `GameEngine`, always run **1 instance / replica** (`numInstances: 1` / `numReplicas: 1`) with a mounted persistent volume for `DATA_DIR`.
 
-### Option 1: Deploy to Render (Blueprint)
+### Option 1: Deploy to Render (Free Tier Blueprint — No Credit Card Required)
 
-This repository includes a ready-to-use [`render.yaml`](./render.yaml):
+This repository includes a ready-to-use [`render.yaml`](./render.yaml) configured for Render's **100% Free tier**:
 
 1. Push this repository to GitHub / GitLab.
-2. In Render, click **New → Blueprint** and select the repository.
+2. In Render, click **New → Blueprint** and select the repository, then click **Apply**.
 3. Render automatically configures:
    - Docker build from `./Dockerfile`
+   - Free Web Service (`plan: free`, `numInstances: 1`) for Socket.IO consistency
    - Health check at `/api/health`
-   - Single instance (`numInstances: 1`) for Socket.IO consistency
-   - Persistent disk mounted at `/var/data` (`DATA_DIR=/var/data`)
-4. Set `ADMIN_PASSWORD` (and optionally `ROOM_PIN` / `PUBLIC_URL`) in the Render dashboard.
-5. Once live, open `https://<your-app>.onrender.com` — `/api/network-info` automatically detects the public HTTPS hostname via proxy headers so QR codes immediately point to `https://<your-app>.onrender.com/play`.
+   - Default `ROOM_PIN=1000` and `ADMIN_PASSWORD=one2026` (change anytime in `/admin` → Settings or Render Environment Variables)
+4. Once live, open `https://<your-app>.onrender.com` — `/api/network-info` automatically detects the public HTTPS hostname via proxy headers so QR codes immediately point to `https://<your-app>.onrender.com/play`.
+
+> **Render Free Tier Notes:**
+> - **Stay Awake:** Active WebSocket connections (having `/admin`, `/display`, or `/play` open) keep the service awake throughout the entire show.
+> - **Backups:** Free tier container storage (`/data`) resets on redeploy or sleep. Always click **Admin → Settings & Backup → Export JSON** after editing questions so you can re-import in 1 click if needed.
+> - **Optional Persistent Disk:** If you want automatic persistence across redeploys without exporting, upgrade to Render `starter` and attach a disk mounted at `/var/data` with `DATA_DIR=/var/data`.
 
 ### Option 2: Deploy to Railway
 
