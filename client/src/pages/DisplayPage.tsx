@@ -295,9 +295,6 @@ function Overlay({ s }: { s: PublicState }) {
                 <OptionsGrid options={q.options} optionsMl={q.optionsMl} images={q.optionImages} locked={s.lockedOption} big />
               </div>
             )}
-            <div className="mt-6">
-              <FullTimer s={s} size={Math.round(window.innerHeight * 0.16)} />
-            </div>
           </>
         )}
       </div>,

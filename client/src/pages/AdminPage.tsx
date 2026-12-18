@@ -464,7 +464,7 @@ export function LifelinePanel({ s, run, host }: { s: ShowState; run: (c: AdminCo
       {hot && !active && (
         <div className="flex gap-2">
           <button className="btn-primary flex-1" disabled={hot.lifelines.poll === 'used'} onClick={() => run({ type: 'startLifeline', teamId: hot.id, lifeline: 'poll' })}>
-            ✋ Audience Poll ({fmt(s.settings.pollSec * 1000)})
+            ✋ Audience Poll
           </button>
           <button className="btn-primary flex-1" disabled={hot.lifelines.friend === 'used'} onClick={() => run({ type: 'startLifeline', teamId: hot.id, lifeline: 'friend' })}>
             🤝 Meet a Friend ({fmt(s.settings.friendSec * 1000)})
@@ -816,7 +816,6 @@ function SettingsTab({ s, run, secret }: { s: ShowState; run: (c: AdminCommand) 
           {num('tiebreakOptionsSec', 'Tie-breaker options')}
           {num('paperTimerSec', 'Paper round')}
           {num('lifelineTimerSec', 'Lifeline question default')}
-          {num('pollSec', 'Audience Poll')}
           {num('friendSec', 'Meet a Friend')}
           {num('answerTimerSec', 'Answer after buzz (0 = none)')}
         </div>

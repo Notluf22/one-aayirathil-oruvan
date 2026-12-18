@@ -367,6 +367,7 @@ export class GameEngine {
         s.currentQuestionId = q.id;
         s.stage = 'hidden';
         s.lockedOption = null;
+        s.media = { playing: false, restart: s.media.restart + 1 };
         s.overlay = 'none';
         s.poll = { showChart: false, pct: { A: 0, B: 0, C: 0, D: 0 } };
         this.clearTimer();
@@ -403,7 +404,8 @@ export class GameEngine {
           if (s.phase === 'buzzer') s.buzzer.status = 'locked';
         } else if (cmd.stage === 'full' || cmd.stage === 'options') {
           this.sfx('whoosh');
-          s.media = { playing: true, restart: s.media.restart + 1 };
+          // media never auto-plays: it is cued to the start and waits for ▶ Play
+          if (prev === 'hidden') s.media = { playing: false, restart: s.media.restart + 1 };
         }
         return { ok: true };
       }
@@ -589,7 +591,9 @@ export class GameEngine {
         t.lifelines[cmd.lifeline] = 'active';
         s.overlay = cmd.lifeline;
         if (cmd.lifeline === 'poll') s.poll = { showChart: false, pct: { A: 0, B: 0, C: 0, D: 0 } };
-        this.startTimer(cmd.lifeline, undefined);
+        // Audience Poll has no timer (hands are counted by eye); Meet a Friend keeps its clock
+        if (cmd.lifeline === 'friend') this.startTimer(cmd.lifeline, undefined);
+        else this.clearTimer();
         this.sfx('lifeline');
         this.log(`${t.name}: ${cmd.lifeline === 'poll' ? 'Audience Poll' : 'Meet a Friend'} started`);
         return { ok: true };
