@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Bank } from '../../../shared/types';
 import { BANKS, BANK_LABELS, OPTION_KEYS } from '../../../shared/types';
 import { useFullState } from '../lib/socket';
@@ -39,6 +39,19 @@ export default function CuesPage() {
           </button>
         ))}
       </div>
+      <Checklist />
+      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-5">
+        {(['bomb', 'tiebreak', 'paper', 'lifeline', 'buzzer'] as Bank[]).map((b) => {
+          const qs = s.questions.filter((q) => q.bank === b);
+          return (
+            <div key={b} className="rounded-lg border border-ink-600 p-3 print:border-gray-300">
+              <div className="text-xs uppercase tracking-widest text-slate-400 print:text-gray-600">{BANK_LABELS[b]}</div>
+              <div className="tabular text-2xl font-bold text-gold print:text-black">{qs.length}</div>
+              <div className="text-xs text-slate-400 print:text-gray-600">{qs.filter((q) => q.media).length} with media</div>
+            </div>
+          );
+        })}
+      </div>
       {banks.map((b) => {
         const qs = s.questions.filter((q) => q.bank === b).sort((x, y) => x.order - y.order);
         if (!qs.length) return null;
@@ -71,6 +84,37 @@ export default function CuesPage() {
           </section>
         );
       })}
+    </div>
+  );
+}
+
+const CHECKLIST = [
+  'Wi-Fi router on; laptop and finalist phones connected',
+  'Server running (npm start); JSON backup exported to USB',
+  'Projector shows /display fullscreen; clicked once to enable sound',
+  'Sound desk: laptop audio patched, test boom / buzz / correct / fanfare',
+  'Host tablet logged in on /host',
+  'Floor marked with A / B / C / D standing zones; no chairs in the auditorium',
+  'Paper + pens ready for the final tie-breaker',
+  'Media questions tested (images, audio, video play on the projector)',
+  'Each team tested phone login with their team PIN and buzzer',
+  'Roving mic ready for Meet a Friend; stage team briefed on 1:30 limit',
+];
+
+function Checklist() {
+  const [done, setDone] = useState<boolean[]>(() => JSON.parse(localStorage.getItem('one-checklist') ?? '[]'));
+  useEffect(() => localStorage.setItem('one-checklist', JSON.stringify(done)), [done]);
+  return (
+    <div className="mb-6 rounded-lg border border-ink-600 p-4 print:border-gray-300">
+      <h2 className="mb-2 font-display text-lg font-bold text-gold print:text-black">Pre-show AV checklist</h2>
+      <div className="grid gap-1 md:grid-cols-2">
+        {CHECKLIST.map((item, i) => (
+          <label key={i} className="flex items-start gap-2 text-sm">
+            <input type="checkbox" checked={!!done[i]} onChange={(e) => setDone((d) => Object.assign([...d], { [i]: e.target.checked }))} className="mt-1" />
+            <span className={done[i] ? 'text-slate-500 line-through' : ''}>{item}</span>
+          </label>
+        ))}
+      </div>
     </div>
   );
 }
