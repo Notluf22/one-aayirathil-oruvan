@@ -1,9 +1,5 @@
-node_modules/
-client/node_modules/
-client/dist/
-dist/
-data/
+node_modules
+client/dist
+data
 *.log
-.DS_Store
-Thumbs.db
 .env
