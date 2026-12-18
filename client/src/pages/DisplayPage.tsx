@@ -201,7 +201,7 @@ function Standby({ title }: { title?: boolean }) {
       {title && (
         <>
           <div className="gold-line my-6 w-[36vw]" />
-          <div className="fade-up font-display text-[1.6vw] tracking-[0.4em] text-gold">JESUS YOUTH KERALA • GRAND FINALE</div>
+          <div className="fade-up font-display text-[1.6vw] tracking-[0.4em] text-gold">JESUS YOUTH KERALA • ONE EDITION</div>
         </>
       )}
     </div>

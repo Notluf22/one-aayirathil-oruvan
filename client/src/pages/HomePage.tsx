@@ -18,7 +18,7 @@ export default function HomePage() {
       <div className="relative mx-auto max-w-5xl">
         <Logo className="pop mx-auto w-full max-w-xl drop-shadow-[0_0_50px_rgba(46,139,255,.45)]" />
         <div className="gold-line mx-auto my-5 w-2/3" />
-        <div className="mb-8 text-center font-display tracking-[0.35em] text-gold">JESUS YOUTH KERALA • GRAND FINALE</div>
+        <div className="mb-8 text-center font-display tracking-[0.35em] text-gold">JESUS YOUTH KERALA • ONE EDITION</div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {TILES.map((t) => (
             <Link key={t.to} to={t.to} className="glass group rounded-2xl p-5 transition hover:-translate-y-1 hover:border-gold">
