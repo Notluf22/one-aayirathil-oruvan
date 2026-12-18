@@ -12,7 +12,13 @@ export function loadState(dir: string): ShowState | null {
     if (!fs.existsSync(file)) return null;
     const raw = JSON.parse(fs.readFileSync(file, 'utf8')) as Partial<ShowState>;
     const base = createInitialState();
-    return { ...base, ...raw, settings: { ...base.settings, ...(raw.settings ?? {}) } } as ShowState;
+    // a state file from the older version of this app has a different shape: start clean
+    const compatible = Array.isArray(raw.questions) && raw.questions.every((q) => typeof (q as { text?: unknown }).text === 'string') && Array.isArray(raw.teams) && raw.teams.every((t) => Array.isArray((t as { players?: unknown }).players));
+    if (!compatible) {
+      console.warn('Saved state is from an older app version; starting with the built-in questions.');
+      return null;
+    }
+    return { ...base, ...raw, settings: { ...base.settings, ...(raw.settings ?? {}) }, media: raw.media ?? base.media } as ShowState;
   } catch (e) {
     console.error('Could not read saved state, starting fresh:', e);
     return null;

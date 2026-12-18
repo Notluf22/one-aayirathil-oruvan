@@ -172,8 +172,11 @@ function nextStage(s: ShowState) {
 // -------------------------------------------------------------------- live
 
 function LiveControl({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
-  const bank = PHASE_BANK[s.phase];
-  const list = useMemo(() => (bank ? s.questions.filter((q) => q.bank === bank).sort((a, b) => a.order - b.order) : []), [s.questions, bank]);
+  const phaseBank = PHASE_BANK[s.phase];
+  const [picked, setPicked] = useState<Bank | null>(null);
+  useEffect(() => setPicked(null), [s.phase]);
+  const bank: Bank = picked ?? phaseBank ?? 'bomb';
+  const list = useMemo(() => s.questions.filter((q) => q.bank === bank).sort((a, b) => a.order - b.order), [s.questions, bank]);
   const cur = s.questions.find((q) => q.id === s.currentQuestionId) ?? null;
   const onstage = s.phase === 'lifeline' || s.phase === 'buzzer';
 
@@ -182,14 +185,25 @@ function LiveControl({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promi
       {/* LEFT: questions */}
       <div className="space-y-4">
         <div className="panel">
+          <div className="mb-2 flex flex-wrap gap-1">
+            {(['bomb', 'tiebreak', 'paper', 'lifeline', 'buzzer', 'reserve'] as Bank[]).map((b) => (
+              <button key={b} onClick={() => setPicked(b)} className={`rounded px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${b === bank ? 'bg-stage text-white' : 'bg-ink-700 text-slate-400 hover:text-white'}`}>
+                {BANK_LABELS[b]} ({s.questions.filter((q) => q.bank === b).length})
+              </button>
+            ))}
+          </div>
           <div className="panel-title flex items-center justify-between">
-            <span>{bank ? `${BANK_LABELS[bank]} — ${list.length} questions` : 'No questions in this phase'}</span>
-            {bank && (
+            <span>
+              {BANK_LABELS[bank]} — {list.length} questions
+            </span>
+            {phaseBank && (
               <button className="btn-primary py-1 text-xs" onClick={() => run({ type: 'nextQuestion' })}>
                 Next question ▶ <kbd className="opacity-60">N</kbd>
               </button>
             )}
           </div>
+          {!phaseBank && <div className="mb-2 rounded-md bg-gold/15 px-2 py-1 text-xs text-gold">You're on {PHASE_LABELS[s.phase]}. Click a round in the top bar (e.g. Bomb in the Question) to start; N then plays that round's questions in order.</div>}
+          {!list.length && <div className="text-sm text-slate-500">No questions in this bank. Add or sync them in the Questions tab.</div>}
           <div className="flex flex-wrap gap-1.5">
             {list.map((q, i) => (
               <button
