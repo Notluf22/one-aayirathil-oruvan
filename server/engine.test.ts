@@ -166,4 +166,21 @@ describe('timer', () => {
     e.command({ type: 'timerStart' });
     expect(e.state.timer?.endsAt).toBe(now + 20_000);
   });
+
+  it('media waits for Play and audience poll has no timer', () => {
+    e.command({ type: 'setPhase', phase: 'lifeline' } as any);
+    const q = e.state.questions.find((x) => x.bank === 'lifeline')!;
+    q.media = { type: 'video', url: '/x.mp4' };
+    e.command({ type: 'pushQuestion', questionId: q.id });
+    e.command({ type: 'setStage', stage: 'full' });
+    expect(e.state.media.playing).toBe(false);
+    e.command({ type: 'media', action: 'play' } as any);
+    expect(e.state.media.playing).toBe(true);
+    e.command({ type: 'pushQuestion', questionId: q.id });
+    expect(e.state.media.playing).toBe(false);
+    const t = e.state.teams[0];
+    e.command({ type: 'startLifeline', teamId: t.id, lifeline: 'poll' } as any);
+    expect(e.state.overlay).toBe('poll');
+    expect(e.state.timer).toBeNull();
+  });
 });

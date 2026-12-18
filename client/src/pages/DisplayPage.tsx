@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PublicState, SfxCue } from '../../../shared/types';
 import { OPTION_KEYS, PHASE_LABELS } from '../../../shared/types';
-import { socket, usePublicState, useSfx } from '../lib/socket';
-import { audioReady, playSfx, unlockAudio } from '../lib/sfx';
+import { serverNow, socket, usePublicState, useSfx } from '../lib/socket';
+import { audioReady, playSfx, setSoundOverrides, unlockAudio } from '../lib/sfx';
 import { BombTimer, Logo, Media, OptionsGrid, QuestionText, TeamStrip, TimerRing } from '../components/Common';
 import { fmt, useCountdown } from '../lib/useCountdown';
 
@@ -20,6 +20,8 @@ export default function DisplayPage() {
 
   const onSfx = useCallback((c: SfxCue) => playSfx(c), []);
   useSfx(onSfx);
+  useEffect(() => setSoundOverrides(s?.sounds), [s?.sounds]);
+  useBombMusic(s);
 
   useEffect(() => {
     const unlock = () => setAudioOn(unlockAudio());
@@ -80,9 +82,29 @@ function Header({ s }: { s: PublicState }) {
 
 const onstagePhase = (s: PublicState) => s.phase === 'lifeline' || s.phase === 'buzzer';
 
-const bombTick = (sec: number) => {
-  if (sec > 0) playSfx('tick');
-};
+// the bomb round has its own countdown track, which carries the ticking
+const BOMB_MUSIC = '/show-media/bomb-timer.mp3';
+const bombTick = (_sec: number) => undefined;
+
+/** Plays the bomb countdown track in step with the 30s question timer; stops on pause, time-up or reveal. */
+function useBombMusic(s: PublicState | null) {
+  const ref = useRef<HTMLAudioElement | null>(null);
+  const t = s?.timer;
+  const on = !!s && s.phase === 'bomb' && t?.kind === 'question' && t.running && s.stage !== 'revealed';
+  useEffect(() => {
+    if (!ref.current) {
+      ref.current = new Audio(BOMB_MUSIC);
+      ref.current.preload = 'auto';
+    }
+    const a = ref.current;
+    if (on && t?.endsAt) {
+      const elapsed = (t.durationMs - (t.endsAt - serverNow())) / 1000;
+      a.currentTime = Math.max(0, elapsed);
+      void a.play().catch(() => undefined);
+    } else a.pause();
+  }, [on, t?.endsAt, t?.durationMs]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => ref.current?.pause(), []);
+}
 
 function Main({ s }: { s: PublicState }) {
   if (s.phase === 'standby') return <Standby title />;
@@ -295,9 +317,6 @@ function Overlay({ s }: { s: PublicState }) {
                 <OptionsGrid options={q.options} optionsMl={q.optionsMl} images={q.optionImages} locked={s.lockedOption} big />
               </div>
             )}
-            <div className="mt-6">
-              <FullTimer s={s} size={Math.round(window.innerHeight * 0.16)} />
-            </div>
           </>
         )}
       </div>,
