@@ -211,6 +211,8 @@ export interface ShowState {
   /** stand-alone stage clips: logo animation, stings, images */
   clips: Clip[];
   playingClip: { id: string; nonce: number } | null;
+  /** lifeline round: question already marked right/wrong (stops double-scoring on a double click) */
+  markedQuestionId?: string | null;
 }
 
 export interface Clip {

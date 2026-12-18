@@ -200,6 +200,15 @@ export class GameEngine {
     this.state.teams.forEach((t) => (t.lockedOut = false));
   }
 
+  /** a running lifeline is finished: Audience Poll / Meet a Friend can never come back */
+  private finishActiveLifelines() {
+    this.state.teams.forEach((x) =>
+      (Object.keys(x.lifelines) as LifelineId[]).forEach((k) => {
+        if (x.lifelines[k] === 'active') x.lifelines[k] = 'used';
+      }),
+    );
+  }
+
   private activeBuzz(): BuzzEntry | undefined {
     return this.state.buzzer.queue[this.state.buzzer.activeIndex];
   }
@@ -249,7 +258,8 @@ export class GameEngine {
       hotSeatTeamId: s.hotSeatTeamId,
       floor: s.floor,
       qualifiers: s.qualifiers,
-      teams: s.teams,
+      // team PINs never go to phones or the stage screen
+      teams: s.teams.map(({ pin: _pin, ...t }) => ({ ...t, pin: '' })),
       devices: s.devices,
       timer: s.timer,
       buzzer: s.buzzer,
@@ -274,8 +284,14 @@ export class GameEngine {
     if (!team) return { ok: false, error: 'Unknown team' };
     if (pin !== team.pin) return { ok: false, error: `Wrong PIN for ${team.name}` };
     const existing = this.state.devices.find((d) => d.deviceId === deviceId);
-    const onTeam = this.state.devices.filter((d) => d.teamId === teamId && d.deviceId !== deviceId);
-    if (onTeam.length >= 2) return { ok: false, error: `${team.name} already has 2 devices` };
+    let onTeam = this.state.devices.filter((d) => d.teamId === teamId && d.deviceId !== deviceId);
+    if (onTeam.length >= 2) {
+      // a phone that dropped off (closed browser, new phone) gives its slot to the new one
+      const stale = onTeam.find((d) => !d.connected);
+      if (stale) this.state.devices = this.state.devices.filter((d) => d !== stale);
+      onTeam = this.state.devices.filter((d) => d.teamId === teamId && d.deviceId !== deviceId);
+    }
+    if (onTeam.length >= 2) return { ok: false, error: `${team.name} already has 2 phones connected` };
     const name = playerName.trim().slice(0, 40) || 'Player';
     if (existing) {
       existing.teamId = teamId;
@@ -358,6 +374,10 @@ export class GameEngine {
         this.clearTimer();
         this.resetBuzzerState();
         if (cmd.phase !== 'lifeline') s.hotSeatTeamId = null;
+        s.lockedOption = null;
+        s.markedQuestionId = null;
+        s.media = { playing: false, restart: s.media.restart + 1 };
+        this.finishActiveLifelines();
         this.log(`Phase → ${cmd.phase}`);
         this.sfx('whoosh');
         return { ok: true };
@@ -371,8 +391,16 @@ export class GameEngine {
         s.media = { playing: false, restart: s.media.restart + 1 };
         s.overlay = 'none';
         s.poll = { showChart: false, pct: { A: 0, B: 0, C: 0, D: 0 } };
+        s.markedQuestionId = null;
+        this.finishActiveLifelines();
         this.clearTimer();
         this.resetBuzzerState();
+        // lifeline round: a "Team 3 • Q2" label puts that team on the hot seat, however the question was picked
+        if (s.phase === 'lifeline') {
+          const m = q.label.match(/team\s*(\d+)/i);
+          const byLabel = m ? this.team(Number(m[1])) : undefined;
+          if (byLabel) s.hotSeatTeamId = byLabel.id;
+        }
         this.log(`Pushed ${q.label}`);
         return { ok: true };
       }
@@ -402,6 +430,7 @@ export class GameEngine {
           this.sfx('reveal');
           // the answer must be visible: close any overlay covering the question (buzz card, lifelines, scores)
           if (s.overlay === 'poll' || s.overlay === 'friend' || s.overlay === 'buzz' || s.overlay === 'scores') s.overlay = 'none';
+          this.finishActiveLifelines();
           if (s.phase === 'buzzer') s.buzzer.status = 'locked';
         } else if (cmd.stage === 'full' || cmd.stage === 'options') {
           this.sfx('question');
@@ -451,9 +480,13 @@ export class GameEngine {
         s.overlay = 'none';
         this.clearTimer();
         return { ok: true };
-      case 'timerStart':
-        this.startTimer(cmd.kind ?? s.timer?.kind ?? (s.phase === 'paper' ? 'paper' : 'question'), cmd.seconds);
+      case 'timerStart': {
+        const kind = cmd.kind ?? s.timer?.kind ?? (s.phase === 'paper' ? 'paper' : 'question');
+        // onstage rounds have no question clock (a stray Space press must not start one and buzz at 0)
+        if (kind === 'question' && (s.phase === 'lifeline' || s.phase === 'buzzer')) return { ok: false, error: 'No question timer in onstage rounds' };
+        this.startTimer(kind, cmd.seconds);
         return { ok: true };
+      }
       case 'timerPause':
         this.pauseTimer();
         return { ok: true };
@@ -526,6 +559,8 @@ export class GameEngine {
         this.addScore(cmd.teamId, cmd.delta);
         return { ok: true };
       case 'markCorrect': {
+        const guard = this.markGuard();
+        if (guard) return guard;
         const id = this.contextTeamId(cmd.teamId);
         if (id === null) return { ok: false, error: 'No team in play' };
         const pts = s.phase === 'buzzer' ? s.settings.buzzerCorrect : s.settings.lifelineCorrect;
@@ -534,15 +569,18 @@ export class GameEngine {
           s.buzzer.status = 'locked';
           s.overlay = 'none';
         }
+        if (s.phase !== 'buzzer') s.markedQuestionId = s.currentQuestionId;
         this.pauseTimer();
         this.sfx('correct');
         return { ok: true };
       }
       case 'markWrong': {
+        const guard = this.markGuard();
+        if (guard) return guard;
         const id = this.contextTeamId(cmd.teamId);
         if (id === null) return { ok: false, error: 'No team in play' };
         const pts = s.phase === 'buzzer' ? s.settings.buzzerWrong : s.settings.lifelineWrong;
-        if (pts !== 0) this.addScore(id, pts);
+        this.addScore(id, pts); // always snapshot, so Undo reverts exactly this mark
         this.sfx('wrong');
         if (s.phase === 'buzzer') {
           const t = this.team(id);
@@ -551,6 +589,7 @@ export class GameEngine {
           if (cur) cur.passed = true;
           this.passToNext();
         } else {
+          s.markedQuestionId = s.currentQuestionId;
           this.pauseTimer();
         }
         return { ok: true };
@@ -562,6 +601,7 @@ export class GameEngine {
           const t = this.team(id);
           if (t) t.score = score;
         });
+        s.markedQuestionId = null;
         this.log('Score undo');
         return { ok: true };
       }
@@ -600,11 +640,7 @@ export class GameEngine {
         return { ok: true };
       }
       case 'endLifeline': {
-        s.teams.forEach((x) =>
-          (Object.keys(x.lifelines) as LifelineId[]).forEach((k) => {
-            if (x.lifelines[k] === 'active') x.lifelines[k] = 'used';
-          }),
-        );
+        this.finishActiveLifelines();
         s.overlay = 'none';
         this.clearTimer();
         return { ok: true };
@@ -623,6 +659,7 @@ export class GameEngine {
       // ---- buzzer
       case 'armBuzzer':
         if (s.phase !== 'buzzer') return { ok: false, error: 'Switch to Buzzer Round first' };
+        if (s.stage === 'revealed') return { ok: false, error: 'Answer already revealed: push the next question first' };
         s.buzzer = { status: 'armed', armedAt: this.now(), queue: [], activeIndex: 0 };
         s.overlay = 'none';
         this.clearTimer();
@@ -667,7 +704,12 @@ export class GameEngine {
       }
       case 'deleteQuestion':
         s.questions = s.questions.filter((q) => q.id !== cmd.questionId);
-        if (s.currentQuestionId === cmd.questionId) s.currentQuestionId = null;
+        if (s.currentQuestionId === cmd.questionId) {
+          s.currentQuestionId = null;
+          s.stage = 'hidden';
+          s.lockedOption = null;
+          this.clearTimer();
+        }
         return { ok: true };
       case 'replaceQuestions': {
         const qs = cmd.questions.map(sanitizeQuestion).filter((q): q is Question => !!q);
@@ -709,12 +751,25 @@ export class GameEngine {
           players: t.players,
         }));
         fresh.devices = s.devices;
+        fresh.clips = s.clips;
+        fresh.hostMessages = s.hostMessages;
         this.state = fresh;
         this.clearTimer();
         this.log('Show reset');
         return { ok: true };
       }
     }
+  }
+
+  /** refuse a second right/wrong for the same answer (double clicks, admin + host both pressing) */
+  private markGuard(): CommandResult | null {
+    const s = this.state;
+    if (s.phase === 'buzzer') {
+      if (s.buzzer.status !== 'buzzed' || !this.activeBuzz()) return { ok: false, error: 'No team is answering right now' };
+      return null;
+    }
+    if (s.currentQuestionId && s.markedQuestionId === s.currentQuestionId) return { ok: false, error: 'Already marked for this question (use Undo score to change it)' };
+    return null;
   }
 
   private passToNext() {

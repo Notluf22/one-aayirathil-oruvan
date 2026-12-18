@@ -183,4 +183,20 @@ describe('timer', () => {
     expect(e.state.overlay).toBe('poll');
     expect(e.state.timer).toBeNull();
   });
+
+  it('show-safety guards: no PINs on public screens, no double scoring, no onstage question timer', () => {
+    expect(e.publicState().teams.every((t) => t.pin === '')).toBe(true);
+    e.command({ type: 'setPhase', phase: 'lifeline' });
+    expect(e.command({ type: 'timerStart' }).ok).toBe(false);
+    e.command({ type: 'nextQuestion' });
+    const hot = e.state.hotSeatTeamId!;
+    expect(e.command({ type: 'markCorrect' }).ok).toBe(true);
+    expect(e.command({ type: 'markCorrect' }).ok).toBe(false);
+    expect(e.team(hot)!.score).toBe(10);
+    e.command({ type: 'undoScore' });
+    expect(e.team(hot)!.score).toBe(0);
+    e.command({ type: 'setPhase', phase: 'buzzer' });
+    e.command({ type: 'nextQuestion' });
+    expect(e.command({ type: 'markCorrect' }).ok).toBe(false); // nobody buzzed
+  });
 });

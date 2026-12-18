@@ -152,9 +152,10 @@ function useShortcuts(s: ShowState | null, run: (c: AdminCommand) => void, enabl
       const k = e.key.toLowerCase();
       if (k === ' ') {
         e.preventDefault();
-        if (s.phase === 'buzzer' && s.buzzer.status === 'locked') run({ type: 'armBuzzer' });
-        else if (s.timer?.running) run({ type: 'timerPause' });
-        else run({ type: 'timerStart' });
+        if (s.phase === 'buzzer') {
+          if (s.buzzer.status === 'locked' && !s.buzzer.queue.length) run({ type: 'armBuzzer' });
+        } else if (s.timer?.running) run({ type: 'timerPause' });
+        else if (s.phase !== 'lifeline' || s.timer) run({ type: 'timerStart' });
       } else if (k === 'enter') {
         e.preventDefault();
         const next = nextStage(s);
