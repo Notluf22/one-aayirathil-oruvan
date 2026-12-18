@@ -258,6 +258,7 @@ export class GameEngine {
       showQuestionOnPlay: s.settings.showQuestionOnPlay,
       media: s.media,
       showMalayalam: s.settings.showMalayalam,
+      sounds: s.settings.sounds ?? {},
       playingClip: (() => {
         const c = s.playingClip && s.clips.find((x) => x.id === s.playingClip!.id);
         return c ? { ...c, nonce: s.playingClip!.nonce } : null;
@@ -403,7 +404,7 @@ export class GameEngine {
           if (s.overlay === 'poll' || s.overlay === 'friend' || s.overlay === 'buzz' || s.overlay === 'scores') s.overlay = 'none';
           if (s.phase === 'buzzer') s.buzzer.status = 'locked';
         } else if (cmd.stage === 'full' || cmd.stage === 'options') {
-          this.sfx('whoosh');
+          this.sfx('question');
           // media never auto-plays: it is cued to the start and waits for ▶ Play
           if (prev === 'hidden') s.media = { playing: false, restart: s.media.restart + 1 };
         }

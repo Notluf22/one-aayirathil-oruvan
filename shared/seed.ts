@@ -21,6 +21,7 @@ export function createDefaultSettings(): Settings {
     buzzerWrong: -5,
     showQuestionOnPlay: true,
     showMalayalam: false,
+    sounds: {},
     autoRevealFloor: true,
     sheetUrl: 'https://docs.google.com/spreadsheets/d/1NjhgFD1peqngQnFO9E8c3BrfoobZMzFClgdSIbk8wss/edit',
     sheetTab: 'App',

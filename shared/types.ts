@@ -169,6 +169,8 @@ export interface Settings {
   showQuestionOnPlay: boolean;
   /** English + Malayalam on screens when true */
   showMalayalam: boolean;
+  /** Uploaded audio that replaces a built-in sound cue */
+  sounds?: Partial<Record<SfxCue, string>>;
   /** Floor rounds: reveal the answer automatically when the timer ends */
   autoRevealFloor: boolean;
   /** Google Sheet link used by 'Sync from Google Sheet' */
@@ -268,6 +270,7 @@ export interface PublicState {
   showQuestionOnPlay: boolean;
   media: MediaControl;
   showMalayalam: boolean;
+  sounds: Partial<Record<SfxCue, string>>;
   playingClip: (Clip & { nonce: number }) | null;
   serverNow: number;
 }
@@ -361,4 +364,17 @@ export interface ServerToClient {
   sfx: (cue: SfxCue) => void;
 }
 
-export type SfxCue = 'tick' | 'boom' | 'correct' | 'wrong' | 'buzz' | 'reveal' | 'lifeline' | 'fanfare' | 'whoosh';
+export type SfxCue = 'question' | 'tick' | 'boom' | 'correct' | 'wrong' | 'buzz' | 'reveal' | 'lifeline' | 'fanfare' | 'whoosh';
+export const SFX_CUES: SfxCue[] = ['question', 'reveal', 'correct', 'wrong', 'buzz', 'lifeline', 'boom', 'tick', 'fanfare', 'whoosh'];
+export const SFX_LABELS: Record<SfxCue, string> = {
+  question: 'Question appears',
+  reveal: 'Answer reveal',
+  correct: 'Correct',
+  wrong: 'Wrong',
+  buzz: 'Buzzer',
+  lifeline: 'Lifeline / option locked',
+  boom: 'Bomb (floor time up)',
+  tick: 'Bomb tick (each second)',
+  fanfare: 'Winner fanfare',
+  whoosh: 'Phase change',
+};

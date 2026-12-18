@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { PublicState, SfxCue } from '../../../shared/types';
 import { OPTION_KEYS, PHASE_LABELS } from '../../../shared/types';
 import { socket, usePublicState, useSfx } from '../lib/socket';
-import { audioReady, playSfx, unlockAudio } from '../lib/sfx';
+import { audioReady, playSfx, setSoundOverrides, unlockAudio } from '../lib/sfx';
 import { BombTimer, Logo, Media, OptionsGrid, QuestionText, TeamStrip, TimerRing } from '../components/Common';
 import { fmt, useCountdown } from '../lib/useCountdown';
 
@@ -20,6 +20,7 @@ export default function DisplayPage() {
 
   const onSfx = useCallback((c: SfxCue) => playSfx(c), []);
   useSfx(onSfx);
+  useEffect(() => setSoundOverrides(s?.sounds), [s?.sounds]);
 
   useEffect(() => {
     const unlock = () => setAudioOn(unlockAudio());

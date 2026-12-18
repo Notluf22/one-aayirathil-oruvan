@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { Bank, Question } from '../../../shared/types';
-import { BANKS, BANK_LABELS, OPTION_KEYS } from '../../../shared/types';
+import { BANKS, BANK_LABELS, OPTION_KEYS, SFX_CUES } from '../../../shared/types';
 import { useFullState } from '../lib/socket';
-import { playSfx, unlockAudio } from '../lib/sfx';
+import { playSfx, setSoundOverrides, unlockAudio } from '../lib/sfx';
 import { LoginGate, useStaffLogin } from './AdminPage';
 
-const SFX = ['tick', 'boom', 'correct', 'wrong', 'buzz', 'reveal', 'lifeline', 'fanfare', 'whoosh'] as const;
+const SFX = SFX_CUES;
 
 export default function CuesPage() {
   const { secret, login, error } = useStaffLogin('host');
@@ -13,6 +13,7 @@ export default function CuesPage() {
   const [answers, setAnswers] = useState(true);
   const [banks, setBanks] = useState<Bank[]>(['bomb', 'tiebreak', 'paper', 'lifeline', 'buzzer']);
   const [slides, setSlides] = useState(true);
+  useEffect(() => setSoundOverrides(s?.settings.sounds), [s?.settings.sounds]);
   if (!secret) return <LoginGate title="CUE SHEET" onLogin={login} error={error} />;
   if (!s) return <div className="p-6 text-slate-400">Loading…</div>;
   return (

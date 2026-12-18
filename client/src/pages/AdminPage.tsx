@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { AdminCommand, Bank, LifelineId, LifelineStatus, Phase, Question, ShowState, Team } from '../../../shared/types';
-import { BANK_LABELS, OPTION_KEYS, PHASES, PHASE_LABELS } from '../../../shared/types';
+import type { AdminCommand, Bank, LifelineId, LifelineStatus, Phase, Question, SfxCue, ShowState, Team } from '../../../shared/types';
+import { BANK_LABELS, OPTION_KEYS, PHASES, PHASE_LABELS, SFX_CUES, SFX_LABELS } from '../../../shared/types';
 import { auth, cmd, keepAuthed, useConnected, useFullState, useSfx } from '../lib/socket';
-import { playSfx, unlockAudio } from '../lib/sfx';
+import { playSfx, setSoundOverrides, unlockAudio } from '../lib/sfx';
 import { LifelineBadge, Logo, TimerRing } from '../components/Common';
 import QuestionBank from '../components/QuestionBank';
 import ChatBox from '../components/Chat';
@@ -72,6 +72,7 @@ export default function AdminPage() {
 
   const onSfx = useCallback((c: Parameters<typeof playSfx>[0]) => sound && playSfx(c), [sound]);
   useSfx(onSfx);
+  useEffect(() => setSoundOverrides(state?.settings.sounds), [state?.settings.sounds]);
 
   const run = useCallback(async (c: AdminCommand) => {
     const r = await cmd(c);
@@ -848,6 +849,7 @@ function SettingsTab({ s, run, secret }: { s: ShowState; run: (c: AdminCommand) 
       </div>
       <div className="space-y-4">
         <JoinQr />
+        <SoundsPanel s={s} run={run} secret={secret} />
         <div className="panel space-y-3">
           <div className="panel-title">Backup</div>
           <p className="text-sm text-slate-400">Export before the show and keep it on a USB stick. Import restores questions, teams, scores and settings.</p>
@@ -894,3 +896,48 @@ export function JoinQr() {
 
 // re-export so other pages can reuse the countdown text
 export { useCountdown };
+
+function SoundsPanel({ s, run, secret }: { s: ShowState; run: (c: AdminCommand) => Promise<{ ok?: boolean } | unknown>; secret: string }) {
+  const sounds = s.settings.sounds ?? {};
+  const [busy, setBusy] = useState<SfxCue | null>(null);
+  const [err, setErr] = useState('');
+  const save = (cue: SfxCue, url: string | null) => {
+    const next = { ...sounds };
+    if (url) next[cue] = url;
+    else delete next[cue];
+    return run({ type: 'updateSettings', settings: { sounds: next } });
+  };
+  const upload = async (cue: SfxCue, file: File) => {
+    setBusy(cue);
+    setErr('');
+    const fd = new FormData();
+    fd.append('file', file);
+    const r = await fetch('/api/media', { method: 'POST', body: fd, headers: { 'x-admin-password': secret } });
+    const j = await r.json().catch(() => ({ error: `Upload failed (${r.status})` }));
+    setBusy(null);
+    if (!r.ok) return setErr(j.error ?? 'Upload failed');
+    if (j.type !== 'audio') return setErr('Pick an audio file (mp3, wav, m4a…)');
+    await save(cue, j.url);
+  };
+  return (
+    <div className="panel space-y-2">
+      <div className="panel-title">Sounds</div>
+      <p className="text-sm text-slate-400">Upload your own audio to replace a built-in sound on the stage screen. It plays from the start each time and stops when the next sound plays.</p>
+      {err && <div className="text-sm text-danger">{err}</div>}
+      {SFX_CUES.map((cue) => (
+        <div key={cue} className="flex items-center gap-2 text-sm">
+          <span className="w-44 shrink-0">{SFX_LABELS[cue]}</span>
+          <span className={`flex-1 truncate text-xs ${sounds[cue] ? 'text-gold' : 'text-slate-500'}`}>{busy === cue ? 'Uploading…' : sounds[cue] ? decodeURIComponent(sounds[cue]!.split('/').pop() ?? '') : 'built-in'}</span>
+          <button className="btn-ghost px-2 py-0.5 text-xs" title="Test" onClick={() => (unlockAudio(), playSfx(cue))}>▶</button>
+          <label className="btn-ghost cursor-pointer px-2 py-0.5 text-xs">
+            ⬆ Upload
+            <input type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg" className="hidden" onChange={(e) => e.target.files?.[0] && upload(cue, e.target.files[0])} />
+          </label>
+          {sounds[cue] && (
+            <button className="btn-ghost px-2 py-0.5 text-xs" title="Back to built-in" onClick={() => save(cue, null)}>✕</button>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}

@@ -58,9 +58,44 @@ function noise(start: number, dur: number, gain = 0.5, lowpass = 800) {
   src.start(t);
 }
 
+let overrides: Partial<Record<SfxCue, string>> = {};
+const players: Partial<Record<SfxCue, HTMLAudioElement>> = {};
+/** Admin-uploaded files that replace built-in cues */
+export function setSoundOverrides(map: Partial<Record<SfxCue, string>> | undefined) {
+  overrides = map ?? {};
+  for (const k of Object.keys(players) as SfxCue[]) if (players[k]!.dataset.src !== overrides[k]) delete players[k];
+  for (const [k, url] of Object.entries(overrides) as [SfxCue, string][]) {
+    if (url && !players[k]) {
+      const a = new Audio(url);
+      a.preload = 'auto';
+      a.dataset.src = url;
+      players[k] = a;
+    }
+  }
+}
+
+/** stop any playing uploaded cue (e.g. question music when the answer is revealed) */
+function stopOverrides(except?: SfxCue) {
+  for (const [k, a] of Object.entries(players) as [SfxCue, HTMLAudioElement][]) if (k !== except && k !== 'tick' && !a.paused) a.pause();
+}
+
 export function playSfx(cue: SfxCue) {
+  const file = players[cue];
+  if (cue !== 'tick') stopOverrides(cue);
+  if (file) {
+    file.volume = volume;
+    file.currentTime = 0;
+    void file.play().catch(() => undefined);
+    return;
+  }
   if (!ctx) return;
   switch (cue) {
+    case 'question':
+      // short two-note notification chime
+      tone(1318, 0, 0.18, 'sine', 0.28);
+      tone(1760, 0.11, 0.35, 'sine', 0.24);
+      tone(2637, 0.11, 0.25, 'sine', 0.05);
+      break;
     case 'tick':
       tone(1200, 0, 0.05, 'square', 0.08);
       break;
