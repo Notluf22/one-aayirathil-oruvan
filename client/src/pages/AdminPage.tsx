@@ -599,6 +599,7 @@ function TeamRow({ t, s, run }: { t: Team; s: ShowState; run: (c: AdminCommand) 
             {d}
           </button>
         ))}
+        <CustomPoints t={t} run={run} />
         <button className={`btn px-1.5 py-0.5 text-xs ${t.lockedOut ? 'bg-danger text-white' : 'bg-ink-600'}`} onClick={() => run({ type: 'setLockout', teamId: t.id, locked: !t.lockedOut })}>
           🔒
         </button>
@@ -1000,5 +1001,24 @@ export function AfterClipButton({ s, q, run }: { s: ShowState; q: Question; run:
     >
       {playing ? `■ Stop ${clip.name}` : `🎬 ${ready ? 'Now play' : 'After reveal:'} ${clip.name}`}
     </button>
+  );
+}
+
+/** Any number of points: add/subtract it, or set the score exactly. */
+function CustomPoints({ t, run }: { t: Team; run: (c: AdminCommand) => Promise<unknown> }) {
+  const [v, setV] = useState('');
+  const n = Number(v);
+  const okNum = v.trim() !== '' && Number.isFinite(n);
+  const done = () => setV('');
+  return (
+    <span className="flex items-center gap-1">
+      <input className="input w-14 px-1 py-0.5 text-center text-xs" type="number" placeholder="pts" value={v} onChange={(e) => setV(e.target.value)} />
+      <button className="btn bg-stage/30 px-1.5 py-0.5 text-xs disabled:opacity-30" disabled={!okNum || n === 0} title="Add these points (use − for minus)" onClick={() => (run({ type: 'score', teamId: t.id, delta: n }), done())}>
+        Add
+      </button>
+      <button className="btn bg-ink-600 px-1.5 py-0.5 text-xs disabled:opacity-30" disabled={!okNum} title="Set the score to exactly this number" onClick={() => confirm(`Set ${t.name}'s score to ${n}?`) && (run({ type: 'setScore', teamId: t.id, score: n }), done())}>
+        Set =
+      </button>
+    </span>
   );
 }

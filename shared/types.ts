@@ -315,6 +315,8 @@ export type AdminCommand =
   | { type: 'updateTeam'; teamId: number; name?: string; color?: string; players?: [string, string]; pin?: string }
   | { type: 'setHotSeat'; teamId: number | null }
   | { type: 'score'; teamId: number; delta: number }
+  /** set a team's score to an exact number (manual correction) */
+  | { type: 'setScore'; teamId: number; score: number }
   | { type: 'markCorrect'; teamId?: number }
   | { type: 'markWrong'; teamId?: number }
   | { type: 'undoScore' }
