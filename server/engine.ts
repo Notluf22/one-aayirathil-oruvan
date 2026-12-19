@@ -560,9 +560,23 @@ export class GameEngine {
       case 'setHotSeat':
         s.hotSeatTeamId = cmd.teamId;
         return { ok: true };
-      case 'score':
-        this.addScore(cmd.teamId, cmd.delta);
+      case 'score': {
+        const d = Math.round(Number(cmd.delta));
+        if (!Number.isFinite(d) || d === 0) return { ok: false, error: 'Enter the points to add' };
+        if (!this.team(cmd.teamId)) return { ok: false, error: 'Unknown team' };
+        this.addScore(cmd.teamId, d);
         return { ok: true };
+      }
+      case 'setScore': {
+        const t = this.team(cmd.teamId);
+        const v = Math.round(Number(cmd.score));
+        if (!t) return { ok: false, error: 'Unknown team' };
+        if (!Number.isFinite(v)) return { ok: false, error: 'Enter a number' };
+        this.snapshotScores();
+        t.score = v;
+        this.log(`${t.name} score set to ${v}`);
+        return { ok: true };
+      }
       case 'markCorrect': {
         const guard = this.markGuard();
         if (guard) return guard;
@@ -577,7 +591,7 @@ export class GameEngine {
         }
         if (s.phase !== 'buzzer') s.markedQuestionId = s.currentQuestionId;
         this.pauseTimer();
-        this.sfx('correct');
+        // no sound on ✓ (organisers asked for silent marking)
         return { ok: true };
       }
       case 'markWrong': {
@@ -588,7 +602,7 @@ export class GameEngine {
         const pts = s.phase === 'buzzer' ? s.settings.buzzerWrong : s.settings.lifelineWrong;
         this.rememberMark(id, 'wrong', pts);
         this.addScore(id, pts); // always snapshot, so Undo reverts exactly this mark
-        this.sfx('wrong');
+        // no sound on ✗ (organisers asked for silent marking)
         if (s.phase === 'buzzer') {
           const t = this.team(id);
           if (t) t.lockedOut = true;
