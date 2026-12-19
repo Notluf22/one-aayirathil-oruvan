@@ -445,7 +445,7 @@ export function LifelinePanel({ s, run, host }: { s: ShowState; run: (c: AdminCo
       <div className="panel-title">Hot seat & lifelines</div>
       <div className="flex flex-wrap gap-1">
         {s.teams.map((t) => (
-          <button key={t.id} disabled={host} onClick={() => run({ type: 'setHotSeat', teamId: t.id })} className={`rounded-md px-2 py-1 text-xs font-bold ${t.id === s.hotSeatTeamId ? 'text-ink-900' : 'bg-ink-700'}`} style={t.id === s.hotSeatTeamId ? { background: t.color } : {}}>
+          <button key={t.id} onClick={() => run({ type: 'setHotSeat', teamId: t.id })} className={`rounded-md px-2 py-1 text-xs font-bold ${t.id === s.hotSeatTeamId ? 'text-ink-900' : 'bg-ink-700'}`} style={t.id === s.hotSeatTeamId ? { background: t.color } : {}}>
             {t.name}
           </button>
         ))}
@@ -465,14 +465,20 @@ export function LifelinePanel({ s, run, host }: { s: ShowState; run: (c: AdminCo
           )}
         </div>
       ))}
+      {!hot && <div className="text-xs text-gold">Pick the team on the hot seat above to use a lifeline.</div>}
       {hot && !active && (
-        <div className="flex gap-2">
-          <button className="btn-primary flex-1" disabled={hot.lifelines.poll === 'used'} onClick={() => run({ type: 'startLifeline', teamId: hot.id, lifeline: 'poll' })}>
-            ✋ Audience Poll
-          </button>
-          <button className="btn-primary flex-1" disabled={hot.lifelines.friend === 'used'} onClick={() => run({ type: 'startLifeline', teamId: hot.id, lifeline: 'friend' })}>
-            🤝 Meet a Friend ({fmt(s.settings.friendSec * 1000)})
-          </button>
+        <div className="space-y-1">
+          <div className="text-xs text-slate-400">
+            Team chose a lifeline? Tap it for <b style={{ color: hot.color }}>{hot.name}</b>:
+          </div>
+          <div className="flex gap-2">
+            <button className={`btn-primary flex-1 ${host ? 'py-4 text-base' : ''} disabled:opacity-30`} disabled={hot.lifelines.poll === 'used'} onClick={() => run({ type: 'startLifeline', teamId: hot.id, lifeline: 'poll' })}>
+              ✋ Audience Poll{hot.lifelines.poll === 'used' ? ' (used)' : ''}
+            </button>
+            <button className={`btn-primary flex-1 ${host ? 'py-4 text-base' : ''} disabled:opacity-30`} disabled={hot.lifelines.friend === 'used'} onClick={() => run({ type: 'startLifeline', teamId: hot.id, lifeline: 'friend' })}>
+              🤝 Meet a Friend{hot.lifelines.friend === 'used' ? ' (used)' : ` (${fmt(s.settings.friendSec * 1000)})`}
+            </button>
+          </div>
         </div>
       )}
       {s.overlay === 'poll' && !host && <PollEditor s={s} run={run} />}

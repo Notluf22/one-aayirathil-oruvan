@@ -174,10 +174,10 @@ function HostControls({ s, run }: { s: ShowState; run: (c: AdminCommand) => Prom
         )}
         {onstage && <MarkButtons s={s} run={run} />}
       </div>
+      {s.phase === 'lifeline' && <LifelinePanel s={s} run={run} host />}
       {(onstage || s.phase === 'results') && <ScoresButton s={s} run={run} />}
       <TimerPanel s={s} run={run} />
       {s.clips.length > 0 && <ClipsPanel s={s} run={run} host />}
-      {s.phase === 'lifeline' && <LifelinePanel s={s} run={run} host />}
       {s.phase === 'buzzer' && <BuzzerPanel s={s} run={run} />}
     </div>
   );

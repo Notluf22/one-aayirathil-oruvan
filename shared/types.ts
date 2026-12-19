@@ -357,6 +357,7 @@ export const HOST_COMMANDS: AdminCommand['type'][] = [
   'timerReset',
   'timerClear',
   'startLifeline',
+  'setHotSeat',
   'endLifeline',
   'armBuzzer',
   'lockBuzzer',
