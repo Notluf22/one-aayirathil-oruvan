@@ -30,7 +30,7 @@ The audience on the floor does **not** use the website. Only admin, host and the
 ### Onstage rounds (6 teams of 2)
 4. **Lifeline Round**: 12 questions, 2 per team. The hot seat rotates automatically as you press Next (Team 1 → 6, twice). Each team has two lifelines, used once each:
    - **Audience Poll**: a 30-second show of hands that the contestant looks at directly. Admin can optionally type percentages to show a bar chart.
-   - **Meet a Friend**: a 1:30 countdown while the contestant goes into the audience.
+   - **Meet a Friend**: a 2:00 countdown while the contestant goes into the audience.
    - The hot seat phone can request a lifeline (admin approves), or admin starts it directly.
    - There is no question timer in onstage rounds.
 5. **Buzzer Round**: 4 questions (+2 bonus questions in the bank), answered aloud. Admin or host arms the buzzer and the phones buzz in. The fastest team is shown with millisecond gaps to the others. A wrong answer locks that team out and passes the question to the next team in the queue.

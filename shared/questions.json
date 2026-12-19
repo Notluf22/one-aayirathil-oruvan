@@ -21,7 +21,7 @@
   "answer": "C",
   "hostNotes": "Motivate them first as Jesus Youth • Hierarchy of Jesus Youth",
   "cueNotes": "STAGE / AUDIO CUE: Opening Countdown, Logo Reveal, ABCD Install, Bomb in the Question 30s Timer. Checklist: Resource Profile, No chairs in auditorium.",
-  "timerSec": 30
+  "timerSec": 60
  },
  {
   "id": "q-r1-1",
@@ -44,7 +44,7 @@
   },
   "answer": "C",
   "hostNotes": "How important Households is for every Jesus Youth",
-  "timerSec": 30
+  "timerSec": 60
  },
  {
   "id": "q-r1-2",
@@ -68,7 +68,7 @@
   "answer": "C",
   "hostNotes": "Logo explanation • Call Jose Jacob if possible; Logo meaning",
   "cueNotes": "IMAGE CUE: Display 4 Jesus Youth logo emblems (A, B, C, D) on LED screen — Option C is the official Jesus Youth logo.",
-  "timerSec": 30,
+  "timerSec": 60,
   "optionImages": {
    "A": "/show-media/emblem-A.png",
    "B": "/show-media/emblem-B.png",
@@ -99,7 +99,7 @@
   "answer": "D",
   "hostNotes": "Jubilee Conference Trivia",
   "cueNotes": "AUDIO CUE: Play Jubilee Conference theme song audio clip before/during question.",
-  "timerSec": 30,
+  "timerSec": 60,
   "media": {
    "type": "audio",
    "url": "/show-media/theme-song.mp3"
@@ -127,7 +127,7 @@
   "answer": "C",
   "hostNotes": "Canonical Approval — Confirms that the Jesus Youth way of life is a recognised path towards holiness. The Jesus Youth way of life is a path to heaven.",
   "cueNotes": "HOST / CALL CUE: Call Charles chettan (if scheduled).",
-  "timerSec": 30
+  "timerSec": 60
  },
  {
   "id": "q-r1-5",
@@ -151,7 +151,7 @@
   "answer": "B",
   "hostNotes": "What is Ecclesiastical Advisor; talk about Palli Achan",
   "cueNotes": "AUDIO CUE: Play voice audio clip of Bishop Alex Joseph Vadakumthala.",
-  "timerSec": 30,
+  "timerSec": 60,
   "media": {
    "type": "audio",
    "url": "/show-media/bishop-voice.mp3"
@@ -179,7 +179,7 @@
   "answer": "A",
   "hostNotes": "The real beginning of Jesus Youth movement — the story of 5 prayer groups. Video by Eddie chettan.",
   "cueNotes": "VIDEO + AUDIO CUE: Play 'Video by Eddie chettan' (Story of 5 prayer groups) with full auditorium audio.",
-  "timerSec": 30
+  "timerSec": 60
  },
  {
   "id": "q-buzz-1",
