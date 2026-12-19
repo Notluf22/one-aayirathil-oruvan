@@ -56,7 +56,7 @@ describe('lifeline round', () => {
     e.join('dev-aaaaaaaa', 2, 'Anu', '1002');
     expect(e.requestLifeline('dev-aaaaaaaa', 'friend').ok).toBe(true);
     e.command({ type: 'startLifeline', teamId: 2, lifeline: 'friend' });
-    expect(e.state.timer?.durationMs).toBe(90_000);
+    expect(e.state.timer?.durationMs).toBe(120_000);
     expect(e.state.overlay).toBe('friend');
     e.command({ type: 'endLifeline' });
     expect(e.state.teams[1].lifelines.friend).toBe('used');
@@ -119,16 +119,16 @@ describe('buzzer round', () => {
 });
 
 describe('floor rounds', () => {
-  it('waits for admin to start the 30s timer, then auto-reveals at zero', () => {
+  it('waits for admin to start the 60s timer, then auto-reveals at zero', () => {
     e.command({ type: 'setPhase', phase: 'bomb' });
     e.command({ type: 'nextQuestion' });
     e.command({ type: 'setStage', stage: 'full' });
     expect(e.state.timer).toBeNull();
     e.command({ type: 'timerStart' });
     expect(e.state.timer?.running).toBe(true);
-    expect(e.state.timer?.durationMs).toBe(30_000);
-    now += 30_000;
-    vi.advanceTimersByTime(30_000);
+    expect(e.state.timer?.durationMs).toBe(60_000);
+    now += 60_000;
+    vi.advanceTimersByTime(60_000);
     expect(e.state.stage).toBe('revealed');
     expect(e.publicState().question?.answer).toMatch(/[ABCD]/);
   });

@@ -114,7 +114,7 @@ const CHECKLIST = [
   'Paper + pens ready for the final tie-breaker',
   'Media questions tested (images, audio, video play on the projector)',
   'Each team tested phone login with their team PIN and buzzer',
-  'Roving mic ready for Meet a Friend; stage team briefed on 1:30 limit',
+  'Roving mic ready for Meet a Friend; stage team briefed on 2:00 limit',
 ];
 
 function Checklist() {
