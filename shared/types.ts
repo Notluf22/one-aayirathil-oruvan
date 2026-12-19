@@ -342,6 +342,7 @@ export type AdminCommand =
 
 /** Commands the host tablet may send. */
 export const HOST_COMMANDS: AdminCommand['type'][] = [
+  'setPhase',
   'pushQuestion',
   'nextQuestion',
   'setStage',
@@ -356,6 +357,7 @@ export const HOST_COMMANDS: AdminCommand['type'][] = [
   'timerReset',
   'timerClear',
   'startLifeline',
+  'setHotSeat',
   'endLifeline',
   'armBuzzer',
   'lockBuzzer',

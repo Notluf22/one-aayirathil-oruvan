@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { AdminCommand, ShowState } from '../../../shared/types';
-import { OPTION_KEYS, PHASE_LABELS } from '../../../shared/types';
+import { OPTION_KEYS, PHASES, PHASE_LABELS } from '../../../shared/types';
 import { cmd, useFullState } from '../lib/socket';
 import ChatBox from '../components/Chat';
 import { LifelineBadge, Logo, TimerRing } from '../components/Common';
@@ -137,6 +137,7 @@ function HostControls({ s, run }: { s: ShowState; run: (c: AdminCommand) => Prom
   const hasBank = ['bomb', 'tiebreak', 'paper', 'lifeline', 'buzzer'].includes(s.phase);
   return (
     <div className="space-y-3">
+      <NextRound s={s} run={run} />
       <div className="panel space-y-2">
         <div className="panel-title">Controls</div>
         {hasBank && (
@@ -173,10 +174,10 @@ function HostControls({ s, run }: { s: ShowState; run: (c: AdminCommand) => Prom
         )}
         {onstage && <MarkButtons s={s} run={run} />}
       </div>
+      {s.phase === 'lifeline' && <LifelinePanel s={s} run={run} host />}
       {(onstage || s.phase === 'results') && <ScoresButton s={s} run={run} />}
       <TimerPanel s={s} run={run} />
       {s.clips.length > 0 && <ClipsPanel s={s} run={run} host />}
-      {s.phase === 'lifeline' && <LifelinePanel s={s} run={run} host />}
       {s.phase === 'buzzer' && <BuzzerPanel s={s} run={run} />}
     </div>
   );
@@ -198,6 +199,29 @@ function HostMessages({ s, run }: { s: ShowState; run: (c: AdminCommand) => Prom
           Got it
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Host can move the show on to the next round (asks first, so a stray tap can't skip a round). */
+function NextRound({ s, run }: { s: ShowState; run: (c: AdminCommand) => Promise<unknown> }) {
+  const i = PHASES.indexOf(s.phase);
+  const next = PHASES[i + 1];
+  const prev = i > 0 ? PHASES[i - 1] : undefined;
+  return (
+    <div className="panel flex items-center gap-2">
+      {prev && (
+        <button className="btn-ghost px-3 py-2 text-sm" title={`Back to ${PHASE_LABELS[prev]}`} onClick={() => confirm(`Go BACK to ${PHASE_LABELS[prev]}?`) && run({ type: 'setPhase', phase: prev })}>
+          ◀
+        </button>
+      )}
+      <button
+        className="btn-gold flex-1 py-3 text-base disabled:opacity-40"
+        disabled={!next}
+        onClick={() => next && confirm(`End ${PHASE_LABELS[s.phase]} and start ${PHASE_LABELS[next]}?`) && run({ type: 'setPhase', phase: next })}
+      >
+        {next ? `Next round: ${PHASE_LABELS[next]} ▶` : 'Final round reached'}
+      </button>
     </div>
   );
 }
