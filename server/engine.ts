@@ -577,7 +577,7 @@ export class GameEngine {
         }
         if (s.phase !== 'buzzer') s.markedQuestionId = s.currentQuestionId;
         this.pauseTimer();
-        this.sfx('correct');
+        // no sound on ✓ (organisers asked for silent marking)
         return { ok: true };
       }
       case 'markWrong': {
@@ -588,7 +588,7 @@ export class GameEngine {
         const pts = s.phase === 'buzzer' ? s.settings.buzzerWrong : s.settings.lifelineWrong;
         this.rememberMark(id, 'wrong', pts);
         this.addScore(id, pts); // always snapshot, so Undo reverts exactly this mark
-        this.sfx('wrong');
+        // no sound on ✗ (organisers asked for silent marking)
         if (s.phase === 'buzzer') {
           const t = this.team(id);
           if (t) t.lockedOut = true;
